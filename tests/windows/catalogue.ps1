@@ -21,7 +21,24 @@ $process = Start-Process -FilePath $exe.Path -PassThru
 try {
     $nameProperty = [System.Windows.Automation.AutomationElement]::NameProperty
     $idProperty = [System.Windows.Automation.AutomationElement]::AutomationIdProperty
-    try { $main = Wait-Element $root $nameProperty 'ORIAS — Espace projets' }
+    try {
+        $title = 'ORIAS — Espace projets'
+        $windowName = [System.Windows.Automation.PropertyCondition]::new($nameProperty, $title)
+        $owner = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id)
+        $condition = [System.Windows.Automation.AndCondition]::new($owner, $windowName)
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            $process.Refresh()
+            if ($process.HasExited) { throw "ORIAS a quitté au démarrage (code $($process.ExitCode))." }
+            $main = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $condition)
+            if ($null -ne $main) { break }
+            Start-Sleep -Milliseconds 200
+        } while ($timer.Elapsed.TotalSeconds -lt 60)
+        if ($null -eq $main) {
+            throw "Fenêtre '$title' absente pour PID $($process.Id) après $($timer.Elapsed). Titre Windows : '$($process.MainWindowTitle)'."
+        }
+    }
     catch {
         # Diagnostic only: say whether the application is still alive and what the runtime reported, instead of a bare « introuvable ».
         Write-Host "##DIAG exited=$($process.HasExited) exitcode=$(if ($process.HasExited) { $process.ExitCode })"
