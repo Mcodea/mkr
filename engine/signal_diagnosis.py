@@ -102,8 +102,14 @@ def diagnose_payload(payload):
     """Opération IPC `diagnose_signal` : lit un CSV (mêmes limites et formats que `inspect_csv`/`analyze_csv`) et diagnostique UNE colonne de valeurs.
     Entrée : raw, delimiter, timeColumn, valueColumn, role ('MV'|'PV') ; facultatif format. Lecture seule : aucune donnée n'est modifiée ni écartée."""
     keys = {"raw", "delimiter", "timeColumn", "valueColumn", "role"}
-    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format", "unit", "limits"}:
+    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format", "unit", "limits", "rowStart", "rowEnd"}:
         raise ValueError("diag_mapping")
+    window = None
+    if "rowStart" in payload or "rowEnd" in payload:
+        first, last = payload.get("rowStart"), payload.get("rowEnd")
+        if type(first) is not int or type(last) is not int or not 0 <= first < last:
+            raise ValueError("diag_mapping")
+        window = (first, last)
     limits = payload.get("limits")
     if limits is not None:
         if (not isinstance(limits, dict) or limits.keys() != {"low", "high"} or any(type(limits[k]) not in (int, float) or not math.isfinite(limits[k]) for k in limits)
@@ -115,6 +121,11 @@ def diagnose_payload(payload):
     from csv_format import from_payload
     from csv_quality import read_table
     headers, rows = read_table(payload)
+    row_offset = 0
+    if window is not None:
+        if window[1] >= len(rows):
+            raise ValueError("diag_mapping")
+        rows, row_offset = rows[window[0]:window[1] + 1], window[0]       # inclusive data-row indices, like the step identification; the source stays intact
     time_column, value_column, role = payload["timeColumn"], payload["valueColumn"], payload["role"]
     if (not isinstance(time_column, str) or time_column not in headers or not isinstance(value_column, str) or value_column not in headers
             or time_column == value_column or role not in ("MV", "PV")):
@@ -142,8 +153,8 @@ def diagnose_payload(payload):
     row_of = [i for i, v in enumerate(values) if v is not None]                # index dans les valeurs présentes -> ligne de DONNÉES d'origine (0 = première ligne après l'en-tête)
     out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role, limits)
     for bound in out["saturation"].get("bounds", []):
-        bound["intervals"] = [(row_of[a], row_of[b]) for a, b in bound["intervals"]]
+        bound["intervals"] = [(row_of[a] + row_offset, row_of[b] + row_offset) for a, b in bound["intervals"]]       # rows of the ORIGINAL file, even for a window
     if "possibleSensorDropout" in out:
-        out["possibleSensorDropout"] = [row_of[i] for i in out["possibleSensorDropout"]]
-    out.update(totalRows=len(rows), usedRows=len(row_of), missingOrInvalidRows=len(rows) - len(row_of), rowIndexBase="data row, 0 = first row after the header")
+        out["possibleSensorDropout"] = [row_of[i] + row_offset for i in out["possibleSensorDropout"]]
+    out.update(totalRows=len(rows), usedRows=len(row_of), missingOrInvalidRows=len(rows) - len(row_of), rowIndexBase="data row, 0 = first row after the header", firstRow=row_offset)
     return out

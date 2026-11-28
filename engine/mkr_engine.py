@@ -10,7 +10,7 @@ from csv_quality import process_csv
 ENGINE_VERSION = "0.10.0"
 # Contract of the WPF-Python bridge. The protocol version stays 1 (message envelope); the revision counts additions to the operation set and
 # the payload fields (LOT 1). Every operation served by respond() MUST be listed here and documented in docs/communication/ (a test enforces both).
-CONTRACT_REVISION = 5
+CONTRACT_REVISION = 6
 OPERATIONS = (
     "analyze_csv", "assess_model", "assess_trial", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "compare_models",
     "compare_tunings", "convert_block_settings", "describe_contract", "diagnose_signal", "find_steps", "identify_arx", "identify_broida", "identify_closed_loop",

@@ -115,6 +115,17 @@ class IpcOperationTests(unittest.TestCase):
         self.assertEqual(self.call(rows, role="MV", limits=dict(low=0, high=90))["result"]["saturation"]["bounds"][0]["intervals"], [(100, 199)])   # limites déclarées
         self.assertNotIn("possibleSensorDropout", out)
 
+    def test_a_row_window_reports_rows_of_the_original_file(self):
+        values = [str(min(100.0, 40 + 0.5 * i)) for i in range(300)]                    # sature à partir de la ligne 120
+        rows = [f"2025-01-01T00:{i // 60:02d}:{i % 60:02d}Z,{v}" for i, v in enumerate(values)]
+        before = self.call(rows, role="MV", unit="%", rowStart=0, rowEnd=99)["result"]       # avant la saturation : rien
+        inside = self.call(rows, role="MV", unit="%", rowStart=100, rowEnd=199)["result"]     # la saturation commence en 120 (ligne d'origine)
+        self.assertEqual(before["saturation"]["bounds"], [])
+        self.assertEqual(inside["saturation"]["bounds"][0]["intervals"], [(120, 199)])
+        self.assertEqual((inside["totalRows"], inside["firstRow"]), (100, 100))
+        self.assertEqual(self.call(rows, role="MV", unit="%", rowStart=10, rowEnd=9)["error"]["code"], "diag_mapping")
+        self.assertEqual(self.call(rows, role="MV", unit="%", rowStart=0, rowEnd=5000)["error"]["code"], "diag_mapping")
+
     def test_refusals_are_explicit_codes(self):
         rows = [f"2025-01-01T00:00:{i:02d}Z,{i}" for i in range(30)]
         self.assertEqual(self.call(rows, role="XX")["error"]["code"], "diag_mapping")
