@@ -1117,7 +1117,7 @@ try
                 "The real engine reports the saturated command with its original rows, and no sensor dropout for a command.");
             var measureMapping = new CsvMapping("timestamp", "pv", "PV", "bar");
             var measureDiagnosis = await engine.DiagnoseAsync(satRaw, ";", measureMapping, null, default);
-            Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && md.SaturationIntervals.Count == 0,
+            Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && md.SaturationIntervals.Count == 1 && md.SaturationIntervals[0] is { Side: "min", Level: 0, FromRow: 150, ToRow: 157 },
                 "The real engine reports the sensor dropout (exact zeros reached by a jump) at their original rows without altering anything.");
             Require(await engine.DiagnoseAsync(satRaw, ";", new CsvMapping("timestamp", "mv", "SP", "%"), null, default) is null, "A setpoint has no automatic diagnosis.");
             var satSummary = new ImportSummary(Guid.NewGuid(), "commande-saturee-synthetique.csv", Convert.ToHexString(SHA256.HashData(satRaw)), DateTimeOffset.UtcNow);
