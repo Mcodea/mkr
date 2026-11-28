@@ -32,7 +32,8 @@ from csv_format import from_payload
 from csv_quality import read_table
 from fopdt import LJUNG_Z_99, is_round_off, number, require_manual
 
-VERSION = "1.3.0"      # 1.1.0 : amorçage écarté des tests de résidus (F-ARX-2) ; 1.3.0 : état initial estimé dans l'estimation de sortie (F-ARX-3). La 1.2.0 (transitoire écarté du coût) n'a PAS été adoptée.
+VERSION = "1.3.2"      # 1.3.2 : états de nuisance restreints aux na premiers états (coût borné) ; 1.3.1 : garde contre un point de départ non fini (pôle exactement égal à 1 : 0/0) — l'exception remontait comme « fit_data » (défaut de 1.3.0) ; 1.1.0 : amorçage écarté des tests de résidus (F-ARX-2) ; 1.3.0 : état initial estimé dans l'estimation de sortie (F-ARX-3). La 1.2.0 (transitoire écarté du coût) n'a PAS été adoptée.
+NEAR_UNIT_ROOT = 0.02     # 1.3.2 : if |1 + sum(a)| of the starting ARX estimate is below this, the offset / initial-state combination is not identifiable: the 1.1.0 seeded refinement is used
 BURN_IN_DECAY = 0.01      # 1.1.0 : les tests de résidus de SIMULATION ignorent le transitoire initial (décroissance à 1 %) ; None = comportement 1.0.0 (étude de vérification)
 MAXIMUM_DELAY_SAMPLES = 60
 DEFAULT_ORDERS = ((1, 1), (2, 2))
@@ -155,13 +156,26 @@ def output_error_fit(u, y, na, nb, nk, theta0):
     start = max(na, nk + nb - 1)
     n_theta = len(theta0)
     denominator0 = np.concatenate(([1.0], theta0[:na])); numerator0 = np.concatenate((np.zeros(nk), theta0[na:na + nb]))
-    equilibrium0 = theta0[-1] / (1.0 + float(np.sum(theta0[:na])))
+    total0 = 1.0 + float(np.sum(theta0[:na]))
+    if abs(total0) < NEAR_UNIT_ROOT:
+        return output_error_fit_seeded(u, y, na, nb, nk, theta0)   # near-integrating model: the initial state is not identifiable, keep the 1.1.0 behaviour (and its speed)
+    # A starting estimate with a pole exactly at 1 (a perfect integrator: 1 + sum(a) = 0) has no equilibrium level: the seed is then taken around 0 instead of dividing by zero
+    # (arx 1.3.0 produced NaN here and the optimiser raised, reported to the user as « fit_data » instead of a normal decision).
+    equilibrium0 = theta0[-1] / total0 if abs(total0) > 1e-9 else 0.0
     y_past = (y[start - 1::-1][:na] - equilibrium0) if na else np.array([])
     x_past = u[start - 1::-1][:len(numerator0) - 1]
     zi0 = lfiltic(numerator0, denominator0, y_past, x_past)
+    if not (np.all(np.isfinite(theta0)) and np.all(np.isfinite(zi0))):
+        return None                                                 # no usable starting point: the ARX estimate stays the candidate, never an exception
+
+    # Only the first `na` states of the transposed direct form depend on the MEASURED (noisy) samples that seeded the simulation; the following ones depend on the input alone,
+    # which is known exactly. Estimating those too would add up to nk + nb - 1 nuisance parameters (up to ~60 with a long candidate delay): arx 1.3.0 took 90 times longer on
+    # integrator-like data (docs/science/lot4/protocole-critere-arx-automatique.md, addendum 4). They stay at their seeded value.
+    free = min(na, len(zi0))
+    fixed_tail = zi0[free:]
 
     def simulation(params):
-        theta, zi = params[:n_theta], params[n_theta:]
+        theta, zi = params[:n_theta], np.concatenate((params[n_theta:], fixed_tail))
         a, b, d = theta[:na], theta[na:na + nb], theta[-1]
         total = 1.0 + float(np.sum(a))
         if abs(total) < 1e-12:
@@ -173,8 +187,11 @@ def output_error_fit(u, y, na, nb, nk, theta0):
         simulated = simulation(params)
         return np.full(len(y) - start, 1e6) if simulated is None else y[start:] - simulated
 
-    x0 = np.concatenate((theta0, zi0))
-    result = least_squares(residual, x0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(x0))
+    x0 = np.concatenate((theta0, zi0[:free]))
+    try:
+        result = least_squares(residual, x0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(x0))
+    except ValueError:
+        return None                                                 # the solver refuses an infeasible or non-finite start: no refinement, not a crash
     if not result.success and result.status <= 0:
         return None
     r = result.fun

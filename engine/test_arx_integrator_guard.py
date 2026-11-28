@@ -77,5 +77,26 @@ class ArxFirstOrderEquivalentGuard(unittest.TestCase):
         self.assertGreaterEqual(published, 7, "le garde-fou ne doit pas supprimer l'équivalent d'un vrai premier ordre")
 
 
+class OutputErrorStartGuard(unittest.TestCase):
+    """arx 1.3.0 defect: a starting estimate with a pole exactly at 1 gave 0/0 = NaN and the optimiser raised (reported as « fit_data »). The refinement must refuse quietly, never raise."""
+
+    def test_a_perfect_integrator_start_never_raises(self):
+        rng = np.random.default_rng(0); n = 120
+        u = np.where((np.arange(n) // 20) % 2 == 0, 1.0, -1.0); y = np.cumsum(0.1 * u) + rng.normal(0, 0.01, n)
+        for theta0 in (np.array([-1.0, 0.1, 0.0]), np.array([-1.0, 0.1, 5.0]), np.array([-1.0 + 1e-13, 0.1, 0.0])):
+            result = arx.output_error_fit(u, y, 1, 1, 1, theta0)       # None or a refinement, but no exception
+            self.assertTrue(result is None or len(result[0]) == 3, theta0)
+
+    def test_non_finite_starting_estimate_is_refused_quietly(self):
+        u = np.ones(60); y = np.linspace(0, 1, 60)
+        self.assertIsNone(arx.output_error_fit(u, y, 1, 1, 1, np.array([-0.9, 0.1, float("nan")])))
+
+    def test_exact_noise_free_integrator_data_gives_a_decision_not_an_exception(self):
+        n = 80; u = np.where((np.arange(n) // 20) % 2 == 0, 1.0, -1.0); y = np.cumsum(0.1 * u)
+        payload_ = dict(training=make(1, u, y, 2), validation=make(2, u, y, 2), mvTolerance=1e-6, maximumRmse=0.2, loop="open")
+        result = arx.identify(payload_)
+        self.assertIn(result["decision"], ("accepted", "refused"))
+
+
 if __name__ == "__main__":
     unittest.main()
