@@ -9,7 +9,7 @@ public sealed record BlockTime(double Seconds, string Iec);
 
 /// <summary>PIDFF parameters that follow from a MKR tuning (mixed structure). Names are the Control Expert names.</summary>
 public sealed record PidffValues(double Kp, BlockTime Ti, BlockTime Td, double? Kd,
-    [property: JsonPropertyName("rev_dir")] bool RevDir,
+    [property: JsonRequired, JsonPropertyName("rev_dir")] bool RevDir,
     [property: JsonPropertyName("mix_par")] bool MixPar,
     [property: JsonPropertyName("pv_dev")] bool PvDev);
 

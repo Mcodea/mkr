@@ -428,7 +428,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         // Safety invariants of the contract: a conversion is documentary, never qualified and never ready to load.
         if (result.Converted != (result.Conversion is not null) ||
             (result.Conversion is { } c && (c.Qualification != "non_qualified" || c.ReadyToLoad || c.Block != "PIDFF" ||
-                c.Structure != "mixed" || !(c.Parameters.Kp > 0) || c.Parameters.Ti is not { Seconds: > 0 } ||
+                c.Structure != "mixed" || c.Parameters is null || kp == 0 || c.Parameters.Kp != Math.Abs(kp) ||
+                c.Parameters.RevDir != (kp < 0) || c.Parameters.Ti is not { Seconds: > 0 } ||
                 c.Parameters.MixPar || c.Warnings is null || c.ToDetermine is null || c.Equations is null || c.Equations.Length == 0)))
             throw new InvalidDataException("Conversion de bloc incompatible avec le contrat.");
         return result;

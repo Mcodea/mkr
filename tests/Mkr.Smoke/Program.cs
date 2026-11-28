@@ -860,6 +860,19 @@ try
                 ("PidPrototype", () => mutated.SimulatePidPrototypeAsync(fit, prototypePi, scenario, default)),
                 ("OpenLoop", () => mutated.SimulateOpenLoopAsync(persisted.Result, new OpenLoopScenario(1, 8, 4, 1, -2, 2, 1), default)),
             };
+            try
+            {
+                foreach (var defect in new[] { "wrong_direction", "missing_direction", "wrong_gain" })
+                {
+                    Environment.SetEnvironmentVariable("MKR_FAKE_PIDFF", defect);
+                    foreach (var requestedGain in new[] { -1.5, 1.5 })
+                        await ThrowsAsync<InvalidDataException>(() => mutated.ConvertToPidffAsync(requestedGain, 12.5, 2, 0.5, default));
+                }
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("MKR_FAKE_PIDFF", null);
+            }
             var surprises = new SortedDictionary<string, string>();
             int violations = 0, harmless = 0;
             foreach (var (name, call) in calls)
