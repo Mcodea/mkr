@@ -25,7 +25,7 @@ public sealed record BlockConversion(string Block, string Structure, string Qual
     BlockSource Source, PidffValues Parameters, Dictionary<string, JsonElement> Neutral, string[] ToDetermine,
     DocumentedEquation[] Equations, string[] Warnings)
 {
-    private static string Text(double value) => value.ToString("G6", CultureInfo.CurrentCulture);
+    private static string Text(double value) => value.ToString("R", CultureInfo.CurrentCulture);
 
     public string Describe(string methodLabel, string mvUnit, string pvUnit)
     {
@@ -108,7 +108,7 @@ public sealed record BlockSettings(string Block, string Structure, string Qualif
 
     private static string Format(JsonElement value) => value.ValueKind switch
     {
-        JsonValueKind.Number => value.GetDouble().ToString("G6", CultureInfo.CurrentCulture),
+        JsonValueKind.Number => value.GetDouble().ToString("R", CultureInfo.CurrentCulture),
         JsonValueKind.True => "TRUE",
         JsonValueKind.False => "FALSE",
         _ => value.ToString()

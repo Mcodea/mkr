@@ -926,11 +926,13 @@ try
         Require(derivative is { Converted: false, Reason: "conversion_derivative_undocumented" } && derivative.RefusalText.Length > 10,
             "PID_INT refuses a derivative action: its equation is not in the manual.");
         var compact = await engine.ConvertToBlockAsync("PID_Compact", new Dictionary<string, object>
-            { ["version"] = "V3.0", ["kp"] = -0.5, ["tiSeconds"] = 15.0, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 2.0,
+            { ["version"] = "V3.0", ["kp"] = -0.5, ["tiSeconds"] = 15.123456789, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 2.0,
               ["cpuFamily"] = "S7-1500", ["firmware"] = "3.1" }, default);
         Require(compact.Settings is { Block: "PID_Compact", ReadyToLoad: false } && compact.Settings.Parameters["Gain"].GetDouble() == 1.0 &&
             compact.Settings.Parameters["InvertControl"].GetBoolean() && compact.Settings.Parameters["DeadZone"].GetDouble() == 0.0,
             "PID_Compact: negative Kp gives InvertControl with a positive Gain, the V3 dead zone is 0.");
+        Require(compact.Settings!.Describe("SIMC").Split(Environment.NewLine).Contains($"Ti = {15.123456789}"),
+            "The Siemens sheet preserves the converted time when it is transcribed.");
         var incompatible = await engine.ConvertToBlockAsync("PID_Compact", new Dictionary<string, object>
             { ["version"] = "V3.0", ["kp"] = 1.0, ["tiSeconds"] = 15.0, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 1.0,
               ["cpuFamily"] = "S7-1500", ["firmware"] = "3.0" }, default);
