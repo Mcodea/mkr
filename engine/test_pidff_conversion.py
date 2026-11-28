@@ -129,6 +129,19 @@ class DocumentedRules(unittest.TestCase):
         valid = pidff(dict(kp=1, tiSeconds=(limit - 1) / 1000, tdSeconds=0))
         self.assertEqual(valid["parameters"]["ti"]["iec"], f"T#{limit - 1}ms")
 
+    def test_filter_uses_the_time_exported_to_control_expert(self):
+        request = dict(kp=1, tiSeconds=0.0106, tdSeconds=0.0024, filterSeconds=0.0012)
+        result = convert(dict(name="PIDFF", target={}, parameters=request))
+        values = result["parameters"]
+        self.assertEqual(values["ti"], dict(seconds=0.011, iec="T#11ms"))
+        self.assertEqual(values["td"], dict(seconds=0.002, iec="T#2ms"))
+        self.assertAlmostEqual(0.002 / values["kd"], request["filterSeconds"], places=14)
+
+        # The requested Td permits this filter, but the exported 2 ms would require kd < 1.
+        result = convert(dict(name="PIDFF", target={}, parameters=dict(request, filterSeconds=0.0022)))
+        self.assertEqual((result["converted"], result["reason"], result["parameters"]),
+                         (False, "conversion_kd_below_one", None))
+
     def test_other_blocks_stay_refused_until_their_documentation_is_read(self):
         for name in ("PI_B", "PIFINT"):
             result = convert(dict(name=name, target={}, parameters=dict(kp=1, tiSeconds=5, tdSeconds=0)))
