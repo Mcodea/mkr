@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(ENGINE))
 import arx, arx_criteria, arx_criteria_study as st, arx_gate_burnin_study as prev  # noqa: E402
 
 SEEDS = range(5000, 5200)
-ORIGINAL = arx.output_error_fit
+ORIGINAL = getattr(arx, "output_error_fit_seeded", arx.output_error_fit)      # arx 1.1.0 : amorçage sur échantillons mesurés (conservé pour la comparaison)
 
 
 def output_error_fit_initial_state(u, y, na, nb, nk, theta0):

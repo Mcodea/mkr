@@ -32,7 +32,7 @@ from csv_format import from_payload
 from csv_quality import read_table
 from fopdt import LJUNG_Z_99, is_round_off, number, require_manual
 
-VERSION = "1.1.0"
+VERSION = "1.3.0"      # 1.1.0 : amorçage écarté des tests de résidus (F-ARX-2) ; 1.3.0 : état initial estimé dans l'estimation de sortie (F-ARX-3). La 1.2.0 (transitoire écarté du coût) n'a PAS été adoptée.
 BURN_IN_DECAY = 0.01      # 1.1.0 : les tests de résidus de SIMULATION ignorent le transitoire initial (décroissance à 1 %) ; None = comportement 1.0.0 (étude de vérification)
 MAXIMUM_DELAY_SAMPLES = 60
 DEFAULT_ORDERS = ((1, 1), (2, 2))
@@ -126,8 +126,8 @@ def simulate(theta, na, nb, nk, u, y):
     return out, start
 
 
-def output_error_fit(u, y, na, nb, nk, theta0):
-    """Output-error refinement: minimise the simulation error on the training series, starting from the ARX estimate."""
+def output_error_fit_seeded(u, y, na, nb, nk, theta0):
+    """Output-error refinement of arx 1.1.0, kept for the comparison studies: the simulation is seeded with the first MEASURED (noisy) samples. NOT used by identify()."""
     def residual(theta):
         simulated, start = simulate(theta, na, nb, nk, u, y)
         return np.full(len(y) - start, 1e6) if simulated is None else y[start:] - simulated[start:]
@@ -145,6 +145,48 @@ def output_error_fit(u, y, na, nb, nk, theta0):
     except np.linalg.LinAlgError:
         return None
     return result.x, covariance, sigma2
+
+
+def output_error_fit(u, y, na, nb, nk, theta0):
+    """Output-error refinement with the INITIAL STATE of the simulation estimated together with the parameters (Ljung, System Identification, 2nd ed., 1999, ch. 7), arx 1.3.0.
+    The free-run simulation used to be seeded with the first MEASURED (noisy) samples; the seeding error decays with the dominant pole and the estimator distorted the parameters
+    (the delay included) to reduce that transient (F-ARX-3). The state of the filter (`zi`) is now a nuisance parameter, started at the seeded value; the cost covers the whole series.
+    Verified on fresh seeds before adoption (docs/science/lot4/resultats-variante-etat-initial.md)."""
+    start = max(na, nk + nb - 1)
+    n_theta = len(theta0)
+    denominator0 = np.concatenate(([1.0], theta0[:na])); numerator0 = np.concatenate((np.zeros(nk), theta0[na:na + nb]))
+    equilibrium0 = theta0[-1] / (1.0 + float(np.sum(theta0[:na])))
+    y_past = (y[start - 1::-1][:na] - equilibrium0) if na else np.array([])
+    x_past = u[start - 1::-1][:len(numerator0) - 1]
+    zi0 = lfiltic(numerator0, denominator0, y_past, x_past)
+
+    def simulation(params):
+        theta, zi = params[:n_theta], params[n_theta:]
+        a, b, d = theta[:na], theta[na:na + nb], theta[-1]
+        total = 1.0 + float(np.sum(a))
+        if abs(total) < 1e-12:
+            return None
+        out = lfilter(np.concatenate((np.zeros(nk), b)), np.concatenate(([1.0], a)), u[start:], zi=zi)[0] + d / total
+        return out if np.all(np.isfinite(out)) and np.max(np.abs(out)) < 1e150 else None
+
+    def residual(params):
+        simulated = simulation(params)
+        return np.full(len(y) - start, 1e6) if simulated is None else y[start:] - simulated
+
+    x0 = np.concatenate((theta0, zi0))
+    result = least_squares(residual, x0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(x0))
+    if not result.success and result.status <= 0:
+        return None
+    r = result.fun
+    dof = len(r) - len(x0)
+    if dof <= 0:
+        return None
+    sigma2 = float(r @ r) / dof
+    try:
+        full = sigma2 * np.linalg.inv(result.jac.T @ result.jac)
+    except np.linalg.LinAlgError:
+        return None
+    return result.x[:n_theta], full[:n_theta, :n_theta], sigma2
 
 
 def lag_correlation(x, z, lag):
