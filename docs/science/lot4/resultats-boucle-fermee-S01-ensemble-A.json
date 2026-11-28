@@ -1,0 +1,640 @@
+{
+ "cases": [
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain",
+      "dispersion_tau"
+     ]
+    },
+    "delaySeconds": 1.5094681510166894,
+    "gain": 6.117963382114871,
+    "independentEstimate": {
+     "delaySeconds": 1.487146363233798e-29,
+     "gain": -7.057761509453353,
+     "tauSeconds": 158.59423277108334
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.17226576457932044,
+    "standardErrors": {
+     "delaySeconds": 1.155746435738891,
+     "gain": 9.316644417876278,
+     "tauSeconds": 52.292784871245935
+    },
+    "taps": 150,
+    "tauSeconds": 84.64106719190873,
+    "validation": {
+     "maximumRmse": 0.3445315291586409,
+     "residualLagOne": 0.9176733627475352,
+     "rmse": 4.131404862254848
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "time_s",
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain",
+      "dispersion_tau"
+     ]
+    },
+    "delaySeconds": 2.6506042641991595e-12,
+    "gain": -4.544532400425331,
+    "independentEstimate": {
+     "delaySeconds": 2.1529635348986447,
+     "gain": 3.4935684077998013,
+     "tauSeconds": 59.76396094187489
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.17636545302585213,
+    "standardErrors": {
+     "delaySeconds": 1.5223751151723173,
+     "gain": 5.68379558935706,
+     "tauSeconds": 36.348802427552805
+    },
+    "taps": 150,
+    "tauSeconds": 8.358991572809632,
+    "validation": {
+     "maximumRmse": 0.35273090605170426,
+     "residualLagOne": 0.9943766718870869,
+     "rmse": 5.125097019259636
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "Baseline/Baseline_80pct.csv",
+   "mode": "time_s",
+   "start": 24000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain",
+      "dispersion_tau"
+     ]
+    },
+    "delaySeconds": 1.3653776341588069,
+    "gain": 1.5881846523897893,
+    "independentEstimate": {
+     "delaySeconds": 2.547987337994623e-21,
+     "gain": -4.370661781769275,
+     "tauSeconds": 136.41277588092973
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.17387235635037562,
+    "standardErrors": {
+     "delaySeconds": 1.4955980169324383,
+     "gain": 4.213540721643152,
+     "tauSeconds": 82.82962830926141
+    },
+    "taps": 150,
+    "tauSeconds": 19.273992159649776,
+    "validation": {
+     "maximumRmse": 0.34774471270075125,
+     "residualLagOne": 0.9254429964523643,
+     "rmse": 4.032635029582722
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain",
+      "dispersion_tau"
+     ]
+    },
+    "delaySeconds": 1.1984563207006775,
+    "gain": 7.236785939830401,
+    "independentEstimate": {
+     "delaySeconds": 3.6818476850551833e-16,
+     "gain": -7.595499263827001,
+     "tauSeconds": 17.063067238949703
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.17858459893344544,
+    "standardErrors": {
+     "delaySeconds": 0.8474365913233285,
+     "gain": 10.48800944799904,
+     "tauSeconds": 57.83112225823735
+    },
+    "taps": 150,
+    "tauSeconds": 98.84862466380554,
+    "validation": {
+     "maximumRmse": 0.3571691978668909,
+     "residualLagOne": 0.8853643441475981,
+     "rmse": 0.5283676066524529
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain",
+      "dispersion_tau"
+     ]
+    },
+    "delaySeconds": 9.308333093528567e-12,
+    "gain": -7.711694326831332,
+    "independentEstimate": {
+     "delaySeconds": 1.125456494049563,
+     "gain": 7.247889759465936,
+     "tauSeconds": 105.79051443542839
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.1666909015902123,
+    "standardErrors": {
+     "delaySeconds": 0.7958179188663013,
+     "gain": 10.578023351151161,
+     "tauSeconds": 66.94024644006515
+    },
+    "taps": 150,
+    "tauSeconds": 11.122710051290953,
+    "validation": {
+     "maximumRmse": 0.3333818031804246,
+     "residualLagOne": 0.9959052953438534,
+     "rmse": 5.345301488679237
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "decision": "not_accepted",
+   "file": "Disturbance/Disturbance_LowOutflow_50pct.csv",
+   "mode": "time_s",
+   "result": {
+    "algorithmVersion": "0.1.0",
+    "assessment": {
+     "accepted": false,
+     "reasons": [
+      "validation_rmse",
+      "dispersion_gain"
+     ]
+    },
+    "delaySeconds": 2.345767527895205,
+    "gain": 6.641217635766134,
+    "independentEstimate": {
+     "delaySeconds": 1.2588187681485246e-25,
+     "gain": -5.124072239016907,
+     "tauSeconds": 118.69355831028423
+    },
+    "method": "two_stage_fir",
+    "noiseSigma": 0.1685925242543437,
+    "standardErrors": {
+     "delaySeconds": 5.1807010324144755,
+     "gain": 8.319316253084514,
+     "tauSeconds": 17.52881050882506
+    },
+    "taps": 150,
+    "tauSeconds": 100.24099024463918,
+    "validation": {
+     "maximumRmse": 0.3371850485086874,
+     "residualLagOne": 0.9466918262303121,
+     "rmse": 4.103375360669509
+    },
+    "warnings": [
+     "closed_loop_experimental",
+     "validated_on_simulation_only",
+     "correlated_residuals"
+    ]
+   },
+   "start": 24000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "time_s",
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "time_s",
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "time_s",
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_100pct.csv",
+   "mode": "time_s",
+   "start": 24000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "time_s",
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "time_s",
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "time_s",
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_20pct.csv",
+   "mode": "time_s",
+   "start": 24000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "time_s",
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "time_s",
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "time_s",
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_40pct.csv",
+   "mode": "time_s",
+   "start": 24000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "native",
+   "start": 0
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 0
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "native",
+   "start": 6000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 6000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "native",
+   "start": 12000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 12000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "native",
+   "start": 18000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 18000
+  },
+  {
+   "code": "cl_time",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "native",
+   "start": 24000
+  },
+  {
+   "code": "cl_saturation",
+   "decision": "refused",
+   "file": "PassiveOutflow/PassiveOutflow_50pct.csv",
+   "mode": "time_s",
+   "start": 24000
+  }
+ ],
+ "engine": "closed_loop 0.1.0"
+}

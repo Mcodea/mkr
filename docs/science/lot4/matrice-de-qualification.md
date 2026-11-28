@@ -10,7 +10,7 @@ Niveaux : 0 non développé · 1 développé non vérifié · 2 vérifié mathé
 | Méthode de Broïda (28 %/40 %) | 3 | équations vérifiées, critère de plateau justifié ; capture réelle de l'interface (essai synthétique) |
 | Critère d'erreur ARX automatique (bruit sans modèle, 3σ) | 1 (étudié, non adopté) | domine les limites fixes à bruit faible/modéré, ne maîtrise pas le risque à fort bruit ; critère d'adoption pré-enregistré non satisfait ; non appelé par le moteur |
 | ARX 1.3.0 (excitation arbitraire, boucle ouverte) | 3 ; 4 (deux bancs, comportement de refus) | refus justifié sur S03 (non linéaire) ; **corrections F-ARX-2 (1.1.0) et F-ARX-3 (1.3.0, état initial estimé) adoptées**, chacune vérifiée sur graines neuves (puissance SOPDT synthétique 72→87 %, faux positifs de structure inchangés) ; **reste** : décision dépendante d'une limite d'erreur saisie (F-ARX-1), abstention résiduelle 3–13 % ; fenêtres courtes ; pas d'aptitude à la régulation évaluée |
-| Identification en boucle fermée (2 étapes) | 3, **expérimentale** | simulations seulement (ADR 0006) |
+| Identification en boucle fermée (2 étapes) | 3, **expérimentale** | simulations (ADR 0006) ; sur S01 réel (ensemble A, régulateur adaptatif, 60 évaluations) : **0 acceptation** (30 refus `cl_time` — horodatages natifs en double ; 24 refus saturation ; 6 refus de la porte, gains incohérents) : refus justifiés, aucune utilité démontrée ; F-CL-1 (base de temps numérique) |
 | Modèles d'ordre supérieur / non linéaires / multivariables | 0 | aucun module trouvé |
 | Porte de validation (RMSE + lag-1) | 3 | étude synthétique tranche 1 ; non conclusive pour la comparer à d'autres critères |
 | Nouveau critère (erreur de structure relative au bruit, E, C7) | 1 | étudié, **non adopté** (rapport tranche 1) |
