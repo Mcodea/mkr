@@ -1085,6 +1085,7 @@ public partial class IdentificationView : UserControl, IStepView
             "preview_provenance" => Loc.T("cs.lempreinte_de_la_source_ne"),
             "fit_same_source_window" => Loc.T("cs.deux_essais_dun_meme_enregistrement"),
             "fit_same_source_overlap" => Loc.T("cs.les_deux_plages_dun_meme"),
+            "fit_not_manual" or "arx_not_manual" => Loc.T("cs.identification_mode_manuel"),
             "arx_mapping" => Loc.T("cs.colonnes_plage_de_lignes_ou"),
             "arx_time" => Loc.T("cs.horodatages_invalides_non_croissants_ou"),
             "arx_sampling" => Loc.T("cs.pas_d_echantillonnage_irregulier_mkr"),

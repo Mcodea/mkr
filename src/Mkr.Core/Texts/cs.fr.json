@@ -1,4 +1,5 @@
 {
+  "cs.identification_mode_manuel": "L’identification en boucle ouverte exige un essai en mode manuel. Dans les plages d’identification et de validation, vérifiez que la colonne MANUAL vaut 1 à chaque ligne.",
  "cs.ab_intervalle_de_l_ajustement": " · A–B : intervalle de l'ajustement, de {0:G4} s à {1:G4} s après l'échelon. Glissez sur un graphique pour le restreindre.",
  "cs.accepte": "accepté",
  "cs.accepte_2": "Accepté",

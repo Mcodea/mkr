@@ -1,4 +1,5 @@
 {
+  "cs.identification_mode_manuel": "Open-loop identification requires a manual-mode trial. Check that MANUAL equals 1 on every row of both the identification and validation windows.",
  "cs.ab_intervalle_de_l_ajustement": " · A–B: fit interval, from {0:G4} s to {1:G4} s after the step. Drag on a chart to narrow it.",
  "cs.accepte": "accepted",
  "cs.accepte_2": "Accepted",
