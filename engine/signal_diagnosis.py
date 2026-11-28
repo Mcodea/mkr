@@ -88,3 +88,46 @@ def diagnose(timestamps_s, values, role):
     if role == "PV":
         out["possibleSensorDropout"] = possible_sensor_dropout(values)
     return out
+
+
+def diagnose_payload(payload):
+    """Opération IPC `diagnose_signal` : lit un CSV (mêmes limites et formats que `inspect_csv`/`analyze_csv`) et diagnostique UNE colonne de valeurs.
+    Entrée : raw, delimiter, timeColumn, valueColumn, role ('MV'|'PV') ; facultatif format. Lecture seule : aucune donnée n'est modifiée ni écartée."""
+    keys = {"raw", "delimiter", "timeColumn", "valueColumn", "role"}
+    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format"}:
+        raise ValueError("diag_mapping")
+    from csv_format import from_payload
+    from csv_quality import read_table
+    headers, rows = read_table(payload)
+    time_column, value_column, role = payload["timeColumn"], payload["valueColumn"], payload["role"]
+    if (not isinstance(time_column, str) or time_column not in headers or not isinstance(value_column, str) or value_column not in headers
+            or time_column == value_column or role not in ("MV", "PV")):
+        raise ValueError("diag_mapping")
+    try:
+        fmt = from_payload(payload, payload["delimiter"])
+    except ValueError as error:
+        raise ValueError("diag_mapping") from error
+    ti, vi = headers.index(time_column), headers.index(value_column)
+    stamps, values = [], []
+    for row in rows:
+        try:
+            stamps.append(fmt.timestamp(row[ti]).timestamp())
+        except (ValueError, OverflowError) as error:
+            raise ValueError("diag_data") from error
+        cell = row[vi].strip()
+        try:
+            value = fmt.number(cell) if cell else None
+        except ValueError:
+            value = None
+        values.append(value if value is not None and math.isfinite(value) else None)
+    if sum(v is not None for v in values) < 8:
+        raise ValueError("diag_data")
+    # les valeurs manquantes ou invalides restent des trous : elles ne sont ni comblées ni supprimées ; les règles ne portent que sur les valeurs présentes
+    row_of = [i for i, v in enumerate(values) if v is not None]                # index dans les valeurs présentes -> ligne de DONNÉES d'origine (0 = première ligne après l'en-tête)
+    out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role)
+    for bound in out["saturation"].get("bounds", []):
+        bound["intervals"] = [(row_of[a], row_of[b]) for a, b in bound["intervals"]]
+    if "possibleSensorDropout" in out:
+        out["possibleSensorDropout"] = [row_of[i] for i in out["possibleSensorDropout"]]
+    out.update(totalRows=len(rows), usedRows=len(row_of), missingOrInvalidRows=len(rows) - len(row_of), rowIndexBase="data row, 0 = first row after the header")
+    return out

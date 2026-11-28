@@ -10,10 +10,10 @@ from csv_quality import process_csv
 ENGINE_VERSION = "0.10.0"
 # Contract of the WPF-Python bridge. The protocol version stays 1 (message envelope); the revision counts additions to the operation set and
 # the payload fields (LOT 1). Every operation served by respond() MUST be listed here and documented in docs/communication/ (a test enforces both).
-CONTRACT_REVISION = 3
+CONTRACT_REVISION = 4
 OPERATIONS = (
     "analyze_csv", "assess_model", "assess_trial", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "compare_models",
-    "compare_tunings", "convert_block_settings", "describe_contract", "find_steps", "identify_arx", "identify_broida", "identify_closed_loop",
+    "compare_tunings", "convert_block_settings", "describe_contract", "diagnose_signal", "find_steps", "identify_arx", "identify_broida", "identify_closed_loop",
     "identify_fopdt", "identify_integrator", "identify_sopdt", "inspect_csv", "lookup_blocks", "ping", "preview_trial", "recommend_blocks",
     "recommend_tuning", "select_strategy", "simulate_open_loop", "simulate_pi", "simulate_pi_combined", "simulate_pi_robustness",
     "simulate_pi_transition", "simulate_pid_experimental", "suggest_criteria",
@@ -166,6 +166,14 @@ def respond(raw):
         except ValueError as error:
             error_code = str(error)
             code = error_code if error_code.startswith(("fit_", "csv_", "broida_")) else "fit_data"
+        else:
+            return {**response, "result": result}
+    elif request["operation"] == "diagnose_signal":
+        try:
+            from signal_diagnosis import diagnose_payload
+            result = diagnose_payload(request["payload"])
+        except ValueError as error:
+            code = str(error) if str(error).startswith(("diag_", "csv_")) else "diag_data"
         else:
             return {**response, "result": result}
     elif request["operation"] == "assess_trial":

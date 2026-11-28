@@ -69,5 +69,37 @@ class DiagnoseTests(unittest.TestCase):
         with self.assertRaises(ValueError): sd.diagnose(t, [1.0] * 30, "xx")
 
 
+
+class IpcOperationTests(unittest.TestCase):
+    def call(self, rows, role="PV", **extra):
+        import base64, json
+        from mkr_engine import respond
+        raw = base64.b64encode("\n".join(["t,v"] + rows).encode()).decode()
+        payload = dict(raw=raw, delimiter=",", timeColumn="t", valueColumn="v", role=role, **extra)
+        return respond(json.dumps(dict(version=1, requestId="d1", operation="diagnose_signal", payload=payload)).encode())
+
+    def test_round_trip_reports_original_data_rows_and_keeps_missing_values_as_holes(self):
+        values = [f"{20 + 10 * math.sin(i / 40) + random.Random(i).gauss(0, 0.05):.4f}" for i in range(300)]
+        values[100] = ""                                   # valeur manquante : reste un trou, comptée, jamais comblée
+        for i in range(150, 156): values[i] = "0.0000"     # perte de capteur codée par un zéro
+        rows = [f"2025-01-01T{i // 3600:02d}:{(i // 60) % 60:02d}:{i % 60:02d}Z,{v}" for i, v in enumerate(values)]
+        out = self.call(rows)["result"]
+        self.assertEqual(out["possibleSensorDropout"], list(range(150, 156)))              # numéros de ligne d'origine, malgré le trou en 100
+        self.assertEqual((out["totalRows"], out["usedRows"], out["missingOrInvalidRows"]), (300, 299, 1))
+        self.assertFalse(out["cadence"]["clock_resolution_coarser_than_sampling"])
+
+    def test_saturation_of_a_command_is_reported_with_original_rows(self):
+        values = [str(min(100.0, 40 + 0.5 * i)) for i in range(200)]
+        rows = [f"2025-01-01T00:{i // 60:02d}:{i % 60:02d}Z,{v}" for i, v in enumerate(values)]
+        out = self.call(rows, role="MV")["result"]
+        self.assertEqual(out["saturation"]["bounds"][0]["intervals"], [(120, 199)])
+        self.assertNotIn("possibleSensorDropout", out)
+
+    def test_refusals_are_explicit_codes(self):
+        rows = [f"2025-01-01T00:00:{i:02d}Z,{i}" for i in range(30)]
+        self.assertEqual(self.call(rows, role="XX")["error"]["code"], "diag_mapping")
+        self.assertEqual(self.call(rows[:5])["error"]["code"], "diag_data")                  # trop peu de valeurs
+
+
 if __name__ == "__main__":
     unittest.main()
