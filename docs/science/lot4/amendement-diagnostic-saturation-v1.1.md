@@ -17,3 +17,16 @@ Contrat : champs facultatifs `unit` et `limits` de `diagnose_signal` → `CONTRA
 
 ## Vérification pré-enregistrée (critères fixés ici)
 (a) **Non-régression S01 B et C** : rappel des pertes de capteur inchangé (100 %), part de commande saturée = part de temps à 0 ou 100 % de la colonne `Control_Signal_pct` (unité « % »). (b) **Aucune fausse alerte** : 0 intervalle de saturation sur l'échelon synthétique 40 → 50 → 40 (unité %), sur une séquence pseudo-aléatoire synthétique entre 20 et 60 %, sur S03 (unité non « % » : « non évaluable ») et sur S04 (`U` en %, valeurs de 1,19 à 99,6 : aucun plateau à 0 ou 100). (c) **Détection** : un échelon qui sature réellement (monte jusqu'à 100 % et y reste) est détecté. Toute violation de (a) à (c) retire la correction et publie le motif.
+
+## Résultat de la vérification (exécutée après la modification ; critères inchangés)
+Script : `tests/reference/real_data/diagnosis_v11_check.py` ; moteur `signal_diagnosis 1.1.0`, contrat révision 5.
+```
+(a) S01 B+C : pertes de capteur détectées 9812 / 9812 manquées 0
+(b) échelon synthétique 40-50-40 (%) assessable True intervalles 0 part 0.0
+(b) séquence pseudo-aléatoire 20/60 (%) assessable True intervalles 0 part 0.0
+(b) S03 entrée d'estimation (unité non %) assessable False intervalles 0 part 0.0
+(b) S04 entrée pompe (%) assessable True intervalles 0 part 0.0
+(c) saturation réelle détectée : [(120, 239)] 0.5
+VERDICT : critères (a)-(c) satisfaits
+```
+**(a) satisfait** (9 812 pertes de capteur sur 9 812 détectées, aucune manquée) · **(b) satisfait** (0 fausse alerte sur l'échelon, la séquence pseudo-aléatoire, S03 « non évaluable », S04) · **(c) satisfait**. Correction **adoptée**. **Limites** : sans limites connues (unité autre que « % » et aucune limite déclarée), la saturation n'est pas évaluée (c'est volontaire : aucune affirmation sans fondement) ; un actionneur qui plafonne à une valeur autre que 0 ou 100 % sans limite déclarée n'est pas détecté ; l'application ne transmet pas encore les limites d'actionneur déjà saisies pour le réglage (à brancher). Un seul banc réel (S01) montre la détection d'une vraie saturation.

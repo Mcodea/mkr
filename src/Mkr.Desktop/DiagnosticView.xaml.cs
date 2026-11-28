@@ -96,11 +96,11 @@ public partial class DiagnosticView : UserControl, IStepView
         var diagnosis = await _workspace.DiagnoseAsync(import, CancellationToken.None);
         if (diagnosis is null || Imports.SelectedItem is not ImportSummary current || current.Id != summary.Id) return;
         var found = DiagnosisFindings.Evaluate(diagnosis, import.Mapping.Role);
-        Quality.Children.Add(Row(Loc.T("cs.diag_part_saturee"), (100 * diagnosis.SaturatedFraction).ToString("0.#", CultureInfo.CurrentCulture) + " %", diagnosis.SaturationIntervals.Count > 0));
+        Quality.Children.Add(Row(Loc.T("cs.diag_part_saturee"), diagnosis.SaturationAssessable ? (100 * diagnosis.SaturatedFraction).ToString("0.#", CultureInfo.CurrentCulture) + " %" : Loc.T("cs.diag_non_evaluable"), diagnosis.SaturationIntervals.Count > 0));
         if (import.Mapping.Role is "PV" or "CV")
             Quality.Children.Add(Row(Loc.T("cs.diag_pertes"), N(diagnosis.PossibleDropoutRows.Count), diagnosis.PossibleDropoutRows.Count > 0));
         Quality.Children.Add(Row(Loc.T("cs.diag_horloge"), Loc.T(diagnosis.ClockCoarserThanSampling ? "cs.diag_oui" : "cs.diag_non"), diagnosis.ClockCoarserThanSampling));
-        if (found.Count == 0) return;
+        if (found.Count == 0) return;      // a bound that is not known is not a finding: the row above says « not assessable »
         var lines = _realFindings.Concat(found.Select(finding => finding.Explanation + " → " + finding.Action)).ToList();
         Findings.Text = string.Join("\n", lines.Select(line => "· " + line));
         SetVerdict(Loc.T("cs.constat_s_a_traiter_avant", lines.Count), "MkrWarning", "MkrWarningPale");

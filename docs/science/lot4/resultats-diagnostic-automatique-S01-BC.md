@@ -1,5 +1,7 @@
 # Diagnostic automatique (engine/signal_diagnosis.py v1.0.0) — évaluation sur S01, ensembles B et C
 
+> **CORRECTION (2026-11-28, voir `amendement-diagnostic-saturation-v1.1.md`)** : la section « Saturation de la commande » ci-dessous est **retirée**. La règle v1.0.0 prenait l'extremum observé pour la borne et donnait de fausses alertes sur les essais conçus (échelon 40-50-40 : 100 % ; séquence S04 : 12,3 %) ; « retrouve seule les bornes réelles » n'était pas démontré (sur S01 l'actionneur sature aux bornes 0 et 100, donc l'extremum coïncidait). Les résultats sur les **pertes de capteur** (rappel 100 %) et la **cadence** restent valables. La v1.1.0 (limites déclarées ou conventionnelles, sinon « non évaluable ») est vérifiée par l'amendement.
+
 Règles et paramètres fixés avant l'évaluation (commit `d7b185d`, antérieur à ce résultat) ; **aucune règle ajustée ensuite**. Données : S01 v2.0 (`Dataset_v2.zip` SHA-256 `e31b41da…128e`), ensembles B (11 fichiers) et C (8 fichiers) de `repartition-S01.tsv`, **évalués séparément**. Script : `tests/reference/real_data/s01_diagnosis_eval.py` ; données : `resultats-diagnostic-automatique-S01-BC.json`. **Un seul banc ; données expérimentales réelles.**
 
 ## Perte de capteur possible (niveau, vérité = colonne `Sensor_Dropout` des auteurs)

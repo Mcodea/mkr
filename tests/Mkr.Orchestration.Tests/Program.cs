@@ -310,7 +310,7 @@ Check("journey: facts without obsolescence information behave exactly as before 
 
 // ---- Diagnostic automatique : lecture en constats avec raison ET action, sans seuil saisi ----
 SignalDiagnosis Diag(double fraction = 0, int intervals = 0, int dropouts = 0, int duplicates = 0, bool coarse = false) =>
-    new("1.0.0", fraction, Enumerable.Range(0, intervals).Select(i => new SaturationInterval("max", 100, 10 * i, 10 * i + 5)).ToArray(), Enumerable.Range(0, dropouts).ToArray(), duplicates, 599, coarse, 600, 600, 0);
+    new("1.1.0", true, fraction, Enumerable.Range(0, intervals).Select(i => new SaturationInterval("max", 100, 10 * i, 10 * i + 5)).ToArray(), Enumerable.Range(0, dropouts).ToArray(), duplicates, 599, coarse, 600, 600, 0);
 
 Check("diagnosis: a clean signal gives no finding (never a 'fit for use' verdict)", () => DiagnosisFindings.Evaluate(Diag(), "PV").Count == 0 && DiagnosisFindings.Evaluate(Diag(), "MV").Count == 0);
 

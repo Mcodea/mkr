@@ -116,7 +116,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         if (role is null) return null;
         var payload = new Dictionary<string, object>
         {
-            ["raw"] = original, ["delimiter"] = delimiter, ["timeColumn"] = mapping.TimeColumn, ["valueColumn"] = mapping.ValueColumn, ["role"] = role
+            ["raw"] = original, ["delimiter"] = delimiter, ["timeColumn"] = mapping.TimeColumn, ["valueColumn"] = mapping.ValueColumn, ["role"] = role, ["unit"] = mapping.Unit
         };
         if (format is { IsDefault: false }) payload["format"] = format;
         var (result, _) = await CallAsync("diagnose_signal", payload, token).ConfigureAwait(false);
@@ -133,7 +133,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
                     intervals.Add(new SaturationInterval(bound.GetProperty("side").GetString()!, bound.GetProperty("level").GetDouble(), interval[0].GetInt32(), interval[1].GetInt32()));
         var rows = result.TryGetProperty("possibleSensorDropout", out var dropout) ? dropout.EnumerateArray().Select(row => row.GetInt32()).ToArray() : [];
         var cadence = result.GetProperty("cadence");
-        var diagnosis = new SignalDiagnosis(result.GetProperty("algorithmVersion").GetString()!, saturation.GetProperty("fraction").GetDouble(), intervals, rows,
+        var diagnosis = new SignalDiagnosis(result.GetProperty("algorithmVersion").GetString()!, saturation.GetProperty("assessable").GetBoolean(), saturation.GetProperty("fraction").GetDouble(), intervals, rows,
             cadence.GetProperty("duplicate_timestamps").GetInt32(), Math.Max(0, cadence.GetProperty("samples").GetInt32() - 1), cadence.GetProperty("clock_resolution_coarser_than_sampling").GetBoolean(),
             result.GetProperty("totalRows").GetInt32(), result.GetProperty("usedRows").GetInt32(), result.GetProperty("missingOrInvalidRows").GetInt32());
         if (diagnosis.SaturatedFraction is < 0 or > 1 || diagnosis.TotalRows < 1 || diagnosis.UsedRows > diagnosis.TotalRows || intervals.Any(i => i.FromRow < 0 || i.ToRow < i.FromRow || i.ToRow >= diagnosis.TotalRows) ||

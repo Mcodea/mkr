@@ -1113,12 +1113,12 @@ try
             var (satResult, satVersion) = await engine.AnalyzeAsync(satRaw, ";", satMapping, default);
             var commandDiagnosis = await engine.DiagnoseAsync(satRaw, ";", satMapping, null, default);
             Require(commandDiagnosis is { } cd && cd.SaturationIntervals.Count == 1 && cd.SaturationIntervals[0] is { Side: "max", Level: 100, FromRow: 120, ToRow: 239 } &&
-                    Math.Abs(cd.SaturatedFraction - 0.5) < 1e-9 && cd.PossibleDropoutRows.Count == 0 && !cd.ClockCoarserThanSampling && cd.TotalRows == 240,
+                    Math.Abs(cd.SaturatedFraction - 0.5) < 1e-9 && cd.SaturationAssessable && cd.PossibleDropoutRows.Count == 0 && !cd.ClockCoarserThanSampling && cd.TotalRows == 240,
                 "The real engine reports the saturated command with its original rows, and no sensor dropout for a command.");
             var measureMapping = new CsvMapping("timestamp", "pv", "PV", "bar");
             var measureDiagnosis = await engine.DiagnoseAsync(satRaw, ";", measureMapping, null, default);
-            Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && md.SaturationIntervals.Count == 1 && md.SaturationIntervals[0] is { Side: "min", Level: 0, FromRow: 150, ToRow: 157 },
-                "The real engine reports the sensor dropout (exact zeros reached by a jump) at their original rows without altering anything.");
+            Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && !md.SaturationAssessable && md.SaturationIntervals.Count == 0,
+                "The real engine reports the sensor dropout (exact zeros reached by a jump) at their original rows without altering anything, and does NOT claim a saturation for a measurement in bar (no known limit).");
             Require(await engine.DiagnoseAsync(satRaw, ";", new CsvMapping("timestamp", "mv", "SP", "%"), null, default) is null, "A setpoint has no automatic diagnosis.");
             var satSummary = new ImportSummary(Guid.NewGuid(), "commande-saturee-synthetique.csv", Convert.ToHexString(SHA256.HashData(satRaw)), DateTimeOffset.UtcNow);
             restored.SaveImport(project.Id, new CsvImport(satSummary, ";", satMapping, satResult, satVersion, satRaw));

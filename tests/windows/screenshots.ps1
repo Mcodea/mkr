@@ -629,7 +629,7 @@ try {
                         Select-Option $main 'Imports' '*commande-saturee*'; Start-Sleep -Milliseconds 2500
                         $findings = (Find $main $id 'Findings').Current.Name
                         Write-Host "##DIAG constats saturation : $findings"
-                        $findings.Contains('borne') -and $findings.Contains('Écartez ces fenêtres')
+                        $findings.Contains('limite') -and $findings.Contains('Écartez ces fenêtres')
                     }
                     Capture $main '21-2c-diagnostic-saturation-1366x768'
                 }

@@ -10,18 +10,36 @@ def noisy_ramp(n=400, seed=1, noise=0.05):
 
 
 class SaturationTests(unittest.TestCase):
-    def test_actuator_stuck_at_its_bound_is_reported_with_its_intervals(self):
+    def test_actuator_stuck_at_its_declared_bound_is_reported_with_its_intervals(self):
         values = [min(100.0, 40 + 0.5 * i) for i in range(200)]               # monte puis reste à 100
-        out = sd.saturation(values)
+        out = sd.saturation(values, (0.0, 100.0))
+        self.assertTrue(out["assessable"])
         self.assertEqual(out["bounds"][0]["side"], "max")
         self.assertEqual(out["bounds"][0]["intervals"], [(120, 199)])
         self.assertAlmostEqual(out["fraction"], 80 / 200)
 
-    def test_a_continuous_noisy_signal_is_not_saturated_and_a_single_extreme_is_not_a_plateau(self):
-        out = sd.saturation(noisy_ramp())
-        self.assertEqual(out["bounds"] if "bounds" in out else [], [])
-        values = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 9.0]            # deux échantillons au maximum : sous MIN_RUN
-        self.assertEqual(sd.saturation(values)["bounds"], [])
+    def test_without_known_limits_nothing_is_claimed(self):
+        out = sd.saturation([min(100.0, 40 + 0.5 * i) for i in range(200)], None)
+        self.assertEqual((out["assessable"], out["bounds"], out["fraction"]), (False, [], 0.0))
+
+    def test_designed_excitations_are_never_reported_as_saturation(self):
+        # F-DIAG-1 : un échelon 40 -> 50 -> 40 et une séquence pseudo-aléatoire séjournent à leurs niveaux extrêmes SANS saturer
+        step = [40.0] * 100 + [50.0] * 200 + [40.0] * 100
+        self.assertEqual(sd.saturation(step, (0.0, 100.0))["bounds"], [])
+        rng = random.Random(3); level = 20.0; prbs = []
+        for _ in range(600):
+            if rng.random() < 0.05: level = 60.0 if level == 20.0 else 20.0
+            prbs.append(level)
+        self.assertEqual(sd.saturation(prbs, (0.0, 100.0))["bounds"], [])
+        self.assertEqual(sd.saturation(prbs, None)["assessable"], False)
+
+    def test_a_single_or_double_sample_at_the_bound_is_not_a_plateau(self):
+        values = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 10.0]     # deux échantillons à la limite haute : sous MIN_RUN
+        self.assertEqual(sd.saturation(values, (0.0, 10.0))["bounds"], [])
+
+    def test_conventional_limits_exist_only_for_percent(self):
+        self.assertEqual(sd.conventional_limits("%"), (0.0, 100.0)); self.assertEqual(sd.conventional_limits(" % "), (0.0, 100.0))
+        self.assertIsNone(sd.conventional_limits("bar")); self.assertIsNone(sd.conventional_limits(None))
 
     def test_min_run_is_three_not_tuned(self):
         self.assertEqual(sd.MIN_RUN, 3)
@@ -91,14 +109,17 @@ class IpcOperationTests(unittest.TestCase):
     def test_saturation_of_a_command_is_reported_with_original_rows(self):
         values = [str(min(100.0, 40 + 0.5 * i)) for i in range(200)]
         rows = [f"2025-01-01T00:{i // 60:02d}:{i % 60:02d}Z,{v}" for i, v in enumerate(values)]
-        out = self.call(rows, role="MV")["result"]
+        out = self.call(rows, role="MV", unit="%")["result"]
         self.assertEqual(out["saturation"]["bounds"][0]["intervals"], [(120, 199)])
+        self.assertFalse(self.call(rows, role="MV", unit="V")["result"]["saturation"]["assessable"])              # sans limites connues : non évaluable
+        self.assertEqual(self.call(rows, role="MV", limits=dict(low=0, high=90))["result"]["saturation"]["bounds"][0]["intervals"], [(100, 199)])   # limites déclarées
         self.assertNotIn("possibleSensorDropout", out)
 
     def test_refusals_are_explicit_codes(self):
         rows = [f"2025-01-01T00:00:{i:02d}Z,{i}" for i in range(30)]
         self.assertEqual(self.call(rows, role="XX")["error"]["code"], "diag_mapping")
         self.assertEqual(self.call(rows[:5])["error"]["code"], "diag_data")                  # trop peu de valeurs
+        self.assertEqual(self.call(rows, limits=dict(low=5, high=1))["error"]["code"], "diag_mapping")   # limites incohérentes
 
 
 if __name__ == "__main__":

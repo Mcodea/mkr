@@ -4,7 +4,7 @@ namespace Mkr.Core;
 public sealed record SaturationInterval(string Side, double Level, int FromRow, int ToRow);
 
 /// <summary>Result of the engine's automatic signal diagnosis (ADR 0010). Read-only: nothing is removed or altered. Rows are the ORIGINAL data rows.</summary>
-public sealed record SignalDiagnosis(string AlgorithmVersion, double SaturatedFraction, IReadOnlyList<SaturationInterval> SaturationIntervals,
+public sealed record SignalDiagnosis(string AlgorithmVersion, bool SaturationAssessable, double SaturatedFraction, IReadOnlyList<SaturationInterval> SaturationIntervals,
     IReadOnlyList<int> PossibleDropoutRows, int DuplicateTimestamps, int TimestampSteps, bool ClockCoarserThanSampling, int TotalRows, int UsedRows, int MissingOrInvalidRows);
 
 /// <summary>One finding for the user: a stable code (tests, localisation keys), the explanation and the action to take. Never a verdict of « fit for use ».</summary>

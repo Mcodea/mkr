@@ -1,10 +1,12 @@
 """Diagnostic AUTOMATIQUE d'un signal enregistré : saturation, perte de capteur possible, cadence. Aucun seuil n'est saisi par l'utilisateur.
 
 Règles (fixées AVANT l'évaluation sur les jeux B et C de S01 ; paramètres a priori, jamais ajustés sur ces données) :
-  * SATURATION — plateau exact au maximum ou au minimum OBSERVÉ du signal pendant au moins MIN_RUN échantillons consécutifs. Un actionneur saturé reste
-    exactement à sa borne ; un signal continu bruité ne répète pas exactement son extremum sur MIN_RUN échantillons. MIN_RUN = 3 est le plus petit nombre
-    qui distingue un plateau d'une répétition fortuite de deux valeurs quantifiées voisines. Le diagnostic rapporte les INTERVALLES et la part de temps
-    saturée : c'est à l'identification d'exclure ces fenêtres, pas à une règle globale de refus.
+  * SATURATION (v1.1.0, amendement docs/science/lot4/amendement-diagnostic-saturation-v1.1.md) — séjour d'au moins MIN_RUN échantillons consécutifs À UNE LIMITE PHYSIQUE
+    CONNUE (valeur <= limite basse ou >= limite haute). Les limites sont, dans l'ordre : déclarées (`limits`), conventionnelles pour une unité « % » (0 et 100), sinon
+    AUCUNE : le diagnostic le dit (`assessable` faux) et n'invente rien. La v1.0.0 prenait l'extremum OBSERVÉ pour la borne : un essai conçu (échelon, séquence
+    pseudo-aléatoire) séjourne légitimement à ses niveaux extrêmes, d'où de fausses alertes (F-DIAG-1). MIN_RUN = 3 est le plus petit nombre qui distingue un plateau
+    d'une répétition fortuite de deux valeurs quantifiées voisines. Le diagnostic rapporte les INTERVALLES et la part de temps à la limite : c'est à l'identification
+    d'exclure ces fenêtres, pas à une règle globale de refus.
   * PERTE DE CAPTEUR POSSIBLE (signal mesuré) — échantillons exactement égaux au minimum observé (ou au maximum) qui sont atteints par un SAUT aberrant depuis
     leur voisin : score Z modifié de la différence > 3,5, seuil et statistique de Iglewicz & Hoaglin (1993), « How to detect and handle outliers », ASQC,
     fondés sur la médiane et la MAD (robustes). Un zéro réel au démarrage qui n'est pas atteint par un saut n'est pas signalé. C'est une SUSPICION : aucune valeur
@@ -34,17 +36,23 @@ def _runs(flags):
     return out
 
 
-def saturation(values):
-    finite = [v for v in values if v is not None and math.isfinite(v)]
-    if len(finite) < 2 * MIN_RUN:
-        return dict(intervals=[], fraction=0.0, level=None)
+def conventional_limits(unit):
+    """Limites physiques conventionnelles : 0 et 100 pour une unité en pour cent ; sinon inconnues."""
+    return (0.0, 100.0) if isinstance(unit, str) and unit.strip() == "%" else None
+
+
+def saturation(values, limits=None):
+    """Séjours à une limite physique CONNUE. `limits` = (basse, haute) ou None : sans limites, rien n'est évalué (`assessable` = False)."""
+    if limits is None:
+        return dict(assessable=False, bounds=[], fraction=0.0)
+    low, high = limits
     result = []
-    for side, level in (("max", max(finite)), ("min", min(finite))):
-        runs = [(a, b) for a, b in _runs([v == level for v in values]) if b - a + 1 >= MIN_RUN]
+    for side, level, test in (("max", high, lambda v: v is not None and v >= high), ("min", low, lambda v: v is not None and v <= low)):
+        runs = [(a, b) for a, b in _runs([test(v) for v in values]) if b - a + 1 >= MIN_RUN]
         if runs:
             result.append(dict(side=side, level=level, intervals=runs, samples=sum(b - a + 1 for a, b in runs)))
     samples = sum(r["samples"] for r in result)
-    return dict(bounds=result, fraction=samples / len(values))
+    return dict(assessable=True, limits=[low, high], bounds=result, fraction=samples / max(1, len(values)))
 
 
 def possible_sensor_dropout(values):
@@ -80,11 +88,11 @@ def cadence(timestamps_s):
                 clock_resolution_coarser_than_sampling=duplicates > 0)
 
 
-def diagnose(timestamps_s, values, role):
-    """role : 'MV' (commande : la saturation compte) ou 'PV' (mesure : la saturation et la perte de capteur comptent)."""
+def diagnose(timestamps_s, values, role, limits=None):
+    """role : 'MV' (commande : la saturation compte) ou 'PV' (mesure : la saturation et la perte de capteur comptent). limits : (basse, haute) connues ou None."""
     if role not in ("MV", "PV") or len(timestamps_s) != len(values):
         raise ValueError("signal_diagnosis_input")
-    out = dict(algorithmVersion="1.0.0", saturation=saturation(values), cadence=cadence(timestamps_s))
+    out = dict(algorithmVersion="1.1.0", saturation=saturation(values, limits), cadence=cadence(timestamps_s))
     if role == "PV":
         out["possibleSensorDropout"] = possible_sensor_dropout(values)
     return out
@@ -94,8 +102,16 @@ def diagnose_payload(payload):
     """Opération IPC `diagnose_signal` : lit un CSV (mêmes limites et formats que `inspect_csv`/`analyze_csv`) et diagnostique UNE colonne de valeurs.
     Entrée : raw, delimiter, timeColumn, valueColumn, role ('MV'|'PV') ; facultatif format. Lecture seule : aucune donnée n'est modifiée ni écartée."""
     keys = {"raw", "delimiter", "timeColumn", "valueColumn", "role"}
-    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format"}:
+    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format", "unit", "limits"}:
         raise ValueError("diag_mapping")
+    limits = payload.get("limits")
+    if limits is not None:
+        if (not isinstance(limits, dict) or limits.keys() != {"low", "high"} or any(type(limits[k]) not in (int, float) or not math.isfinite(limits[k]) for k in limits)
+                or not limits["low"] < limits["high"]):
+            raise ValueError("diag_mapping")
+        limits = (float(limits["low"]), float(limits["high"]))
+    else:
+        limits = conventional_limits(payload.get("unit"))
     from csv_format import from_payload
     from csv_quality import read_table
     headers, rows = read_table(payload)
@@ -124,7 +140,7 @@ def diagnose_payload(payload):
         raise ValueError("diag_data")
     # les valeurs manquantes ou invalides restent des trous : elles ne sont ni comblées ni supprimées ; les règles ne portent que sur les valeurs présentes
     row_of = [i for i, v in enumerate(values) if v is not None]                # index dans les valeurs présentes -> ligne de DONNÉES d'origine (0 = première ligne après l'en-tête)
-    out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role)
+    out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role, limits)
     for bound in out["saturation"].get("bounds", []):
         bound["intervals"] = [(row_of[a], row_of[b]) for a, b in bound["intervals"]]
     if "possibleSensorDropout" in out:
