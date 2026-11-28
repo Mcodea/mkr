@@ -8,7 +8,7 @@ Aujourd'hui, l'avancement du parcours (`StudyJourney`) est dérivé de simples *
 ## Décision
 1. **L'obsolescence est DÉRIVÉE, jamais stockée.** Chaque résultat enregistre l'**empreinte (SHA-256 d'un texte canonique) des facettes de configuration dont il dépend**, telle qu'elle était à son calcul. L'état courant est recalculé en comparant ces empreintes à la configuration **active** du projet : aucun drapeau « obsolète » ne peut donc rester périmé, et rétablir une valeur antérieure rend de nouveau courants les résultats qui en dépendent.
 2. **Douze facettes** (version des algorithmes incluse, point 9) : jeu de données actif ; colonnes associées aux signaux ; unités et conversions ; fenêtre d'identification ; prétraitement ; méthode ou modèle d'identification ; paramètres du procédé ; stratégie de régulation ; bloc constructeur ; paramètres PID ; contraintes et limites d'exploitation. Les **données originales importées restent immuables** : le « jeu de données actif » est la **sélection** de l'import (id + SHA-256), pas son contenu.
-3. **Table de règles explicite et versionnée** (`DependencyRules`, version `1.1.0`) : de quelles facettes chaque type de résultat dépend. Un changement de facette n'invalide **que** les résultats dont la table dit qu'ils en dépendent, puis, par la chaîne amont → aval, leurs dérivés. Une facette non listée pour un type ne l'invalide jamais.
+3. **Table de règles explicite et versionnée** (`DependencyRules`, version `1.2.0`) : de quelles facettes chaque type de résultat dépend. Un changement de facette n'invalide **que** les résultats dont la table dit qu'ils en dépendent, puis, par la chaîne amont → aval, leurs dérivés. Une facette non listée pour un type ne l'invalide jamais.
 4. **Propagation en cascade par les dépendances de résultats** (modèle → réglage → simulation / conversion → rapport). Un amont obsolète ou **absent** rend l'aval obsolète (raison `UpstreamObsolete` / `UpstreamMissing`). Les branches indépendantes ne sont pas touchées. Un cycle de dépendances est une erreur (`InvalidDataException`).
 5. **Huit statuts** du cahier §26 : non commencé, en cours, à compléter, à vérifier, validé pour le domaine étudié, bloqué, non applicable, résultat obsolète. Les raisons sont **structurées** (cause, facette, amont, empreintes, date et auteur du changement), jamais du texte libre : la localisation et la formulation de l'action relèvent de l'interface.
 6. **Anciens résultats conservés** : un résultat obsolète n'est ni modifié ni supprimé ; il reste consultable avec sa provenance et la raison de son obsolescence. Un recalcul crée **un nouveau résultat** (nouvelle empreinte) ; l'ancien reste historisé.
@@ -36,3 +36,12 @@ Aujourd'hui, l'avancement du parcours (`StudyJourney`) est dérivé de simples *
 
 ## Retour arrière
 Tranche 1 : retirer le fichier du cœur (aucune dépendance entrante). Tranche 2 : restaurer la sauvegarde avant migration ; un MKR antérieur refuse `user_version = 12` (convention des migrations 9 à 11).
+
+
+## Amendement 2026-11-28 — configuration active hybride (option C, validée par le client)
+
+Chaque étude conserve **ses propres** fenêtres d'identification et de validation, sa méthode, son modèle et ses paramètres (facettes de portée `Study` : `IdentificationWindow`, `IdentificationMethod`, `ProcessParameters`, `PidParameters`). Elles appartiennent à la révision de l'étude (`RevisionFingerprint`) et ne peuvent **jamais** rendre obsolète une autre étude : `ProjectConfiguration.Apply` les refuse. Plusieurs solutions peuvent ainsi être comparées sans invalider les études précédentes.
+
+Seules les facettes de portée `Project` (jeu de données, mapping des signaux, unités, prétraitement, stratégie, bloc constructeur, limites d'exploitation, versions d'algorithmes) sont dans la configuration du projet. Leur changement rend obsolètes **uniquement** les résultats qui en dépendent (table `1.2.0`), avec raison (facette, valeur précédente/courante, auteur, date) et action recommandée ; export opérationnel et validation finale restent bloqués jusqu'au recalcul. L'historique (chaîne de hachage) et les résultats obsolètes restent consultables.
+
+Tests : `tests/Mkr.Orchestration.Tests` (refus des facettes d'étude, coexistence de deux études, obsolescence ciblée, historique consultable).

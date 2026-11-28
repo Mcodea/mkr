@@ -16,6 +16,9 @@ public enum ConfigurationFacet
     AlgorithmVersions
 }
 
+/// <summary>Where a facet lives (ADR 0009, option C "hybrid" chosen by the client on 2026-11-28): PROJECT facets are common dependencies (imported data, columns, units, preprocessing, control strategy, manufacturer block, operating limits, algorithm versions): changing one obsoletes only the results that depend on it. STUDY facets (identification window, method, model and PID parameters) belong to each study and are part of ITS OWN revision: several studies can be compared without invalidating each other.</summary>
+public enum FacetScope { Project, Study }
+
 public enum ResultKind { Model, Tuning, Simulation, BlockConversion, Report }
 
 /// <summary>The eight statuses of cahier directeur §26.</summary>
@@ -78,6 +81,8 @@ public sealed class ProjectConfiguration
     public ProjectConfiguration Apply(ConfigurationFacet facet, string fingerprint, DateTimeOffset at, string actor, string? reason = null)
     {
         if (string.IsNullOrWhiteSpace(fingerprint)) throw new ArgumentException("A fingerprint is required.", nameof(fingerprint));
+        if (DependencyRules.ScopeOf(facet) == FacetScope.Study)
+            throw new InvalidOperationException($"{facet} belongs to each study (its own revision), not to the project configuration: it can never obsolete another study.");
         Current.TryGetValue(facet, out var previous);
         if (previous == fingerprint) return this;
         var current = new Dictionary<ConfigurationFacet, string>(Current) { [facet] = fingerprint };
@@ -122,17 +127,32 @@ public sealed record NodeStatus(Guid Id, ResultStatus Status, ValidityClass Vali
 /// <summary>Which configuration facets each kind of result depends on. Explicit, versioned and tested: a facet not listed for a kind NEVER invalidates it.</summary>
 public static class DependencyRules
 {
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
 
+    /// <summary>Project facets a result of this kind depends on (compared with the ACTIVE project configuration). Study facets are never listed here.</summary>
     private static readonly IReadOnlyDictionary<ResultKind, ConfigurationFacet[]> Table = new Dictionary<ResultKind, ConfigurationFacet[]>
     {
-        [ResultKind.Model] = new[] { ConfigurationFacet.Dataset, ConfigurationFacet.SignalMapping, ConfigurationFacet.UnitsAndConversions,
-            ConfigurationFacet.IdentificationWindow, ConfigurationFacet.Preprocessing, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.AlgorithmVersions },
-        [ResultKind.Tuning] = new[] { ConfigurationFacet.ProcessParameters, ConfigurationFacet.ControlStrategy, ConfigurationFacet.OperatingLimits, ConfigurationFacet.AlgorithmVersions },
-        [ResultKind.Simulation] = new[] { ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters, ConfigurationFacet.OperatingLimits, ConfigurationFacet.AlgorithmVersions },
-        [ResultKind.BlockConversion] = new[] { ConfigurationFacet.ManufacturerBlock, ConfigurationFacet.PidParameters, ConfigurationFacet.AlgorithmVersions },
+        [ResultKind.Model] = new[] { ConfigurationFacet.Dataset, ConfigurationFacet.SignalMapping, ConfigurationFacet.UnitsAndConversions, ConfigurationFacet.Preprocessing, ConfigurationFacet.AlgorithmVersions },
+        [ResultKind.Tuning] = new[] { ConfigurationFacet.ControlStrategy, ConfigurationFacet.OperatingLimits, ConfigurationFacet.AlgorithmVersions },
+        [ResultKind.Simulation] = new[] { ConfigurationFacet.OperatingLimits, ConfigurationFacet.AlgorithmVersions },
+        [ResultKind.BlockConversion] = new[] { ConfigurationFacet.ManufacturerBlock, ConfigurationFacet.AlgorithmVersions },
         [ResultKind.Report] = Array.Empty<ConfigurationFacet>(),   // a report depends on its upstream results only
     };
+
+    /// <summary>Study facets each kind of result OWNS: part of its own revision fingerprint (so a different window, method or parameter set is a different result), never compared with the project.</summary>
+    private static readonly IReadOnlyDictionary<ResultKind, ConfigurationFacet[]> Own = new Dictionary<ResultKind, ConfigurationFacet[]>
+    {
+        [ResultKind.Model] = new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod },
+        [ResultKind.Tuning] = new[] { ConfigurationFacet.ProcessParameters },
+        [ResultKind.Simulation] = new[] { ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters },
+        [ResultKind.BlockConversion] = new[] { ConfigurationFacet.PidParameters },
+        [ResultKind.Report] = Array.Empty<ConfigurationFacet>(),
+    };
+
+    public static FacetScope ScopeOf(ConfigurationFacet facet) => facet is ConfigurationFacet.IdentificationWindow or ConfigurationFacet.IdentificationMethod
+        or ConfigurationFacet.ProcessParameters or ConfigurationFacet.PidParameters ? FacetScope.Study : FacetScope.Project;
+
+    public static IReadOnlyList<ConfigurationFacet> OwnFacetsOf(ResultKind kind) => Own[kind];
 
     public static IReadOnlyList<ConfigurationFacet> FacetsOf(ResultKind kind) => Table[kind];
 

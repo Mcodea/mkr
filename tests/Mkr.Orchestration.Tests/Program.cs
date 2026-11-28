@@ -15,10 +15,9 @@ void Check(string name, Func<bool> body)
 var t0 = new DateTimeOffset(2026, 11, 28, 9, 0, 0, TimeSpan.Zero);
 ProjectConfiguration Initial() => ProjectConfiguration.Empty
     .Apply(ConfigurationFacet.Dataset, "data-1", t0, "alice").Apply(ConfigurationFacet.SignalMapping, "map-1", t0, "alice")
-    .Apply(ConfigurationFacet.UnitsAndConversions, "units-1", t0, "alice").Apply(ConfigurationFacet.IdentificationWindow, "win-1", t0, "alice")
-    .Apply(ConfigurationFacet.Preprocessing, "pre-1", t0, "alice").Apply(ConfigurationFacet.IdentificationMethod, "fopdt-1", t0, "alice")
-    .Apply(ConfigurationFacet.ProcessParameters, "proc-1", t0, "alice").Apply(ConfigurationFacet.ControlStrategy, "pi-1", t0, "alice")
-    .Apply(ConfigurationFacet.ManufacturerBlock, "pidff-1", t0, "alice").Apply(ConfigurationFacet.PidParameters, "pid-1", t0, "alice")
+    .Apply(ConfigurationFacet.UnitsAndConversions, "units-1", t0, "alice")
+    .Apply(ConfigurationFacet.Preprocessing, "pre-1", t0, "alice").Apply(ConfigurationFacet.ControlStrategy, "pi-1", t0, "alice")
+    .Apply(ConfigurationFacet.ManufacturerBlock, "pidff-1", t0, "alice")
     .Apply(ConfigurationFacet.OperatingLimits, "lim-1", t0, "alice").Apply(ConfigurationFacet.AlgorithmVersions, "algos-1", t0, "alice");
 
 IReadOnlyDictionary<ConfigurationFacet, string> Snapshot(ProjectConfiguration cfg, ResultKind kind) =>
@@ -76,9 +75,8 @@ Check("a NEW import that the study does not use changes nothing: the dataset SEL
     return ReferenceEquals(original, again) && all.Values.All(s => s.Validity == ValidityClass.Valid);
 });
 
-Check("changing the window, units, mapping, preprocessing or method invalidates the model and its descendants only", () =>
-    new[] { (ConfigurationFacet.IdentificationWindow, "win-2"), (ConfigurationFacet.UnitsAndConversions, "units-2"), (ConfigurationFacet.SignalMapping, "map-2"),
-            (ConfigurationFacet.Preprocessing, "pre-2"), (ConfigurationFacet.IdentificationMethod, "sopdt-1") }
+Check("changing the units, the signal mapping or the preprocessing (PROJECT facets) invalidates the model and its descendants", () =>
+    new[] { (ConfigurationFacet.UnitsAndConversions, "units-2"), (ConfigurationFacet.SignalMapping, "map-2"), (ConfigurationFacet.Preprocessing, "pre-2") }
         .All(c => ObsoleteAfter(c.Item1, c.Item2).SetEquals(everything)));
 
 Check("a change of algorithm or criteria version that affects results invalidates what was computed with the old one (and what derives from it)", () =>
@@ -93,38 +91,29 @@ Check("changing the control strategy invalidates the tuning and its descendants 
 Check("changing the manufacturer block invalidates only the conversion (and the report): the tuning and the simulation stay valid", () =>
     ObsoleteAfter(ConfigurationFacet.ManufacturerBlock, "pi_b-1").SetEquals(new[] { conversion, report }));
 
-Check("changing the PID parameters invalidates the simulation and the conversion but neither the model nor the tuning", () =>
-    ObsoleteAfter(ConfigurationFacet.PidParameters, "pid-2").SetEquals(new[] { simulation, conversion, report }));
-
 Check("changing the operating limits invalidates the tuning and the simulation (and what derives from them), not the model", () =>
 {
     var obsolete = ObsoleteAfter(ConfigurationFacet.OperatingLimits, "lim-2");
     return obsolete.SetEquals(new[] { tuning, simulation, conversion, report }) && !obsolete.Contains(model);
 });
 
-Check("changing the process parameters invalidates the tuning and the simulation, not the model", () =>
-{
-    var obsolete = ObsoleteAfter(ConfigurationFacet.ProcessParameters, "proc-2");
-    return obsolete.Contains(tuning) && obsolete.Contains(simulation) && !obsolete.Contains(model);
-});
-
 Check("the reason says WHICH facet changed, from what to what, when and by whom, and the action to redo", () =>
 {
     var original = Initial();
-    var changed = original.Apply(ConfigurationFacet.IdentificationWindow, "win-2", t0.AddHours(2), "bob", "fenêtre élargie");
+    var changed = original.Apply(ConfigurationFacet.UnitsAndConversions, "units-2", t0.AddHours(2), "bob", "unité corrigée");
     var all = DependencyEngine.Evaluate(changed, Chain(original).ToArray());
     var m = all[model];
     var reason = m.Reasons.Single();
     var downstream = all[tuning].Reasons.Single();
-    return m.Status == ResultStatus.Obsolete && m.Validity == ValidityClass.Obsolete && reason is { Cause: ObsolescenceCause.FacetChanged, Facet: ConfigurationFacet.IdentificationWindow,
-               PreviousFingerprint: "win-1", CurrentFingerprint: "win-2", ChangedBy: "bob" } && reason.ChangedAt == t0.AddHours(2) && m.Action == "recompute_identification" &&
+    return m.Status == ResultStatus.Obsolete && m.Validity == ValidityClass.Obsolete && reason is { Cause: ObsolescenceCause.FacetChanged, Facet: ConfigurationFacet.UnitsAndConversions,
+               PreviousFingerprint: "units-1", CurrentFingerprint: "units-2", ChangedBy: "bob" } && reason.ChangedAt == t0.AddHours(2) && m.Action == "recompute_identification" &&
            downstream is { Cause: ObsolescenceCause.UpstreamObsolete } && downstream.Upstream == model && all[tuning].Action == "recompute_tuning";
 });
 
 Check("an obsolete result may NOT be exported or finally validated, nor anything built on it", () =>
 {
     var original = Initial();
-    var changed = original.Apply(ConfigurationFacet.IdentificationWindow, "win-2", t0.AddHours(1), "bob");
+    var changed = original.Apply(ConfigurationFacet.UnitsAndConversions, "units-2", t0.AddHours(1), "bob");
     return DependencyEngine.Evaluate(changed, Chain(original).ToArray()).Values.All(s => !s.OperationalExportAllowed);
 });
 
@@ -141,11 +130,11 @@ Check("history is kept: the old result is not modified, a recalculation is a NEW
 {
     var original = Initial();
     var oldNodes = Chain(original);
-    var changed = original.Apply(ConfigurationFacet.IdentificationWindow, "win-2", t0.AddHours(1), "bob");
+    var changed = original.Apply(ConfigurationFacet.UnitsAndConversions, "units-2", t0.AddHours(1), "bob");
     var newModel = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
     var recomputed = oldNodes.Append(Node(newModel, ResultKind.Model, changed, Array.Empty<Guid>())).ToArray();
     var all = DependencyEngine.Evaluate(changed, recomputed);
-    var reverted = changed.Apply(ConfigurationFacet.IdentificationWindow, "win-1", t0.AddHours(3), "bob", "retour");
+    var reverted = changed.Apply(ConfigurationFacet.UnitsAndConversions, "units-1", t0.AddHours(3), "bob", "retour");
     var afterRevert = DependencyEngine.Evaluate(reverted, recomputed);
     return all[model].Status == ResultStatus.Obsolete && all[newModel].Validity == ValidityClass.Valid && all.Count == recomputed.Length &&
            changed.History.Count == original.History.Count + 1 && reverted.History.Count == changed.History.Count + 1 &&
@@ -277,8 +266,10 @@ Check("a facet the rule table does not list for a kind never invalidates it (the
 });
 
 Check("the rule table has a version, covers every kind and every facet is used by at least one kind", () =>
-    DependencyEngine.RulesVersion == "1.1.0" && Enum.GetValues<ResultKind>().All(kind => DependencyRules.FacetsOf(kind) is not null) &&
-    Enum.GetValues<ConfigurationFacet>().All(f => Enum.GetValues<ResultKind>().Any(k => DependencyRules.FacetsOf(k).Contains(f))));
+    DependencyEngine.RulesVersion == "1.2.0" && Enum.GetValues<ResultKind>().All(kind => DependencyRules.FacetsOf(kind) is not null) &&
+    Enum.GetValues<ConfigurationFacet>().All(f => DependencyRules.ScopeOf(f) == FacetScope.Project
+        ? Enum.GetValues<ResultKind>().Any(k => DependencyRules.FacetsOf(k).Contains(f)) && !Enum.GetValues<ResultKind>().Any(k => DependencyRules.OwnFacetsOf(k).Contains(f))
+        : Enum.GetValues<ResultKind>().Any(k => DependencyRules.OwnFacetsOf(k).Contains(f)) && !Enum.GetValues<ResultKind>().Any(k => DependencyRules.FacetsOf(k).Contains(f))));
 
 // ---- Dépendances enregistrées avec le résultat (tranche 2) ----
 Check("dependencies: a result records ONLY the facets its kind depends on, survives a JSON round trip, and is invalidated exactly like the in-memory node", () =>
@@ -287,11 +278,11 @@ Check("dependencies: a result records ONLY the facets its kind depends on, survi
     var captured = ResultDependencies.Capture(ResultKind.Model, original, Array.Empty<Guid>(), "rev", "data", "hyp");
     var json = System.Text.Json.JsonSerializer.Serialize(captured);
     var back = System.Text.Json.JsonSerializer.Deserialize<ResultDependencies>(json)!;
-    if (back.Facets.Keys.Contains(nameof(ConfigurationFacet.PidParameters)) || !back.Facets.ContainsKey(nameof(ConfigurationFacet.IdentificationWindow))) return false;
+    if (back.Facets.Keys.Contains(nameof(ConfigurationFacet.PidParameters)) || back.Facets.Keys.Contains(nameof(ConfigurationFacet.IdentificationWindow)) || !back.Facets.ContainsKey(nameof(ConfigurationFacet.UnitsAndConversions))) return false;
     var node = back.ToNode(model, ResultKind.Model, t0);
     var same = DependencyEngine.Evaluate(original, new[] { node })[model];
-    var changed = DependencyEngine.Evaluate(original.Apply(ConfigurationFacet.IdentificationWindow, "win-2", t0.AddHours(1), "bob"), new[] { node })[model];
-    var unrelated = DependencyEngine.Evaluate(original.Apply(ConfigurationFacet.PidParameters, "pid-9", t0.AddHours(1), "bob"), new[] { node })[model];
+    var changed = DependencyEngine.Evaluate(original.Apply(ConfigurationFacet.UnitsAndConversions, "units-9", t0.AddHours(1), "bob"), new[] { node })[model];
+    var unrelated = DependencyEngine.Evaluate(original.Apply(ConfigurationFacet.ControlStrategy, "strategy-9", t0.AddHours(1), "bob"), new[] { node })[model];
     return same.Status != ResultStatus.Obsolete && changed.Status == ResultStatus.Obsolete && unrelated.Status != ResultStatus.Obsolete;
 });
 
@@ -339,6 +330,51 @@ Check("csv format: an elapsed-seconds time is a non-default format, serialised w
     return !format.IsDefault && format.Describe().Contains("écoulé") && json.Contains("elapsed_seconds") && json.Contains("UTC");
 });
 
+// ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
+Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
+    new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>
+    {
+        try { ProjectConfiguration.Empty.Apply(facet, "x", t0, "a"); return false; }
+        catch (InvalidOperationException) { return DependencyRules.ScopeOf(facet) == FacetScope.Study; }
+    }));
+
+Check("option C: two studies with their OWN windows and methods coexist and stay valid; recomputing one creates a new result and never touches the other", () =>
+{
+    var cfg = Initial();
+    var a = Guid.Parse("00000000-0000-0000-0000-0000000000b1"); var b = Guid.Parse("00000000-0000-0000-0000-0000000000b2");
+    var studyA = Node(a, ResultKind.Model, cfg, Array.Empty<Guid>(), revision: Fingerprint.Of(("window", "rows 100-400"), ("method", "FOPDT")));
+    var studyB = Node(b, ResultKind.Model, cfg, Array.Empty<Guid>(), revision: Fingerprint.Of(("window", "rows 100-900"), ("method", "SOPDT")));
+    var all = DependencyEngine.Evaluate(cfg, new[] { studyA, studyB });
+    return studyA.RevisionFingerprint != studyB.RevisionFingerprint && all[a].Validity == ValidityClass.Valid && all[b].Validity == ValidityClass.Valid && all[a].OperationalExportAllowed && all[b].OperationalExportAllowed;
+});
+
+Check("option C: a change of a COMMON dependency obsoletes exactly the results that depend on it, in every study, with reason and action; independent steps stay valid", () =>
+{
+    var cfg = Initial();
+    var a = Guid.Parse("00000000-0000-0000-0000-0000000000b1"); var b = Guid.Parse("00000000-0000-0000-0000-0000000000b2");
+    var tuningA = Guid.Parse("00000000-0000-0000-0000-0000000000c1"); var tuningB = Guid.Parse("00000000-0000-0000-0000-0000000000c2");
+    var nodes = new[]
+    {
+        Node(a, ResultKind.Model, cfg, Array.Empty<Guid>(), revision: "rev-a"), Node(b, ResultKind.Model, cfg, Array.Empty<Guid>(), revision: "rev-b"),
+        Node(tuningA, ResultKind.Tuning, cfg, new[] { a }), Node(tuningB, ResultKind.Tuning, cfg, new[] { b }),
+    };
+    var units = DependencyEngine.Evaluate(cfg.Apply(ConfigurationFacet.UnitsAndConversions, "units-2", t0.AddHours(1), "bob", "unité corrigée"), nodes);
+    var limits = DependencyEngine.Evaluate(cfg.Apply(ConfigurationFacet.OperatingLimits, "lim-2", t0.AddHours(1), "bob"), nodes);
+    return units.Values.All(s => s.Status == ResultStatus.Obsolete && !s.OperationalExportAllowed && s.Reasons.Count == 1 && s.Action is not null) &&           // units: both models and both tunings
+           limits[a].Validity == ValidityClass.Valid && limits[b].Validity == ValidityClass.Valid &&                                                    // limits: the models are untouched...
+           limits[tuningA].Status == ResultStatus.Obsolete && limits[tuningB].Status == ResultStatus.Obsolete && !limits[tuningA].OperationalExportAllowed; // ...the tunings are not
+});
+
+Check("option C: the history stays consultable: an obsolete result keeps its reason (facet, previous and current value, who, when) and the project configuration keeps every change", () =>
+{
+    var cfg = Initial();
+    var changed = cfg.Apply(ConfigurationFacet.SignalMapping, "map-2", t0.AddHours(1), "bob", "colonne PV corrigée");
+    var all = DependencyEngine.Evaluate(changed, Chain(cfg).ToArray());
+    var reason = all[model].Reasons.Single();
+    return changed.History.Last() is { Facet: ConfigurationFacet.SignalMapping, PreviousFingerprint: "map-1", Fingerprint: "map-2", Actor: "bob", Reason: "colonne PV corrigée" } &&
+           reason is { Facet: ConfigurationFacet.SignalMapping, PreviousFingerprint: "map-1", CurrentFingerprint: "map-2", ChangedBy: "bob" } && all.Count == 5;
+});
+
 // ---- Advisor : one plain conclusion, why, and what to do (no threshold is ever asked from the user) ----
 var none = new RecourseOptions(false, false, false);
 var all3 = new RecourseOptions(true, true, true);
@@ -373,10 +409,10 @@ Check("advisor: an accepted model without tuning is 'model usable' and says to c
 Check("advisor: an OBSOLETE result is shown as 'to recompute' with the facet that changed, even if its content looked good", () =>
 {
     var original = Initial();
-    var changed = original.Apply(ConfigurationFacet.IdentificationWindow, "win-2", t0.AddHours(1), "bob");
+    var changed = original.Apply(ConfigurationFacet.UnitsAndConversions, "units-2", t0.AddHours(1), "bob");
     var status = DependencyEngine.Evaluate(changed, Chain(original).ToArray())[model];
     var r = Advisor.Conclude(In(DataSufficiency.Sufficient, ModelVerdict.Accepted, TuningVerdict.Recommended, all3, status));
-    return r is { Conclusion: AdvisorConclusion.ResultObsoleteRecompute, Explanation: "obsolete_facet_changed", Action: "recompute_identification", Facet: ConfigurationFacet.IdentificationWindow };
+    return r is { Conclusion: AdvisorConclusion.ResultObsoleteRecompute, Explanation: "obsolete_facet_changed", Action: "recompute_identification", Facet: ConfigurationFacet.UnitsAndConversions };
 });
 
 Check("advisor: every combination yields a conclusion WITH an explanation and an action (exhaustive)", () =>

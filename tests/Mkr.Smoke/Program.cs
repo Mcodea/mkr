@@ -687,14 +687,14 @@ try
         // Configuration history (migration 12, ADR 0009): append-only chain, the active configuration is its replay, an identical value is a no-op, tampering is detected.
         Require(restored.ListConfiguration(project.Id).Count == 0 && restored.VerifyConfiguration(project.Id).Intact,
             "A study migrated from an older schema has no configuration history yet (its results are 'to verify', never obsolete).");
-        var cfgA = restored.Apply(project.Id, ConfigurationFacet.IdentificationWindow, "win-1", "test", "initial");
-        var cfgSame = restored.Apply(project.Id, ConfigurationFacet.IdentificationWindow, "win-1", "test", null);
-        var cfgB = restored.Apply(project.Id, ConfigurationFacet.IdentificationWindow, "win-2", "test", "fenêtre élargie");
+        var cfgA = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-1", "test", "initial");
+        var cfgSame = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-1", "test", null);
+        var cfgB = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-2", "test", "fenêtre élargie");
         restored.Apply(project.Id, ConfigurationFacet.Dataset, "ds-1", "test", null);
-        Require(cfgA is { Sequence: 1 } && cfgSame is null && cfgB is { Sequence: 2 } && cfgB.Change.PreviousFingerprint == "win-1" && cfgB.PreviousHash == cfgA.Hash,
+        Require(cfgA is { Sequence: 1 } && cfgSame is null && cfgB is { Sequence: 2 } && cfgB.Change.PreviousFingerprint == "units-1" && cfgB.PreviousHash == cfgA.Hash,
             "Changes are chained; re-applying the same value creates no entry.");
         var replayed = ProjectConfiguration.Replay(restored.ListConfiguration(project.Id).Select(r => r.Change));
-        Require(replayed.Current[ConfigurationFacet.IdentificationWindow] == "win-2" && replayed.Current[ConfigurationFacet.Dataset] == "ds-1" && replayed.History.Count == 3 &&
+        Require(replayed.Current[ConfigurationFacet.UnitsAndConversions] == "units-2" && replayed.Current[ConfigurationFacet.Dataset] == "ds-1" && replayed.History.Count == 3 &&
                 restored.VerifyConfiguration(project.Id) is { Intact: true, Entries: 3 }, "The active configuration is the replay of the stored history.");
         using (var tamper = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = legacyPath, Pooling = false, ForeignKeys = true }.ToString()))
         {
