@@ -32,8 +32,7 @@ from csv_format import from_payload
 from csv_quality import read_table
 from fopdt import LJUNG_Z_99, is_round_off, number, require_manual
 
-VERSION = "1.2.0"
-BURN_IN_ESTIMATION = True   # 1.2.0 : le coût d'estimation de sortie ignore le transitoire d'amorçage (F-ARX-3) ; False = comportement 1.1.0 (étude de vérification)
+VERSION = "1.1.0"
 BURN_IN_DECAY = 0.01      # 1.1.0 : les tests de résidus de SIMULATION ignorent le transitoire initial (décroissance à 1 %) ; None = comportement 1.0.0 (étude de vérification)
 MAXIMUM_DELAY_SAMPLES = 60
 DEFAULT_ORDERS = ((1, 1), (2, 2))
@@ -129,18 +128,9 @@ def simulate(theta, na, nb, nk, u, y):
 
 def output_error_fit(u, y, na, nb, nk, theta0):
     """Output-error refinement: minimise the simulation error on the training series, starting from the ARX estimate."""
-    # F-ARX-3: the free-run simulation is seeded with the first MEASURED (noisy) samples, so the training cost contains an initial-state transient; minimising it
-    # distorts the parameters (the delay included) to reduce that transient. The first `burn` samples, until the transient has decayed to BURN_IN_DECAY
-    # (1 %) at the dominant pole of the STARTING ARX estimate, are left out of the cost; `burn` is computed once so the cost does not change during the optimisation.
-    burn = 0
-    if BURN_IN_ESTIMATION and BURN_IN_DECAY is not None:
-        radius = float(np.max(np.abs(poles(theta0, na)))) if na else 0.0
-        if 0.0 < radius < 1.0:
-            burn = min((len(y) - max(na, nk + nb - 1)) // 3, int(math.ceil(math.log(1.0 / BURN_IN_DECAY) / -math.log(radius))))
-
     def residual(theta):
         simulated, start = simulate(theta, na, nb, nk, u, y)
-        return np.full(len(y) - start - burn, 1e6) if simulated is None else y[start + burn:] - simulated[start + burn:]
+        return np.full(len(y) - start, 1e6) if simulated is None else y[start:] - simulated[start:]
 
     result = least_squares(residual, theta0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(theta0))
     if not result.success and result.status <= 0:
