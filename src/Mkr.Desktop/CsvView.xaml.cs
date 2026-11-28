@@ -30,8 +30,9 @@ public partial class CsvView : UserControl, IStepView
         TimeFormat.Items.Add(new ComboBoxItem { Content = Loc.T("cs.iso_8601_avec_decalage_z"), Tag = "" });
         foreach (var (pattern, label) in CsvFormat.Patterns)
             TimeFormat.Items.Add(new ComboBoxItem { Content = Loc.T("cs.heure_locale") + label, Tag = pattern });
+        TimeFormat.Items.Add(new ComboBoxItem { Content = Loc.T("cs.temps_ecoule_secondes"), Tag = CsvFormat.ElapsedSeconds });
         TimeFormat.SelectedIndex = 0;
-        TimeFormat.SelectionChanged += (_, _) => TimeZone.IsEnabled = !string.IsNullOrEmpty((string?)TimeFormat.SelectedValue);
+        TimeFormat.SelectionChanged += (_, _) => TimeZone.IsEnabled = !string.IsNullOrEmpty((string?)TimeFormat.SelectedValue) && (string?)TimeFormat.SelectedValue != CsvFormat.ElapsedSeconds;
         Role.ItemsSource = new[] { "SP", "PV", "CV", "MV", "d" };
         var roleText = new FrameworkElementFactory(typeof(TextBlock));
         roleText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding { Converter = new RoleNameConverter() });
@@ -101,7 +102,7 @@ public partial class CsvView : UserControl, IStepView
 
     private CsvFormat ReadFormat() => new((string)DecimalSeparator.SelectedValue,
         string.IsNullOrEmpty((string?)TimeFormat.SelectedValue) ? null
-            : new CsvTimeFormat((string)TimeFormat.SelectedValue, TimeZone.Text.Trim()));
+            : new CsvTimeFormat((string)TimeFormat.SelectedValue, (string)TimeFormat.SelectedValue == CsvFormat.ElapsedSeconds ? "UTC" : TimeZone.Text.Trim()));
 
     private async void AnalyzeCsv(object sender, RoutedEventArgs args)
     {

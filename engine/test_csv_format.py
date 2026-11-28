@@ -4,6 +4,7 @@ import math
 import unittest
 from datetime import datetime, timedelta, timezone
 
+import csv_format
 from csv_format import Format, from_payload, suggest
 from csv_quality import process_csv
 from fopdt import identify, read_step
@@ -178,6 +179,39 @@ class SuggestionTests(unittest.TestCase):
         # A flat integer-valued start must not hide the decimal comma that appears later in the file.
         long = [[f"01/07/2026 08:{i // 60:02d}:{i % 60:02d}", "8" if i < 400 else f"8,{i}"] for i in range(600)]
         self.assertEqual(suggest(["Horodatage", "Mesure"], long)["decimal"], ",")
+
+
+class ElapsedSecondsTests(unittest.TestCase):
+    """F-CL-1 : un export dont la colonne de temps est un NOMBRE de secondes écoulées (ex. « Time_s ») est lu sans conversion manuelle."""
+
+    def test_elapsed_seconds_are_read_as_instants_with_the_exact_spacing(self):
+        fmt = Format(".", csv_format.ELAPSED, "UTC")
+        a, b, c = fmt.timestamp("0"), fmt.timestamp("1.5"), fmt.timestamp("3600")
+        self.assertEqual((b - a).total_seconds(), 1.5); self.assertEqual((c - a).total_seconds(), 3600)
+
+    def test_decimal_comma_is_honoured_and_garbage_is_refused_not_guessed(self):
+        fmt = Format(",", csv_format.ELAPSED, "UTC")
+        self.assertEqual((fmt.timestamp("2,5") - fmt.timestamp("0")).total_seconds(), 2.5)
+        for bad in ("", "abc", "nan", "inf", "1e300"):
+            with self.assertRaises(ValueError, msg=bad):
+                fmt.timestamp(bad)
+
+    def test_only_the_neutral_utc_zone_is_accepted(self):
+        with self.assertRaises(ValueError):
+            Format(".", csv_format.ELAPSED, "Europe/Paris")
+        with self.assertRaises(ValueError):
+            from_payload(dict(format=dict(decimal=".", time=dict(pattern=csv_format.ELAPSED, zone="Europe/Paris"))))
+        self.assertEqual(from_payload(dict(format=dict(decimal=".", time=dict(pattern=csv_format.ELAPSED, zone="UTC")))).pattern, csv_format.ELAPSED)
+
+    def test_the_whole_engine_reads_it_the_same_way_quality_control_included(self):
+        import base64
+        from csv_quality import process_csv
+        rows = ["Time_s,Level"] + [f"{i},{10 + 0.01 * i}" for i in range(30)] + ["30,10.3", "30,10.3"]     # une horloge numérique dupliquée reste détectée
+        raw = base64.b64encode("\n".join(rows).encode()).decode()
+        payload = dict(raw=raw, delimiter=",", timeColumn="Time_s", valueColumn="Level", role="PV", unit="%", format=dict(decimal=".", time=dict(pattern=csv_format.ELAPSED, zone="UTC")))
+        quality = process_csv(payload, False)["quality"]
+        self.assertEqual((quality["invalidTimestamps"], quality["duplicateTimestamps"], quality["reversedTimestamps"]), (0, 1, 0))
+        self.assertEqual((quality["minPositiveStepSeconds"], quality["maxPositiveStepSeconds"]), (1.0, 1.0))
 
 
 if __name__ == "__main__":

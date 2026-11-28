@@ -8,7 +8,7 @@ trial preview, step search and identification.
 Local times are converted to UTC with the IANA time-zone database. A local time that does not exist
 (spring forward) or that is ambiguous (autumn fallback) is refused, never guessed.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import math
 import re
 
@@ -24,11 +24,18 @@ PATTERNS = (
 )
 
 
+ELAPSED = "elapsed_seconds"     # the time column is a NUMBER of seconds (elapsed time, e.g. a « Time_s » column), not a date: read as seconds from the epoch, zone UTC, never changed
+
+
 class Format:
     def __init__(self, decimal=".", pattern=None, zone=None):
         self.decimal, self.pattern, self.zone_name = decimal, pattern, zone
         self._zone = None
-        if pattern is not None:
+        if pattern == ELAPSED:
+            if zone != "UTC":
+                raise ValueError("csv_timezone")          # an elapsed time has no time zone: only the neutral UTC is accepted
+            self._zone = timezone.utc
+        elif pattern is not None:
             if zone == "UTC":
                 self._zone = timezone.utc
             else:
@@ -55,6 +62,11 @@ class Format:
             if not TIMESTAMP.fullmatch(cell):
                 raise ValueError("timestamp")
             return datetime.fromisoformat(cell).astimezone(timezone.utc)
+        if self.pattern == ELAPSED:
+            seconds = self.number(cell)
+            if not math.isfinite(seconds) or abs(seconds) > 1e10:
+                raise ValueError("timestamp")
+            return datetime.fromtimestamp(0, timezone.utc) + timedelta(seconds=seconds)
         naive = datetime.strptime(cell.strip(), self.pattern)
         if self._zone is timezone.utc:
             return naive.replace(tzinfo=timezone.utc)
@@ -79,7 +91,7 @@ def from_payload(payload, delimiter=None):
     time = spec.get("time") if isinstance(spec, dict) else None
     if (not isinstance(spec, dict) or spec.keys() != {"decimal", "time"} or spec["decimal"] not in DECIMALS
             or not (time is None or (isinstance(time, dict) and time.keys() == {"pattern", "zone"}
-                                     and time["pattern"] in PATTERNS and isinstance(time["zone"], str)
+                                     and (time["pattern"] in PATTERNS or (time["pattern"] == ELAPSED and time["zone"] == "UTC")) and isinstance(time["zone"], str)
                                      and ZONE_NAME.fullmatch(time["zone"])))):
         raise ValueError("csv_format")
     if spec["decimal"] == "," and delimiter == ",":

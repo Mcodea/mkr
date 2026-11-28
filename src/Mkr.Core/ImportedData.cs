@@ -20,6 +20,9 @@ public sealed record CsvFormat(string Decimal, CsvTimeFormat? Time)
 {
     public static readonly CsvFormat Default = new(".", null);
 
+    /// <summary>Pattern for a time column that is a NUMBER of elapsed seconds (e.g. « Time_s »), not a date. Zone is always UTC (no time zone applies).</summary>
+    public const string ElapsedSeconds = "elapsed_seconds";
+
     /// <summary>Patterns the engine accepts, with the label shown to the user.</summary>
     public static readonly IReadOnlyList<(string Pattern, string Label)> Patterns =
     [
@@ -34,7 +37,8 @@ public sealed record CsvFormat(string Decimal, CsvTimeFormat? Time)
     public bool IsDefault => Decimal == "." && Time is null;
 
     public string Describe() => (Decimal == "," ? "décimale : virgule" : "décimale : point") + " · " +
-        (Time is { } t ? $"heure locale {t.Zone}, {Patterns.FirstOrDefault(p => p.Pattern == t.Pattern).Label ?? t.Pattern}"
+        (Time is { Pattern: ElapsedSeconds } ? "temps écoulé en secondes (nombre)"
+         : Time is { } t ? $"heure locale {t.Zone}, {Patterns.FirstOrDefault(p => p.Pattern == t.Pattern).Label ?? t.Pattern}"
                        : "ISO 8601 avec décalage UTC");
 }
 

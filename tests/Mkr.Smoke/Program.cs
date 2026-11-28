@@ -1120,6 +1120,13 @@ try
             Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && !md.SaturationAssessable && md.SaturationIntervals.Count == 0,
                 "The real engine reports the sensor dropout (exact zeros reached by a jump) at their original rows without altering anything, and does NOT claim a saturation for a measurement in bar (no known limit).");
             Require(await engine.DiagnoseAsync(satRaw, ";", new CsvMapping("timestamp", "mv", "SP", "%"), null, default) is null, "A setpoint has no automatic diagnosis.");
+            // A time column that is a NUMBER of elapsed seconds (« Time_s ») is read as such by the real engine, with no manual conversion (F-CL-1).
+            var elapsedText = new StringBuilder("Time_s;pv\n");
+            for (var i = 0; i < 100; i++) elapsedText.Append(i).Append(';').Append((10 + 0.01 * i).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+            var (elapsedResult, _) = await engine.AnalyzeAsync(Encoding.UTF8.GetBytes(elapsedText.ToString()), ";", new CsvMapping("Time_s", "pv", "PV", "bar"), default,
+                new CsvFormat(".", new CsvTimeFormat(CsvFormat.ElapsedSeconds, "UTC")));
+            Require(elapsedResult.Quality is { InvalidTimestamps: 0, DuplicateTimestamps: 0, ReversedTimestamps: 0, ValidValues: 100, MinPositiveStepSeconds: 1, MaxPositiveStepSeconds: 1 },
+                "An elapsed-seconds time column is read by the real engine: no invalid, duplicated or reversed timestamp, a 1 s step.");
             var satSummary = new ImportSummary(Guid.NewGuid(), "commande-saturee-synthetique.csv", Convert.ToHexString(SHA256.HashData(satRaw)), DateTimeOffset.UtcNow);
             restored.SaveImport(project.Id, new CsvImport(satSummary, ";", satMapping, satResult, satVersion, satRaw));
         }

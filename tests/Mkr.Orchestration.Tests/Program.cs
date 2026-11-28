@@ -331,6 +331,14 @@ Check("diagnosis: a command is described as saturation of the command, a measure
 Check("diagnosis: the share and the interval count appear in the explanation (nothing hidden)", () =>
     DiagnosisFindings.Evaluate(Diag(0.388, 12), "MV")[0].Explanation.Contains("12") && DiagnosisFindings.Evaluate(Diag(0.388, 12), "MV")[0].Explanation.Contains("38"));
 
+// ---- Format de temps « secondes écoulées » (F-CL-1) ----
+Check("csv format: an elapsed-seconds time is a non-default format, serialised with the UTC zone, and described for the user", () =>
+{
+    var format = new CsvFormat(".", new CsvTimeFormat(CsvFormat.ElapsedSeconds, "UTC"));
+    var json = System.Text.Json.JsonSerializer.Serialize(format);
+    return !format.IsDefault && format.Describe().Contains("écoulé") && json.Contains("elapsed_seconds") && json.Contains("UTC");
+});
+
 // ---- Advisor : one plain conclusion, why, and what to do (no threshold is ever asked from the user) ----
 var none = new RecourseOptions(false, false, false);
 var all3 = new RecourseOptions(true, true, true);
