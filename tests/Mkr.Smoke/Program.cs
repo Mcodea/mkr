@@ -796,6 +796,10 @@ try
             negative.Conversion.Parameters is { Kp: 1.5, RevDir: true, MixPar: false, PvDev: false, Kd: 4.0 } &&
             negative.Conversion.Parameters.Ti.Iec == "T#12500ms" && negative.Conversion.Parameters.Td.Iec == "T#2000ms",
             "A negative Kp becomes |kp| with rev_dir = 1, and the times become IEC TIME literals.");
+        var precise = await engine.ConvertToPidffAsync(1.23456789, 12345.678, 0, null, default);
+        var sheet = precise.Conversion!.Describe("SIMC", "%", "bar");
+        Require(sheet.Contains($"ti = T#12345678ms  ({12345.678} s)") && sheet.Contains($"kp = {1.23456789} %/bar"),
+            "The seconds printed beside the IEC literal retain every millisecond and the copied gain retains its precision.");
         var positive = await engine.ConvertToPidffAsync(0.9, 6, 0, null, default);
         Require(positive.Conversion is { Parameters: { Kp: 0.9, RevDir: false, Kd: null } }, "A positive Kp gives rev_dir = 0 and no derivative.");
         var text = positive.Conversion!.Describe("SIMC", "%", "bar");
