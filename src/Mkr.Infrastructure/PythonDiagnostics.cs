@@ -106,6 +106,42 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return (ReadCsvResult(result, expectQuality: true), version);
     }
 
+    public Task<SignalDiagnosis?> DiagnoseAsync(byte[] original, string delimiter, CsvMapping mapping, CsvFormat? format, CancellationToken token) =>
+        Guard(() => DiagnoseAsyncCore(original, delimiter, mapping, format, token));
+
+    private async Task<SignalDiagnosis?> DiagnoseAsyncCore(byte[] original, string delimiter, CsvMapping mapping, CsvFormat? format, CancellationToken token)
+    {
+        // The engine diagnoses a command (MV) or a measurement (PV/CV); a setpoint or a disturbance has no such diagnosis.
+        var role = mapping.Role switch { "MV" => "MV", "PV" or "CV" => "PV", _ => null };
+        if (role is null) return null;
+        var payload = new Dictionary<string, object>
+        {
+            ["raw"] = original, ["delimiter"] = delimiter, ["timeColumn"] = mapping.TimeColumn, ["valueColumn"] = mapping.ValueColumn, ["role"] = role
+        };
+        if (format is { IsDefault: false }) payload["format"] = format;
+        var (result, _) = await CallAsync("diagnose_signal", payload, token).ConfigureAwait(false);
+        return ReadDiagnosis(result);
+    }
+
+    private static SignalDiagnosis ReadDiagnosis(JsonElement result)
+    {
+        var intervals = new List<SaturationInterval>();
+        var saturation = result.GetProperty("saturation");
+        if (saturation.TryGetProperty("bounds", out var bounds))
+            foreach (var bound in bounds.EnumerateArray())
+                foreach (var interval in bound.GetProperty("intervals").EnumerateArray())
+                    intervals.Add(new SaturationInterval(bound.GetProperty("side").GetString()!, bound.GetProperty("level").GetDouble(), interval[0].GetInt32(), interval[1].GetInt32()));
+        var rows = result.TryGetProperty("possibleSensorDropout", out var dropout) ? dropout.EnumerateArray().Select(row => row.GetInt32()).ToArray() : [];
+        var cadence = result.GetProperty("cadence");
+        var diagnosis = new SignalDiagnosis(result.GetProperty("algorithmVersion").GetString()!, saturation.GetProperty("fraction").GetDouble(), intervals, rows,
+            cadence.GetProperty("duplicate_timestamps").GetInt32(), Math.Max(0, cadence.GetProperty("samples").GetInt32() - 1), cadence.GetProperty("clock_resolution_coarser_than_sampling").GetBoolean(),
+            result.GetProperty("totalRows").GetInt32(), result.GetProperty("usedRows").GetInt32(), result.GetProperty("missingOrInvalidRows").GetInt32());
+        if (diagnosis.SaturatedFraction is < 0 or > 1 || diagnosis.TotalRows < 1 || diagnosis.UsedRows > diagnosis.TotalRows || intervals.Any(i => i.FromRow < 0 || i.ToRow < i.FromRow || i.ToRow >= diagnosis.TotalRows) ||
+            rows.Any(row => row < 0 || row >= diagnosis.TotalRows))
+            throw new InvalidDataException("Diagnostic de signal incompatible avec le contrat.");
+        return diagnosis;
+    }
+
     private static object Source(StepImport source)
     {
         var fields = new Dictionary<string, object>

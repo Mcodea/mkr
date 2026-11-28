@@ -1099,6 +1099,29 @@ try
             Require(faultyResult.Quality is { MissingValues: 3, InvalidValues: 2 }, "The synthetic faulty import carries exactly the faults written into it.");
             var faultySummary = new ImportSummary(Guid.NewGuid(), "defauts-synthetiques.csv", Convert.ToHexString(SHA256.HashData(faultyRaw)), DateTimeOffset.UtcNow);
             restored.SaveImport(project.Id, new CsvImport(faultySummary, ";", faultyMapping, faultyResult, faultyVersion, faultyRaw));
+            // Automatic diagnosis (ADR 0010) through the REAL engine: a synthetic command that rises then sits exactly at 100 % (saturation), and a measurement whose sensor drops to an exact zero.
+            var saturated = new StringBuilder("timestamp;mv;pv\n");
+            var satOrigin = new DateTime(2026, 3, 2, 0, 0, 0, DateTimeKind.Utc);
+            for (var i = 0; i < 240; i++)
+            {
+                var pvValue = i is >= 150 and < 158 ? 0.0 : 12 + 2 * Math.Sin(i / 25.0) + 0.01 * ((i * 37) % 11);
+                saturated.Append(satOrigin.AddSeconds(i).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)).Append(';')
+                    .Append(Math.Min(100.0, 40 + 0.5 * i).ToString("G6", System.Globalization.CultureInfo.InvariantCulture)).Append(';').Append(pvValue.ToString("G6", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+            }
+            var satRaw = Encoding.UTF8.GetBytes(saturated.ToString());
+            var satMapping = new CsvMapping("timestamp", "mv", "MV", "%");
+            var (satResult, satVersion) = await engine.AnalyzeAsync(satRaw, ";", satMapping, default);
+            var commandDiagnosis = await engine.DiagnoseAsync(satRaw, ";", satMapping, null, default);
+            Require(commandDiagnosis is { } cd && cd.SaturationIntervals.Count == 1 && cd.SaturationIntervals[0] is { Side: "max", Level: 100, FromRow: 120, ToRow: 239 } &&
+                    Math.Abs(cd.SaturatedFraction - 0.5) < 1e-9 && cd.PossibleDropoutRows.Count == 0 && !cd.ClockCoarserThanSampling && cd.TotalRows == 240,
+                "The real engine reports the saturated command with its original rows, and no sensor dropout for a command.");
+            var measureMapping = new CsvMapping("timestamp", "pv", "PV", "bar");
+            var measureDiagnosis = await engine.DiagnoseAsync(satRaw, ";", measureMapping, null, default);
+            Require(measureDiagnosis is { } md && md.PossibleDropoutRows.SequenceEqual(Enumerable.Range(150, 8)) && md.SaturationIntervals.Count == 0,
+                "The real engine reports the sensor dropout (exact zeros reached by a jump) at their original rows without altering anything.");
+            Require(await engine.DiagnoseAsync(satRaw, ";", new CsvMapping("timestamp", "mv", "SP", "%"), null, default) is null, "A setpoint has no automatic diagnosis.");
+            var satSummary = new ImportSummary(Guid.NewGuid(), "commande-saturee-synthetique.csv", Convert.ToHexString(SHA256.HashData(satRaw)), DateTimeOffset.UtcNow);
+            restored.SaveImport(project.Id, new CsvImport(satSummary, ";", satMapping, satResult, satVersion, satRaw));
         }
         File.WriteAllText(Path.Combine(fixture, "noisy-demo-study.txt"), noisyStudy.Id.ToString()[..8]);
         File.WriteAllText(Path.Combine(fixture, "short-delay-study.txt"), rapidStudy.Id.ToString()[..8]);

@@ -13,6 +13,13 @@ internal sealed class CsvWorkspace(Project project, IImportStore store, ICsvEngi
 
     public string ProjectName => project.Name;
 
+    /// <summary>Automatic diagnosis (saturation, possible sensor dropout, clock) of an import's mapped column; null if the engine has none for this role or fails (the counts shown by the analysis stay valid).</summary>
+    public async Task<SignalDiagnosis?> DiagnoseAsync(CsvImport import, CancellationToken token)
+    {
+        try { return await engine.DiagnoseAsync(import.Original, import.Delimiter, import.Mapping, import.Format, token); }
+        catch (Exception error) when (error is InvalidDataException or CsvInputException or TimeoutException or IOException) { return null; }
+    }
+
     private void Audit(string action, string subject, string detail)
     {
         if (store is IAuditLog log) log.Record(project.Id, CurrentUser.Get().Label, action, subject, detail);

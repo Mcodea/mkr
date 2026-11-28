@@ -14,6 +14,7 @@ namespace Mkr.Desktop;
 public partial class DiagnosticView : UserControl, IStepView
 {
     private readonly CsvWorkspace _workspace;
+    private List<string> _realFindings = [];      // findings of the CSV analysis (the « no anomaly » line is not one) : the engine diagnosis adds to them
 
     internal DiagnosticView(CsvWorkspace workspace)
     {
@@ -50,6 +51,7 @@ public partial class DiagnosticView : UserControl, IStepView
         Quality.Children.Clear();
         var q = import.Result.Quality;
         var findings = new List<string>();
+        _realFindings = [];
         if (q is null)
         {
             Findings.Text = Loc.T("cs.cet_import_n_a_pas");
@@ -72,6 +74,7 @@ public partial class DiagnosticView : UserControl, IStepView
             if (q.MinPositiveStepSeconds is { } min && q.MaxPositiveStepSeconds is { } max && min > 0 && max > 1.5 * min)
                 findings.Add(Loc.T("cs.echantillonnage_irregulier_pas_de_s", G(min), G(max)));
             var flagged = findings.Count;          // real findings only: the « no anomaly » line below is not one
+            _realFindings = [.. findings];
             if (flagged == 0) findings.Add(Loc.T("cs.aucune_anomalie_de_comptage_ni"));
             Findings.Text = string.Join("\n", findings.Select(line => "· " + line));
             // The verdict restates the findings above (counts and the sampling rule already shown): it adds no criterion and never declares the data fit for use.
@@ -79,8 +82,28 @@ public partial class DiagnosticView : UserControl, IStepView
         }
         if (q is null) SetVerdict(Loc.T("cs.import_non_analyse_lancez_analyser"), "MkrMuted", "MkrSurfaceAlt");
         ShowGraphs(import, q);
+        if (q is not null) _ = ShowEngineDiagnosisAsync(summary, import);
         Provenance.Text = Loc.T("cs.sha_256_importe_le_moteur", summary.FileName, summary.Sha256, summary.ImportedAt.ToLocalTime(), import.EngineVersion) +
                           (q is null ? "" : Loc.T("cs.algorithme", q.AlgorithmVersion)) + Loc.T("cs.lecture_2", (import.Format ?? CsvFormat.Default).Describe());
+    }
+
+    /// <summary>
+    /// Adds the engine's automatic diagnosis (ADR 0010) to the counts: share of time on a bound, possible sensor dropouts, clock coarser than the sampling. Each finding says why and what to do;
+    /// nothing is removed or modified and no threshold is asked. Runs after the counts are shown; ignored if the selection changed meanwhile or if the engine has no diagnosis for the role.
+    /// </summary>
+    private async Task ShowEngineDiagnosisAsync(ImportSummary summary, CsvImport import)
+    {
+        var diagnosis = await _workspace.DiagnoseAsync(import, CancellationToken.None);
+        if (diagnosis is null || Imports.SelectedItem is not ImportSummary current || current.Id != summary.Id) return;
+        var found = DiagnosisFindings.Evaluate(diagnosis, import.Mapping.Role);
+        Quality.Children.Add(Row(Loc.T("cs.diag_part_saturee"), (100 * diagnosis.SaturatedFraction).ToString("0.#", CultureInfo.CurrentCulture) + " %", diagnosis.SaturationIntervals.Count > 0));
+        if (import.Mapping.Role is "PV" or "CV")
+            Quality.Children.Add(Row(Loc.T("cs.diag_pertes"), N(diagnosis.PossibleDropoutRows.Count), diagnosis.PossibleDropoutRows.Count > 0));
+        Quality.Children.Add(Row(Loc.T("cs.diag_horloge"), Loc.T(diagnosis.ClockCoarserThanSampling ? "cs.diag_oui" : "cs.diag_non"), diagnosis.ClockCoarserThanSampling));
+        if (found.Count == 0) return;
+        var lines = _realFindings.Concat(found.Select(finding => finding.Explanation + " → " + finding.Action)).ToList();
+        Findings.Text = string.Join("\n", lines.Select(line => "· " + line));
+        SetVerdict(Loc.T("cs.constat_s_a_traiter_avant", lines.Count), "MkrWarning", "MkrWarningPale");
     }
 
     private void SetVerdict(string text, string foreground, string background)

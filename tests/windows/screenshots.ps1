@@ -624,6 +624,14 @@ try {
                         $findings.Contains('3 valeur(s) manquante(s)') -and $findings.Contains('2 valeur(s) non numériques') -and $findings.Contains('Échantillonnage irrégulier')
                     }
                     Capture $main '21-2b-diagnostic-anomalies-1366x768'
+                    # Automatic engine diagnosis (ADR 0010): a synthetic command sitting exactly at 100 % must produce a finding with its reason AND its action, shown on screen.
+                    Check "diagnostic : la saturation d'une commande est signalée avec sa raison et son action" {
+                        Select-Option $main 'Imports' '*commande-saturee*'; Start-Sleep -Milliseconds 2500
+                        $findings = (Find $main $id 'Findings').Current.Name
+                        Write-Host "##DIAG constats saturation : $findings"
+                        $findings.Contains('borne') -and $findings.Contains('Écartez ces fenêtres')
+                    }
+                    Capture $main '21-2c-diagnostic-saturation-1366x768'
                 }
             }
         }

@@ -58,6 +58,10 @@ public interface ICsvEngine
     Task<CsvResult> InspectAsync(byte[] original, string delimiter, CancellationToken token);
     Task<(CsvResult Result, string EngineVersion)> AnalyzeAsync(byte[] original, string delimiter,
         CsvMapping mapping, CancellationToken token, CsvFormat? format = null);
+
+    /// <summary>Automatic diagnosis of the mapped column (saturation, possible sensor dropout, clock coarser than the sampling; ADR 0010). Null when the engine cannot or must not diagnose this role (default: engines without the operation).</summary>
+    Task<SignalDiagnosis?> DiagnoseAsync(byte[] original, string delimiter, CsvMapping mapping, CsvFormat? format, CancellationToken token) =>
+        Task.FromResult<SignalDiagnosis?>(null);
 }
 
 public sealed record LoopBrief(string Tag, string ControlledQuantity, string OperatingPoint, string Objective, string Description);

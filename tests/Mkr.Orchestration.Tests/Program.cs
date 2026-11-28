@@ -308,6 +308,29 @@ Check("journey: an accepted model that is obsolete blocks the downstream steps w
 Check("journey: facts without obsolescence information behave exactly as before (legacy projects)", () =>
     StudyJourney.Evaluate(new ProjectFacts(true, 1, 1, 1)).Select(step => step.State).SequenceEqual(StudyJourney.Evaluate(new ProjectFacts(true, 1, 1, 1, 0)).Select(step => step.State)));
 
+// ---- Diagnostic automatique : lecture en constats avec raison ET action, sans seuil saisi ----
+SignalDiagnosis Diag(double fraction = 0, int intervals = 0, int dropouts = 0, int duplicates = 0, bool coarse = false) =>
+    new("1.0.0", fraction, Enumerable.Range(0, intervals).Select(i => new SaturationInterval("max", 100, 10 * i, 10 * i + 5)).ToArray(), Enumerable.Range(0, dropouts).ToArray(), duplicates, 599, coarse, 600, 600, 0);
+
+Check("diagnosis: a clean signal gives no finding (never a 'fit for use' verdict)", () => DiagnosisFindings.Evaluate(Diag(), "PV").Count == 0 && DiagnosisFindings.Evaluate(Diag(), "MV").Count == 0);
+
+Check("diagnosis: every finding carries a code, an explanation AND an action", () =>
+{
+    var all = DiagnosisFindings.Evaluate(Diag(0.4, 3, 7, 500, true), "PV");
+    return all.Select(f => f.Code).SequenceEqual(new[] { "saturation", "sensor_dropout_possible", "clock_coarser_than_sampling" }) &&
+           all.All(f => !string.IsNullOrWhiteSpace(f.Explanation) && !string.IsNullOrWhiteSpace(f.Action) && f.Explanation != f.Action);
+});
+
+Check("diagnosis: a command is described as saturation of the command, a measurement as a possible stuck or saturated sensor, and a command never reports a sensor dropout", () =>
+{
+    var command = DiagnosisFindings.Evaluate(Diag(0.4, 3, 7), "MV");
+    var measure = DiagnosisFindings.Evaluate(Diag(0.4, 3, 7), "PV");
+    return command.Count == 1 && command[0].Code == "saturation" && measure.Count == 2 && command[0].Explanation != measure[0].Explanation;
+});
+
+Check("diagnosis: the share and the interval count appear in the explanation (nothing hidden)", () =>
+    DiagnosisFindings.Evaluate(Diag(0.388, 12), "MV")[0].Explanation.Contains("12") && DiagnosisFindings.Evaluate(Diag(0.388, 12), "MV")[0].Explanation.Contains("38"));
+
 // ---- Advisor : one plain conclusion, why, and what to do (no threshold is ever asked from the user) ----
 var none = new RecourseOptions(false, false, false);
 var all3 = new RecourseOptions(true, true, true);
