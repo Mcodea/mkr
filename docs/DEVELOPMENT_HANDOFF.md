@@ -1,5 +1,7 @@
 # ORIAS / MKR — Reprise de développement (phase scientifique)
 
+> **État à jour et prochaines tâches : voir `docs/CONTINUITE.md` (2026-11-28, soir).** Le présent fichier garde l'historique des lots jusqu'au 2026-11-27.
+
 *Dernière mise à jour : 2026-11-27, LOT 0b clos (en attente de la section 42 du cahier et de l'ouverture du LOT 1).*
 
 ## Point de départ
