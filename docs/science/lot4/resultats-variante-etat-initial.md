@@ -1,5 +1,7 @@
 # Variante « état initial estimé » (Ljung 1999) — résultats et adoption (`arx 1.3.0`)
 
+> **RETRAIT (2026-11-28, voir `resultats-arx-1.3.x-retrait.md`)** : cette adoption a été **annulée**. La CI a révélé une exception et une régression de performance de la 1.3.0 non mesurées ici ; la correction 1.3.2 a échoué au critère (a) sur graines neuves. `arx 1.1.1` est en service. Les résultats ci-dessous restent valides pour ce qu'ils mesurent (graines 5000–5199, séquences pseudo-aléatoires), mais ne suffisaient pas à justifier l'adoption.
+
 Pré-enregistrement : addendum 3 de `protocole-critere-arx-automatique.md` (commit antérieur à l'exécution ; décision du client du 2026-11-28 : critères et tests inchangés). Étude : `tests/reference/real_data/arx_initial_state_study.py`, données `resultats-variante-etat-initial.json`. Graines **neuves** 5000–5199, 200 cas par cellule, populations synthétiques à vérité de structure connue. Comparaison `arx 1.1.0` (amorçage sur échantillons mesurés) / variante (état initial estimé avec les paramètres, coût sur toute la série ; tests de résidus de la 1.1.0 inchangés).
 
 ## Résultats (limite fixe de 10 % de l'étendue)
