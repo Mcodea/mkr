@@ -5,9 +5,6 @@ namespace Mkr.Core;
 /// <summary>Facts the engine measured on ONE trial, independent of any tolerance (`suggest_tolerances`): what the baseline and the response really were.</summary>
 public sealed record TrialRefusalFacts(string Trial, int BaselineSamples, double BaselineStd, double BaselineExcursion, double GrubbsPValue, double ObservedResponse);
 
-/// <summary>What the engine observed about the response of one trial (`classify_response`): a flat tail, a constant slope, or neither. An AID, never a selection.</summary>
-public sealed record ResponseClass(string Category, string Reason);
-
 /// <summary>
 /// Plain-language explanation of the two refusals an automatician meets most often when identifying (`fit_baseline`, `fit_response`), with the complementary trial that would solve it.
 /// It states MEASURED facts and the engine's own rule (the response must exceed 4 times the declared tolerance); it introduces no threshold, proposes no tolerance value
@@ -43,22 +40,6 @@ public static class RefusalExplanation
                 factor.ToString("0.0", culture));
         }
         return null;
-    }
-
-    /// <summary>
-    /// Family hint (protocol classification-reponse, S1/S2/S4 satisfied on synthetic data): says what the end of the trial looks like and what the chosen family implies. Always a hint, with the
-    /// caution that a slow self-regulating process can look integrating on a short trial. Null when the observation does not contradict the user's choice.
-    /// </summary>
-    public static string? DescribeFamilyHint(ResponseClass response, ModelFamily chosen)
-    {
-        var integratingChosen = chosen == ModelFamily.Integrateur;
-        return response.Category switch
-        {
-            "integrating" when !integratingChosen => Loc.T("core.aide_famille_integrateur"),
-            "self_regulating" when integratingChosen => Loc.T("core.aide_famille_autoregulant"),
-            "undetermined" when integratingChosen => Loc.T("core.aide_famille_indetermine"),
-            _ => null
-        };
     }
 
     private static string TrialName(string trial) => Loc.T(trial == "validation" ? "core.essai_de_validation_nom" : "core.essai_d_estimation_nom");

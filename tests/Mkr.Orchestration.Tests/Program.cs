@@ -399,17 +399,37 @@ Check("project advice: every explanation and action code has a text, and the phr
     ProjectAdvice.Describe(ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 1))).Contains("modèle utilisable") &&
     DependencyRules.ActionFor(ResultKind.Model) is { } a && ProjectAdvice.ActionCodes.Contains(a));
 
-Check("family hint: says what the end of the trial looks like and contradicts only a wrong-looking choice; always a hint with the short-trial caution", () =>
+Check("orientation: every code has a plain text in both dimensions and the four lines are present (nothing empty, no code leaks)", () =>
 {
-    var integrating = new ResponseClass("integrating", "constant_slope");
-    var flat = new ResponseClass("self_regulating", "flat_tail");
-    var unsure = new ResponseClass("undetermined", "slope_not_constant_or_not_settled");
-    var a = RefusalExplanation.DescribeFamilyHint(integrating, ModelFamily.FOPDT);
-    var b = RefusalExplanation.DescribeFamilyHint(flat, ModelFamily.Integrateur);
-    var c = RefusalExplanation.DescribeFamilyHint(unsure, ModelFamily.Integrateur);
-    return a is not null && a.Contains("Intégrateur") && a.Contains("essai court") && b is not null && b.Contains("FOPDT") && c is not null && c.Contains("prolongez") &&
-           RefusalExplanation.DescribeFamilyHint(integrating, ModelFamily.Integrateur) is null && RefusalExplanation.DescribeFamilyHint(flat, ModelFamily.FOPDT) is null &&
-           RefusalExplanation.DescribeFamilyHint(unsure, ModelFamily.SOPDT) is null;
+    var leaks = 0;
+    foreach (var mode in OrientationText.Modes) foreach (var proof in OrientationText.Proofs) foreach (var evidence in OrientationText.Evidences)
+        foreach (var category in OrientationText.Categories) foreach (var reason in OrientationText.Reasons)
+        {
+            var text = OrientationText.Describe(new TrialOrientation(new AcquisitionOrientation(mode, evidence, proof), new DynamicsOrientation(category, reason), new AdequacyOrientation(false, 120, 12.5, 0.6),
+                new FamilyOrientation(new[] { "FOPDT" }, null, OrientationText.AdviceCodes, "x")));
+            if (text.Contains("core.orient") || text.Split('\n').Length < 4) leaks++;
+        }
+    return leaks == 0;
+});
+
+Check("orientation: acquisition mode and dynamics are two separate lines; an undetermined trial imposes no family and asks for a complementary trial", () =>
+{
+    var undetermined = new TrialOrientation(new AcquisitionOrientation("open_loop", "clean_command_step", "probable"), new DynamicsOrientation("undetermined", "noise_too_high_to_settle"),
+        new AdequacyOrientation(true, 300, 8.0, 0.1), new FamilyOrientation(Array.Empty<string>(), null, new[] { "reduce_measurement_noise", "apply_a_larger_step" }, "noise_too_high_to_settle"));
+    var text = OrientationText.Describe(undetermined);
+    var lines = text.Split('\n');
+    return lines[0].Contains("boucle ouverte") && lines[1].Contains("indéterminée") && text.Contains("Aucune famille de modèle n'est imposée") && text.Contains("bruit") && text.Contains("échelon plus ample");
+});
+
+Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
+{
+    TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),
+        null, new FamilyOrientation(Array.Empty<string>(), null, Array.Empty<string>(), "x"));
+    var a = OrientationText.FamilyHint(Make("open_loop", "integrating"), ModelFamily.FOPDT);
+    var b = OrientationText.FamilyHint(Make("open_loop", "self_regulating"), ModelFamily.Integrateur);
+    var c = OrientationText.FamilyHint(Make("closed_loop", "undetermined"), ModelFamily.FOPDT);
+    return a is not null && a.Contains("Intégrateur") && a.Contains("essai court") && b is not null && b.Contains("FOPDT") && c is not null && c.Contains("boucle fermée") &&
+           OrientationText.FamilyHint(Make("open_loop", "integrating"), ModelFamily.Integrateur) is null && OrientationText.FamilyHint(Make("open_loop", "self_regulating"), ModelFamily.FOPDT) is null;
 });
 
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----

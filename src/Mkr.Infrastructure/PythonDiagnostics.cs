@@ -289,18 +289,34 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return report;
     }
 
-    public Task<ResponseClass?> ClassifyResponseAsync(StepImport trial, double mvTolerance, CancellationToken token) => Guard(() => ClassifyResponseAsyncCore(trial, mvTolerance, token));
+    public Task<TrialOrientation?> OrientTrialAsync(StepImport trial, double mvTolerance, CancellationToken token) => Guard(() => OrientTrialAsyncCore(trial, mvTolerance, token));
 
-    private async Task<ResponseClass?> ClassifyResponseAsyncCore(StepImport trial, double mvTolerance, CancellationToken token)
+    private async Task<TrialOrientation?> OrientTrialAsyncCore(StepImport trial, double mvTolerance, CancellationToken token)
     {
         JsonElement json;
-        try { (json, _) = await CallAsync("classify_response", new { trial = Source(trial), mvTolerance }, token).ConfigureAwait(false); }
+        try { (json, _) = await CallAsync("orient_trial", new { trial = Source(trial), mvTolerance }, token).ConfigureAwait(false); }
         catch (CsvInputException) { return null; }
-        var category = json.GetProperty("category").GetString();
-        var reason = json.GetProperty("reason").GetString();
-        if (category is not ("self_regulating" or "integrating" or "undetermined") || string.IsNullOrWhiteSpace(reason))
-            throw new InvalidDataException("Classification de la réponse incompatible avec le contrat.");
-        return new ResponseClass(category, reason);
+        string Text(JsonElement e, string key) => e.GetProperty(key).GetString() ?? throw new InvalidDataException("Orientation incompatible avec le contrat.");
+        var acq = json.GetProperty("acquisition");
+        var dyn = json.GetProperty("dynamics");
+        var fam = json.GetProperty("families");
+        var acquisition = new AcquisitionOrientation(Text(acq, "mode"), Text(acq, "evidence"), Text(acq, "proof"));
+        var dynamics = new DynamicsOrientation(Text(dyn, "category"), Text(dyn, "reason"));
+        AdequacyOrientation? adequacy = null;
+        if (json.TryGetProperty("adequacy", out var ad) && ad.ValueKind == JsonValueKind.Object)
+        {
+            double? Optional(string key) => ad.GetProperty(key).ValueKind == JsonValueKind.Null ? null : ad.GetProperty(key).GetDouble();
+            adequacy = new AdequacyOrientation(ad.GetProperty("excitationSufficient").GetBoolean(), ad.GetProperty("samplesAfterStep").GetInt32(), Optional("responseOverNoise"), Optional("deadTimeOverDuration"));
+        }
+        var plausible = fam.GetProperty("plausible").EnumerateArray().Select(x => x.GetString()!).ToArray();
+        var advice = fam.GetProperty("advice").EnumerateArray().Select(x => x.GetString()!).ToArray();
+        var primary = fam.TryGetProperty("primary", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() : null;
+        var orientation = new TrialOrientation(acquisition, dynamics, adequacy, new FamilyOrientation(plausible, primary, advice, Text(fam, "reason")));
+        if (!OrientationText.Modes.Contains(acquisition.Mode) || !OrientationText.Proofs.Contains(acquisition.Proof) || !OrientationText.Evidences.Contains(acquisition.Evidence) ||
+            !OrientationText.Categories.Contains(dynamics.Category) || !OrientationText.Reasons.Contains(dynamics.Reason) || advice.Any(code => !OrientationText.AdviceCodes.Contains(code)) ||
+            (dynamics.Category != "undetermined" && acquisition.Mode != "open_loop"))
+            throw new InvalidDataException("Orientation incompatible avec le contrat.");
+        return orientation;
     }
 
     public Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsync(StepImport training, StepImport validation, double mvTolerance, CancellationToken token) =>

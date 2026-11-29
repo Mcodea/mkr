@@ -215,8 +215,8 @@ public interface IIdentificationEngine
     Task<string?> GetEngineLibrariesAsync(CancellationToken token) => Task.FromResult<string?>(null);
 
     /// <summary>Identifies the model and applies the validation gate on the independent trial.</summary>
-    /// <summary>Observed end of the response of the estimation trial (flat, constant slope, or undetermined) to HELP the choice of the family. Null when the engine cannot tell.</summary>
-    Task<ResponseClass?> ClassifyResponseAsync(StepImport trial, double mvTolerance, CancellationToken token) => Task.FromResult<ResponseClass?>(null);
+    /// <summary>Orientation of a trial BEFORE the identification (acquisition mode, dynamics, data adequacy, plausible families). An aid, never a selection. Null when the engine cannot tell.</summary>
+    Task<TrialOrientation?> OrientTrialAsync(StepImport trial, double mvTolerance, CancellationToken token) => Task.FromResult<TrialOrientation?>(null);
 
     /// <summary>Measured facts (baseline excursion and noise, response) of the two trials, independent of any tolerance, used to EXPLAIN a `fit_baseline` or `fit_response` refusal. Null when the engine cannot tell.</summary>
     Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsync(StepImport training, StepImport validation, double mvTolerance, CancellationToken token) =>

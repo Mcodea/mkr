@@ -185,6 +185,9 @@
                                 ToolTip="{local:Loc ui.pour_un_historique_long_repere}"/>
                         <TextBlock x:Name="TrainingRangeInfo" Text="{local:Loc ui.estimation_fichier_complet}" Margin="12,0,8,8"
                                    Foreground="{DynamicResource MkrMuted}" TextWrapping="Wrap"/>
+                        <Button x:Name="OrientTrainingButton" Content="{local:Loc ui.orienter_avant_identification}" Click="OrientTraining" HorizontalAlignment="Left" Margin="12,0,12,6"
+                                ToolTip="{local:Loc ui.orientation_aide}"/>
+                        <TextBlock x:Name="OrientationOutput" Margin="12,0,8,8" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                         </StackPanel>
                     </GroupBox>
                     <GroupBox Header="{local:Loc ui.validation}" Margin="0,0,0,8">

@@ -201,8 +201,10 @@ try
     var refusalFacts = await engine.ExplainRefusalAsync(new(training, columns), new(validation, columns), 0.01, default);
     Require(refusalFacts is { Count: 2 } && refusalFacts.All(f => f.BaselineSamples >= 4 && double.IsFinite(f.BaselineStd) && f.BaselineExcursion >= 0 && f.GrubbsPValue is >= 0 and <= 1 && f.ObservedResponse > 0) &&
             refusalFacts[0].Trial == "training" && refusalFacts[1].Trial == "validation", "The engine reports the measured baseline and response of both trials for the refusal explanation.");
-    var responseClass = await engine.ClassifyResponseAsync(new(training, columns), 0.01, default);
-    Require(responseClass is { Category: "self_regulating" or "integrating" or "undetermined" } && !string.IsNullOrWhiteSpace(responseClass.Reason), "The engine classifies the end of the estimation response (an aid, never a selection).");
+    var orientation = await engine.OrientTrialAsync(new(training, columns), 0.01, default);
+    Require(orientation is { Acquisition.Mode: "open_loop" or "closed_loop" or "undetermined" } && orientation.Dynamics.Category is "self_regulating" or "integrating" or "undetermined" &&
+            (orientation.Dynamics.Category == "undetermined" || orientation.Acquisition.Mode == "open_loop") && OrientationText.Describe(orientation).Split('\n').Length >= 4,
+        "The engine orients the estimation trial before the identification: acquisition mode and dynamics are separate, and the text has its four lines.");
     var suggestion = await engine.SuggestCriteriaAsync(new(training, columns), new(validation, columns), 0.01, 0.01, default);
     Require(suggestion is { BaselineNoise: 0, Basis: "pv_tolerance", MaximumRmse: 0.005 } &&
             Math.Abs(suggestion.MaximumResidualLagOne - Math.Min(1.0, 2.576 / Math.Sqrt(fit.Validation.Samples))) < 1e-9,

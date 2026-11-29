@@ -101,6 +101,26 @@ public partial class IdentificationView : UserControl, IStepView
         catch (Exception error) { ShowError(error); }
     }
 
+    /// <summary>Orientation of the ESTIMATION trial BEFORE the identification (acquisition mode, dynamics, adequacy, plausible families). An aid: nothing is selected or imposed.</summary>
+    private async void OrientTraining(object sender, RoutedEventArgs args)
+    {
+        var columns = ReadColumns(TrainingTime, TrainingMv, TrainingPv);
+        if (TrainingSource.SelectedItem is not ImportSummary import || columns is null || MvUnit.Text.Trim().Length == 0 || PvUnit.Text.Trim().Length == 0 ||
+            !ReadTolerance(MvTolerance, out var mvTolerance))
+        {
+            OrientationOutput.Text = Loc.T("cs.orient_choisissez");
+            return;
+        }
+        OrientationOutput.Text = Loc.T("cs.orient_en_cours");
+        var window = _trainingSelection is { } chosen && chosen.ImportId == import.Id && chosen.Columns == columns ? chosen.Window : null;
+        try
+        {
+            var orientation = await _workspace.OrientAsync(import, columns, MvUnit.Text.Trim(), PvUnit.Text.Trim(), window, mvTolerance, _lifetime.Token);
+            OrientationOutput.Text = orientation is null ? Loc.T("cs.orient_indisponible") : Mkr.Core.OrientationText.Describe(orientation);
+        }
+        catch (OperationCanceledException) when (_lifetime.Token.IsCancellationRequested) { }
+    }
+
     private async void FindTrialsInRecording(object sender, RoutedEventArgs args)
     {
         var columns = ReadColumns(TrainingTime, TrainingMv, TrainingPv);

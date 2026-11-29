@@ -215,17 +215,24 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         catch (Exception error) when (error is not OperationCanceledException) { return null; }
     }
 
-    /// <summary>Hint about the family from the observed end of the estimation response, or null (never throws; only a hint appended under an existing message).</summary>
-    public async Task<string?> FamilyHintAsync(ModelFamily family, ImportSummary training, StepColumns trainColumns, ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
-        StepWindow? trainingWindow, StepWindow? validationWindow, double mvTolerance, CancellationToken token)
+    /// <summary>Orientation of the ESTIMATION trial BEFORE the identification, as plain text ; null when the engine cannot tell (never throws).</summary>
+    public async Task<TrialOrientation?> OrientAsync(ImportSummary training, StepColumns trainColumns, string mvUnit, string pvUnit, StepWindow? trainingWindow, double mvTolerance, CancellationToken token)
     {
         try
         {
-            var (train, _) = ReadTrials(training, trainColumns, validation, valColumns, mvUnit, pvUnit, trainingWindow, validationWindow);
-            var response = await engine.ClassifyResponseAsync(train, mvTolerance, token);
-            return response is null ? null : RefusalExplanation.DescribeFamilyHint(response, family);
+            var trial = new StepImport(imports.ReadImport(project.Id, training.Id), trainColumns, trainingWindow);
+            CheckRecordedUnit(trial, mvUnit, pvUnit);
+            return await engine.OrientTrialAsync(trial, mvTolerance, token);
         }
         catch (Exception error) when (error is not OperationCanceledException) { return null; }
+    }
+
+    /// <summary>Hint about the family from the orientation of the estimation trial, or null (never throws; only a hint appended under an existing message).</summary>
+    public async Task<string?> FamilyHintAsync(ModelFamily family, ImportSummary training, StepColumns trainColumns, ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
+        StepWindow? trainingWindow, StepWindow? validationWindow, double mvTolerance, CancellationToken token)
+    {
+        var orientation = await OrientAsync(training, trainColumns, mvUnit, pvUnit, trainingWindow, mvTolerance, token);
+        return orientation is null ? null : OrientationText.FamilyHint(orientation, family);
     }
 
     public IReadOnlyList<PiStudy> PiStudies(Guid modelId) => piStore.ListPi(project.Id, modelId);

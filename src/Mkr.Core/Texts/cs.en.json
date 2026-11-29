@@ -772,5 +772,8 @@
  "cs.yyyy_mm_dd_hh_mm": "yyyy-MM-dd HH:mm:ss",
  "cs.z_motif_preuve": "{0:yyyy-MM-dd HH:mm:ss}Z  {1} {2}\n    reason: {3} · evidence: {4}",
  "cs.zone_trop_petite_pour_tracer": "Area too small to plot.",
- "cs.moteur_python_incompatible_avec_le_contrat": "Python engine incompatible with the application contract: {0}"
+ "cs.moteur_python_incompatible_avec_le_contrat": "Python engine incompatible with the application contract: {0}",
+ "cs.orient_choisissez": "Choose the estimation import, its three columns, the units and the command tolerance, then click 'Orient before identification'.",
+ "cs.orient_en_cours": "Analysing the estimation trial…",
+ "cs.orient_indisponible": "Orientation unavailable: the trial has no usable step or the engine could not analyse it. Nothing is imposed."
 }

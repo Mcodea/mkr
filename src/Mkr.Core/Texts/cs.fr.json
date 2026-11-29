@@ -772,5 +772,8 @@
  "cs.yyyy_mm_dd_hh_mm": "yyyy-MM-dd HH:mm:ss",
  "cs.z_motif_preuve": "{0:yyyy-MM-dd HH:mm:ss}Z  {1} {2}\n    motif : {3} · preuve : {4}",
  "cs.zone_trop_petite_pour_tracer": "Zone trop petite pour tracer.",
- "cs.moteur_python_incompatible_avec_le_contrat": "Moteur Python incompatible avec le contrat de l'application : {0}"
+ "cs.moteur_python_incompatible_avec_le_contrat": "Moteur Python incompatible avec le contrat de l'application : {0}",
+ "cs.orient_choisissez": "Choisissez l'import d'estimation, ses trois colonnes, les unités et la tolérance de la commande, puis cliquez sur « Orienter avant l'identification ».",
+ "cs.orient_en_cours": "Analyse de l'essai d'estimation…",
+ "cs.orient_indisponible": "Orientation indisponible : l'essai ne présente pas d'échelon exploitable ou le moteur n'a pas pu l'analyser. Rien n'est imposé."
 }
