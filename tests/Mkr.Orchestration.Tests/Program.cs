@@ -344,6 +344,20 @@ Check("diagnosis (algorithm 1.2.0): an initial stay at a limit is never presumed
            found[0].Explanation.Contains("20") && found[1].Explanation.Contains("10") && onlyInitial.Select(f => f.Code).SequenceEqual(new[] { "saturation_indeterminate" }) && declaredNormal.Count == 0;
 });
 
+Check("dependencies: a new result built on a LEGACY upstream (no recorded dependencies) tracks only what can be tracked, and is therefore neither obsolete nor blocked", () =>
+{
+    var cfg = Initial();
+    var legacyModel = Guid.Parse("00000000-0000-0000-0000-0000000000d1"); var legacyTuning = Guid.Parse("00000000-0000-0000-0000-0000000000d2"); var newSimulation = Guid.Parse("00000000-0000-0000-0000-0000000000d3");
+    var tracked = ResultDependencies.Tracked((legacyModel, null), (legacyTuning, null));
+    var deps = ResultDependencies.Capture(ResultKind.Simulation, cfg, tracked, "rev", "data", "assumptions");
+    var status = DependencyEngine.Evaluate(cfg, new[] { deps.ToNode(newSimulation, ResultKind.Simulation, t0) })[newSimulation];
+    // and a legacy upstream that DID record its dependencies is tracked, so removing it from the evaluation is still detected
+    var modern = ResultDependencies.Tracked((legacyModel, deps), (legacyTuning, null));
+    var withModern = ResultDependencies.Capture(ResultKind.Simulation, cfg, modern, "rev", "data", "assumptions");
+    var orphan = DependencyEngine.Evaluate(cfg, new[] { withModern.ToNode(newSimulation, ResultKind.Simulation, t0) })[newSimulation];
+    return tracked.Count == 0 && status.Status != ResultStatus.Obsolete && modern.SequenceEqual(new[] { legacyModel }) && orphan.Status == ResultStatus.Obsolete;
+});
+
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
 Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
     new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>

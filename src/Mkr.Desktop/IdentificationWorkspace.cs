@@ -282,8 +282,10 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     /// </summary>
     private ResultDependencies Downstream(ResultKind kind, IdentificationStudy model, string revisionInputs, Guid? upstreamResult = null, ResultDependencies? upstreamDependencies = null)
     {
-        var upstream = new List<Guid> { model.Id };
-        if (upstreamResult is { } id) upstream.Add(id);
+        // A legacy upstream (no recorded dependencies) is « to verify », never tracked: naming it would make this result « missing upstream ».
+        var upstream = upstreamResult is { } id
+            ? ResultDependencies.Tracked((model.Id, model.Dependencies), (id, upstreamDependencies))
+            : ResultDependencies.Tracked((model.Id, model.Dependencies));
         var inherited = upstreamDependencies ?? model.Dependencies;
         return ResultDependencies.Capture(kind, ActiveConfiguration(), upstream, Fingerprint.Of(("kind", kind.ToString()), ("inputs", revisionInputs), ("model", model.Dependencies?.RevisionFingerprint ?? model.Id.ToString())),
             inherited?.DataFingerprint ?? "unknown", inherited?.AssumptionsFingerprint ?? "unknown");
@@ -293,6 +295,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     /// Refuses an OPERATIONAL export (study sheet) when any result in the chain is obsolete against the project's active configuration, and says why and what to recompute.
     /// A result recorded before the dependencies existed has none: it is « to verify », not obsolete, so it is not blocked here (it cannot be proven either way).
     /// </summary>
+    private static string Describe(ObsolescenceReason? reason) => reason is null ? "" : "(" + reason.Cause + (reason.Facet is { } facet ? " : " + facet : "") + ")";
+
     private void RequireCurrent(IdentificationStudy model, PiStudy tuning, PiSimulationStudy simulation)
     {
         var nodes = new[] { model.Dependencies?.ToNode(model.Id, ResultKind.Model, model.CalculatedAt), tuning.Dependencies?.ToNode(tuning.Id, ResultKind.Tuning, tuning.CalculatedAt),
@@ -300,7 +304,7 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         if (nodes.Length == 0) return;
         var obsolete = DependencyEngine.Evaluate(ActiveConfiguration(), nodes).Values.Where(status => status.Status == ResultStatus.Obsolete).ToArray();
         if (obsolete.Length > 0)
-            throw new InvalidOperationException(Loc.T("cs.export_bloque_obsolete", obsolete.Length) + " " + obsolete[0].Reasons.FirstOrDefault()?.ToString() + " " + (obsolete[0].Action ?? ""));
+            throw new InvalidOperationException(Loc.T("cs.export_bloque_obsolete", obsolete.Length) + " " + Describe(obsolete[0].Reasons.FirstOrDefault()) + " " + (obsolete[0].Action ?? ""));
     }
 
     public async Task<PiStudy> CalculatePiAsync(IdentificationStudy model, double responseSeconds, CancellationToken token)

@@ -300,6 +300,13 @@ public sealed record ResultDependencies(IReadOnlyDictionary<string, string> Face
         return new ResultDependencies(facets, upstream.ToArray(), revision, data, assumptions);
     }
 
+    /// <summary>
+    /// The upstream results a NEW result can be tracked against: only those that recorded their own dependencies. A legacy upstream (recorded before ADR 0009) is « to verify » —
+    /// it is not in the evaluation, so naming it would make every descendant « missing upstream », i.e. obsolete, which would be false. Its descendants simply do not track it.
+    /// </summary>
+    public static IReadOnlyList<Guid> Tracked(params (Guid Id, ResultDependencies? Dependencies)[] upstream) =>
+        upstream.Where(item => item.Dependencies is not null).Select(item => item.Id).ToArray();
+
     public ResultNode ToNode(Guid id, ResultKind kind, DateTimeOffset calculatedAt, ValidationProof? proof = null, bool blocked = false) =>
         new(id, kind, calculatedAt, Facets.ToDictionary(pair => Enum.Parse<ConfigurationFacet>(pair.Key), pair => pair.Value), UpstreamResults, RevisionFingerprint, DataFingerprint,
             AssumptionsFingerprint, proof, blocked);
