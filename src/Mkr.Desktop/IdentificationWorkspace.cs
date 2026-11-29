@@ -215,6 +215,19 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         catch (Exception error) when (error is not OperationCanceledException) { return null; }
     }
 
+    /// <summary>Hint about the family from the observed end of the estimation response, or null (never throws; only a hint appended under an existing message).</summary>
+    public async Task<string?> FamilyHintAsync(ModelFamily family, ImportSummary training, StepColumns trainColumns, ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
+        StepWindow? trainingWindow, StepWindow? validationWindow, double mvTolerance, CancellationToken token)
+    {
+        try
+        {
+            var (train, _) = ReadTrials(training, trainColumns, validation, valColumns, mvUnit, pvUnit, trainingWindow, validationWindow);
+            var response = await engine.ClassifyResponseAsync(train, mvTolerance, token);
+            return response is null ? null : RefusalExplanation.DescribeFamilyHint(response, family);
+        }
+        catch (Exception error) when (error is not OperationCanceledException) { return null; }
+    }
+
     public IReadOnlyList<PiStudy> PiStudies(Guid modelId) => piStore.ListPi(project.Id, modelId);
 
     /// <summary>Guided tuning for a robustness objective on an accepted model (refused models never reach the engine).</summary>

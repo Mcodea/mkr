@@ -119,5 +119,8 @@
  "core.advisor_action_compute_tuning": "compute the tuning.",
  "core.advisor_action_identify_model": "estimate the model.",
  "core.advisor_action_import_or_acquire_data": "import a recording or acquire data.",
- "core.advisor_action_diagnose_then_identify": "check the data quality (diagnostic), then estimate the model."
+ "core.advisor_action_diagnose_then_identify": "check the data quality (diagnostic), then estimate the model.",
+ "core.aide_famille_integrateur": "Hint: the measurement keeps drifting at a constant slope at the end of the trial, which suggests an integrating process — try the Integrator family. Caution: a very slow self-regulating process can look integrating on a short trial; check that the trial is long enough.",
+ "core.aide_famille_autoregulant": "Hint: the measurement settles at the end of the trial (zero slope), which suggests a self-regulating process — choose a first- or second-order family (FOPDT, SOPDT) instead.",
+ "core.aide_famille_indetermine": "Hint: the trial cannot tell an integrating process from a self-regulating one (trial too short or noise too high) — extend the trial after the step before choosing the family."
 }

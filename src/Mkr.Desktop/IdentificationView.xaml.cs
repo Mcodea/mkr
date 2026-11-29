@@ -365,6 +365,9 @@ public partial class IdentificationView : UserControl, IStepView
                 : Loc.T("cs.etude_enregistree_mais_refusee_a") +
                   string.Join(", ", study.Assessment!.Reasons.Select(ReasonText)) +
                   Loc.T("cs.aucun_reglage_ne_peut_en");
+            if (!study.IsAcceptedForTuning && await _workspace.FamilyHintAsync(family, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
+                    _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, token) is { } familyHint)
+                Message.Text += Environment.NewLine + familyHint;
             StudiesChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -376,6 +379,10 @@ public partial class IdentificationView : UserControl, IStepView
                 await _workspace.ExplainRefusalAsync(refused.Code, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
                     _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, pvTolerance, token) is { } detail)
                 Message.Text += Environment.NewLine + detail;
+            if (error is CsvInputException { Code: "fit_integrator_tail" } && !token.IsCancellationRequested &&
+                await _workspace.FamilyHintAsync(family, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
+                    _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, token) is { } hint)
+                Message.Text += Environment.NewLine + hint;
         }
         finally { Form.IsEnabled = Form0.IsEnabled = true; }
     }

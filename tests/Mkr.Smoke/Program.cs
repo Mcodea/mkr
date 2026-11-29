@@ -201,6 +201,8 @@ try
     var refusalFacts = await engine.ExplainRefusalAsync(new(training, columns), new(validation, columns), 0.01, default);
     Require(refusalFacts is { Count: 2 } && refusalFacts.All(f => f.BaselineSamples >= 4 && double.IsFinite(f.BaselineStd) && f.BaselineExcursion >= 0 && f.GrubbsPValue is >= 0 and <= 1 && f.ObservedResponse > 0) &&
             refusalFacts[0].Trial == "training" && refusalFacts[1].Trial == "validation", "The engine reports the measured baseline and response of both trials for the refusal explanation.");
+    var responseClass = await engine.ClassifyResponseAsync(new(training, columns), 0.01, default);
+    Require(responseClass is { Category: "self_regulating" or "integrating" or "undetermined" } && !string.IsNullOrWhiteSpace(responseClass.Reason), "The engine classifies the end of the estimation response (an aid, never a selection).");
     var suggestion = await engine.SuggestCriteriaAsync(new(training, columns), new(validation, columns), 0.01, 0.01, default);
     Require(suggestion is { BaselineNoise: 0, Basis: "pv_tolerance", MaximumRmse: 0.005 } &&
             Math.Abs(suggestion.MaximumResidualLagOne - Math.Min(1.0, 2.576 / Math.Sqrt(fit.Validation.Samples))) < 1e-9,

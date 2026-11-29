@@ -289,6 +289,20 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return report;
     }
 
+    public Task<ResponseClass?> ClassifyResponseAsync(StepImport trial, double mvTolerance, CancellationToken token) => Guard(() => ClassifyResponseAsyncCore(trial, mvTolerance, token));
+
+    private async Task<ResponseClass?> ClassifyResponseAsyncCore(StepImport trial, double mvTolerance, CancellationToken token)
+    {
+        JsonElement json;
+        try { (json, _) = await CallAsync("classify_response", new { trial = Source(trial), mvTolerance }, token).ConfigureAwait(false); }
+        catch (CsvInputException) { return null; }
+        var category = json.GetProperty("category").GetString();
+        var reason = json.GetProperty("reason").GetString();
+        if (category is not ("self_regulating" or "integrating" or "undetermined") || string.IsNullOrWhiteSpace(reason))
+            throw new InvalidDataException("Classification de la réponse incompatible avec le contrat.");
+        return new ResponseClass(category, reason);
+    }
+
     public Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsync(StepImport training, StepImport validation, double mvTolerance, CancellationToken token) =>
         Guard(() => ExplainRefusalAsyncCore(training, validation, mvTolerance, token));
 

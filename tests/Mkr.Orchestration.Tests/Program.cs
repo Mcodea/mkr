@@ -399,6 +399,19 @@ Check("project advice: every explanation and action code has a text, and the phr
     ProjectAdvice.Describe(ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 1))).Contains("modèle utilisable") &&
     DependencyRules.ActionFor(ResultKind.Model) is { } a && ProjectAdvice.ActionCodes.Contains(a));
 
+Check("family hint: says what the end of the trial looks like and contradicts only a wrong-looking choice; always a hint with the short-trial caution", () =>
+{
+    var integrating = new ResponseClass("integrating", "constant_slope");
+    var flat = new ResponseClass("self_regulating", "flat_tail");
+    var unsure = new ResponseClass("undetermined", "slope_not_constant_or_not_settled");
+    var a = RefusalExplanation.DescribeFamilyHint(integrating, ModelFamily.FOPDT);
+    var b = RefusalExplanation.DescribeFamilyHint(flat, ModelFamily.Integrateur);
+    var c = RefusalExplanation.DescribeFamilyHint(unsure, ModelFamily.Integrateur);
+    return a is not null && a.Contains("Intégrateur") && a.Contains("essai court") && b is not null && b.Contains("FOPDT") && c is not null && c.Contains("prolongez") &&
+           RefusalExplanation.DescribeFamilyHint(integrating, ModelFamily.Integrateur) is null && RefusalExplanation.DescribeFamilyHint(flat, ModelFamily.FOPDT) is null &&
+           RefusalExplanation.DescribeFamilyHint(unsure, ModelFamily.SOPDT) is null;
+});
+
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
 Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
     new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>

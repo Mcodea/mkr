@@ -119,5 +119,8 @@
  "core.advisor_action_compute_tuning": "calculez le réglage.",
  "core.advisor_action_identify_model": "estimez le modèle.",
  "core.advisor_action_import_or_acquire_data": "importez un enregistrement ou acquérez des données.",
- "core.advisor_action_diagnose_then_identify": "vérifiez la qualité des données (diagnostic), puis estimez le modèle."
+ "core.advisor_action_diagnose_then_identify": "vérifiez la qualité des données (diagnostic), puis estimez le modèle.",
+ "core.aide_famille_integrateur": "Aide : la mesure continue de dériver à pente constante à la fin de l'essai, ce qui évoque un procédé intégrateur — essayez la famille Intégrateur. Attention : un procédé autorégulant très lent peut ressembler à un intégrateur sur un essai court ; vérifiez que l'essai est assez long.",
+ "core.aide_famille_autoregulant": "Aide : la mesure se stabilise à la fin de l'essai (pente nulle), ce qui évoque un procédé autorégulant — choisissez plutôt une famille du premier ou du second ordre (FOPDT, SOPDT).",
+ "core.aide_famille_indetermine": "Aide : l'essai ne permet pas de trancher entre un procédé intégrateur et un procédé autorégulant (essai trop court ou bruit trop fort) — prolongez l'essai après l'échelon avant de choisir la famille."
 }
