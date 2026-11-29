@@ -187,11 +187,13 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         var configuration = ProjectConfiguration.Empty;
         if (studies is IConfigurationHistory history)
         {
-            var algorithms = Fingerprint.Of(("engine", study.EngineVersion), ("libraries", study.EngineLibraries ?? "unknown"));
-            history.Apply(project.Id, ConfigurationFacet.AlgorithmVersions, algorithms, CurrentUser.Get().Label, Loc.T("cs.dependances_versions_calcul"));
+            // Project-wide = the versions of the libraries that do the arithmetic (Python, numpy, scipy), identical for every family. The version of the algorithm of a FAMILY (FOPDT, SOPDT, …)
+            // is not shared: it belongs to the study's own revision below. Without a report of the libraries nothing is recorded (an unknown value must not look like a change).
+            if (study.EngineLibraries is { } libraries)
+                history.Apply(project.Id, ConfigurationFacet.AlgorithmVersions, Fingerprint.Of(("libraries", libraries)), CurrentUser.Get().Label, Loc.T("cs.dependances_versions_calcul"));
             configuration = ProjectConfiguration.Replay(history.ListConfiguration(project.Id).Select(record => record.Change));
         }
-        var revision = Fingerprint.Of(("family", study.Family.ToString()), ("trainingColumns", study.TrainingColumns.ToString()), ("validationColumns", study.ValidationColumns.ToString()),
+        var revision = Fingerprint.Of(("family", study.Family.ToString()), ("algorithm", study.EngineVersion), ("trainingColumns", study.TrainingColumns.ToString()), ("validationColumns", study.ValidationColumns.ToString()),
             ("trainingWindow", study.TrainingWindow is { } tw ? FormattableString.Invariant($"{tw.RowStart}-{tw.RowEnd}") : "all"), ("validationWindow", study.ValidationWindow is { } vw ? FormattableString.Invariant($"{vw.RowStart}-{vw.RowEnd}") : "all"),
             ("tolerances", FormattableString.Invariant($"{study.MvTolerance}|{study.PvTolerance}")), ("criteria", FormattableString.Invariant($"{criteria.MaximumRmse}|{criteria.MaximumResidualLagOne}")));
         var data = Fingerprint.Of(("training", training.Sha256), ("validation", validation.Sha256));
