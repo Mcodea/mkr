@@ -215,6 +215,10 @@ public interface IIdentificationEngine
     Task<string?> GetEngineLibrariesAsync(CancellationToken token) => Task.FromResult<string?>(null);
 
     /// <summary>Identifies the model and applies the validation gate on the independent trial.</summary>
+    /// <summary>Measured facts (baseline excursion and noise, response) of the two trials, independent of any tolerance, used to EXPLAIN a `fit_baseline` or `fit_response` refusal. Null when the engine cannot tell.</summary>
+    Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsync(StepImport training, StepImport validation, double mvTolerance, CancellationToken token) =>
+        Task.FromResult<IReadOnlyList<TrialRefusalFacts>?>(null);
+
     Task<(IdentificationResult Result, ValidationAssessment Assessment, string EngineVersion)> AssessAsync(ModelFamily family,
         StepImport training, StepImport validation, double mvTolerance, double pvTolerance,
         ComparisonCriteria criteria, CancellationToken token);

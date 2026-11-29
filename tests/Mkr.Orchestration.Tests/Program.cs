@@ -358,6 +358,28 @@ Check("dependencies: a new result built on a LEGACY upstream (no recorded depend
     return tracked.Count == 0 && status.Status != ResultStatus.Obsolete && modern.SequenceEqual(new[] { legacyModel }) && orphan.Status == ResultStatus.Obsolete;
 });
 
+Check("refusal explanation: a baseline refusal says what was measured, whether ordinary noise explains it, and what to do; nothing here is a threshold", () =>
+{
+    var noisy = new[] { new TrialRefusalFacts("training", 20, 0.5, 1.8, 0.05, 9.0), new TrialRefusalFacts("validation", 20, 0.5, 1.2, 0.4, 9.0) };
+    var drifting = new[] { new TrialRefusalFacts("validation", 20, 0.1, 1.9, 0.0004, 9.0) };
+    var a = RefusalExplanation.Describe("fit_baseline", noisy, 1.5);
+    var b = RefusalExplanation.Describe("fit_baseline", drifting, 1.5);
+    return a is not null && b is not null && a.Contains("1,8") | a.Contains("1.8") && a.Contains("5") && a.Contains("20") && b.Contains("stabilisation") && !a.Contains("stabilisation") && a != b;
+});
+
+Check("refusal explanation: a response refusal states the engine rule (4 x tolerance) and the amplitude factor of the complementary trial", () =>
+{
+    var facts = new[] { new TrialRefusalFacts("training", 20, 0.1, 0.2, 0.5, 9.0), new TrialRefusalFacts("validation", 20, 0.1, 0.2, 0.5, 2.0) };
+    var text = RefusalExplanation.Describe("fit_response", facts, 1.0);          // weakest response 2.0, required 4 x 1.0 = 4.0 -> factor 2.0
+    var zero = RefusalExplanation.Describe("fit_response", new[] { new TrialRefusalFacts("training", 20, 0.1, 0.2, 0.5, 0.0) }, 1.0);
+    return text is not null && text.Contains("validation") && text.Contains("4 fois") && (text.Contains("2,0") || text.Contains("2.0")) && zero is not null && zero.Contains("ne varie pas");
+});
+
+Check("refusal explanation: other codes, no facts or an invalid tolerance give nothing (the original refusal stays alone)", () =>
+    RefusalExplanation.Describe("fit_step", new[] { new TrialRefusalFacts("training", 20, 0.1, 0.2, 0.5, 9.0) }, 1.0) is null &&
+    RefusalExplanation.Describe("fit_baseline", Array.Empty<TrialRefusalFacts>(), 1.0) is null &&
+    RefusalExplanation.Describe("fit_baseline", new[] { new TrialRefusalFacts("training", 20, 0.1, 0.2, 0.5, 9.0) }, double.NaN) is null);
+
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
 Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
     new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>

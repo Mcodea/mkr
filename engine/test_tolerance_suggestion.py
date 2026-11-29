@@ -28,6 +28,12 @@ class GrubbsTests(unittest.TestCase):
         for n, expected in ((10, 2.482), (20, 3.001), (30, 3.236)):
             self.assertAlmostEqual(fopdt.grubbs_critical(n, 0.01), expected, delta=0.01, msg=n)
 
+    def test_p_value_is_alpha_at_the_critical_value_and_decreases(self):
+        for n in (10, 20, 50):
+            self.assertAlmostEqual(fopdt.grubbs_p_value(fopdt.grubbs_critical(n, 0.01), n), 0.01, delta=0.0006)
+        self.assertGreater(fopdt.grubbs_p_value(2.0, 20), fopdt.grubbs_p_value(3.0, 20))
+        self.assertEqual(fopdt.grubbs_p_value(10.0, 20), 0.0)
+
     def test_refusal_rate_of_a_gaussian_baseline_is_alpha(self):
         rng = np.random.default_rng(7)
         n, alpha = 20, 0.01

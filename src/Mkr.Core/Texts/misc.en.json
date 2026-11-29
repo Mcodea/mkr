@@ -76,5 +76,12 @@
  "facts.window": "Window:",
  "facts.points": "Points: {0}",
  "cs.methode": "Method",
- "core.hardware_compatibility_not_verified": "hardware compatibility not verified (CPU, firmware and library version not checked against the catalogue): conversion not qualified."
+ "core.hardware_compatibility_not_verified": "hardware compatibility not verified (CPU, firmware and library version not checked against the catalogue): conversion not qualified.",
+ "core.essai_d_estimation_nom": "estimation",
+ "core.essai_de_validation_nom": "validation",
+ "core.refus_ligne_de_base": "In the {0} trial the measurement strays {1} from its mean before the step, for a declared tolerance of {2} (noise standard deviation {3} over {4} points).",
+ "core.refus_ligne_de_base_bruit": "Ordinary stationary noise produces an excursion at least this large in {0} % of trials: this refusal probably comes from noise alone. If the measurement really was stable before the step, lengthen the baseline (more points before the step) or declare a wider tolerance; otherwise let the process settle.",
+ "core.refus_ligne_de_base_derive": "Stationary noise explains this excursion in only {0} % of trials: the measurement was probably not stable. Wait for the process to settle (steady state) before applying the step, then repeat the trial.",
+ "core.refus_reponse": "In the {0} trial the largest change of the measurement after the step is {1}, below the required minimum {2} (4 times the declared tolerance). Complementary trial: a step about {3} times larger (within the permitted operating limits) or a less noisy measurement.",
+ "core.refus_reponse_nulle": "In the {0} trial the measurement does not change after the step: check that the step was applied to this process's command and that the right measurement column is selected."
 }

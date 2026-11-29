@@ -197,6 +197,10 @@ try
         0.01, 0.01, 1, 1, default);
     Require(Math.Abs(comparison.Candidates["FOPDT"].ValidationRmse - fit.Validation.Rmse) < 1e-9 &&
         comparison.Candidates.ContainsKey("SOPDT"), "Model comparison uses the selected independent trial.");
+    // Refusal explanation (priority 3, 2026-11-29): measured facts of both trials from the real engine, independent of any tolerance.
+    var refusalFacts = await engine.ExplainRefusalAsync(new(training, columns), new(validation, columns), 0.01, default);
+    Require(refusalFacts is { Count: 2 } && refusalFacts.All(f => f.BaselineSamples >= 4 && double.IsFinite(f.BaselineStd) && f.BaselineExcursion >= 0 && f.GrubbsPValue is >= 0 and <= 1 && f.ObservedResponse > 0) &&
+            refusalFacts[0].Trial == "training" && refusalFacts[1].Trial == "validation", "The engine reports the measured baseline and response of both trials for the refusal explanation.");
     var suggestion = await engine.SuggestCriteriaAsync(new(training, columns), new(validation, columns), 0.01, 0.01, default);
     Require(suggestion is { BaselineNoise: 0, Basis: "pv_tolerance", MaximumRmse: 0.005 } &&
             Math.Abs(suggestion.MaximumResidualLagOne - Math.Min(1.0, 2.576 / Math.Sqrt(fit.Validation.Samples))) < 1e-9,

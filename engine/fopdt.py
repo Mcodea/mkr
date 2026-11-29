@@ -280,6 +280,15 @@ def grubbs_critical(n, alpha=GRUBBS_ALPHA):
     return (n - 1) / math.sqrt(n) * math.sqrt(t * t / (n - 2 + t * t))
 
 
+def grubbs_p_value(statistic, n):
+    """Probabilité (bilatérale, forme de Bonferroni du test de Grubbs) qu'un bruit gaussien indépendant de n échantillons produise une excursion maximale >= `statistic` écarts types."""
+    from scipy import stats
+    if statistic >= (n - 1) / math.sqrt(n):                     # valeur maximale atteignable : un seul point écarté de tous les autres
+        return 0.0
+    t = math.sqrt(n * (n - 2) * statistic ** 2 / ((n - 1) ** 2 - n * statistic ** 2))
+    return float(min(1.0, 2.0 * n * stats.t.sf(t, n - 2)))
+
+
 def suggest_pv_tolerance(source, input_tolerance):
     """Tolérance de mesure PROPOSÉE pour un essai : G(n, alpha) x s de la ligne de base (aucun seuil saisi). Ne modifie aucune règle du moteur : la valeur peut être remplacée.
     Retourne aussi la réponse observée et le minimum exigé par le moteur (4 x tolérance) pour expliquer un éventuel refus `fit_response`."""
@@ -290,7 +299,9 @@ def suggest_pv_tolerance(source, input_tolerance):
     mean = float(np.mean(base))
     tolerance = max(grubbs_critical(n) * spread, TOLERANCE_ROUND_OFF * max(1.0, abs(mean)))
     response = float(np.max(np.abs(outputs[i:] - mean)))
+    excursion = float(np.max(np.abs(base - mean)))
     return dict(tolerance=tolerance, baselineSamples=n, baselineStd=spread, criticalValue=grubbs_critical(n), alpha=GRUBBS_ALPHA,
+                baselineExcursionOverStd=excursion / spread if spread > 0 else None, grubbsPValue=grubbs_p_value(excursion / spread, n) if spread > 0 else None,
                 observedResponse=response, requiredResponse=RESPONSE_TOLERANCES * tolerance, responseSufficient=response > RESPONSE_TOLERANCES * tolerance,
                 stepAmplitudeFactorNeeded=max(1.0, RESPONSE_TOLERANCES * tolerance / response) if response > 0 else None,
                 baselineExcursion=float(np.max(np.abs(base - mean))))

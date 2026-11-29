@@ -289,6 +289,30 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return report;
     }
 
+    public Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsync(StepImport training, StepImport validation, double mvTolerance, CancellationToken token) =>
+        Guard(() => ExplainRefusalAsyncCore(training, validation, mvTolerance, token));
+
+    private async Task<IReadOnlyList<TrialRefusalFacts>?> ExplainRefusalAsyncCore(StepImport training, StepImport validation, double mvTolerance, CancellationToken token)
+    {
+        var payload = new { training = Source(training), validation = Source(validation), mvTolerance };
+        JsonElement json;
+        try { (json, _) = await CallAsync("suggest_tolerances", payload, token).ConfigureAwait(false); }
+        catch (CsvInputException) { return null; }                      // the engine itself refuses these trials: nothing more to explain than the refusal already shown
+        var facts = new List<TrialRefusalFacts>();
+        var names = new[] { "training", "validation" };
+        var trials = json.GetProperty("trials");
+        for (var i = 0; i < trials.GetArrayLength() && i < names.Length; i++)
+        {
+            var t = trials[i];
+            double Number(string key) => t.GetProperty(key).ValueKind == JsonValueKind.Null ? 0.0 : t.GetProperty(key).GetDouble();
+            var fact = new TrialRefusalFacts(names[i], t.GetProperty("baselineSamples").GetInt32(), Number("baselineStd"), Number("baselineExcursion"), Number("grubbsPValue"), Number("observedResponse"));
+            if (fact.BaselineSamples < 4 || !double.IsFinite(fact.BaselineStd) || !double.IsFinite(fact.BaselineExcursion) || fact.GrubbsPValue is < 0 or > 1 || !double.IsFinite(fact.ObservedResponse))
+                throw new InvalidDataException("Explication de refus incompatible avec le contrat.");
+            facts.Add(fact);
+        }
+        return facts;
+    }
+
     public Task<CriteriaSuggestion> SuggestCriteriaAsync(StepImport training, StepImport validation,
         double mvTolerance, double pvTolerance, CancellationToken token) =>
         Guard(() => SuggestCriteriaAsyncCore(training, validation, mvTolerance, pvTolerance, token));

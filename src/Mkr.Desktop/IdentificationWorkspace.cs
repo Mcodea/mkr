@@ -201,6 +201,20 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         return ResultDependencies.Capture(ResultKind.Model, configuration, Array.Empty<Guid>(), revision, data, assumptions);
     }
 
+    /// <summary>Plain-language cause and complementary trial for a `fit_baseline` / `fit_response` refusal, or null (never throws: an explanation must not hide the refusal it explains).</summary>
+    public async Task<string?> ExplainRefusalAsync(string code, ImportSummary training, StepColumns trainColumns, ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
+        StepWindow? trainingWindow, StepWindow? validationWindow, double mvTolerance, double pvTolerance, CancellationToken token)
+    {
+        if (code is not ("fit_baseline" or "fit_response")) return null;
+        try
+        {
+            var (train, check) = ReadTrials(training, trainColumns, validation, valColumns, mvUnit, pvUnit, trainingWindow, validationWindow);
+            var facts = await engine.ExplainRefusalAsync(train, check, mvTolerance, token);
+            return facts is null ? null : RefusalExplanation.Describe(code, facts, pvTolerance);
+        }
+        catch (Exception error) when (error is not OperationCanceledException) { return null; }
+    }
+
     public IReadOnlyList<PiStudy> PiStudies(Guid modelId) => piStore.ListPi(project.Id, modelId);
 
     /// <summary>Guided tuning for a robustness objective on an accepted model (refused models never reach the engine).</summary>

@@ -368,7 +368,15 @@ public partial class IdentificationView : UserControl, IStepView
             StudiesChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { ShowError(error); }
+        catch (Exception error)
+        {
+            ShowError(error);
+            // The generic refusal stays; the measured cause and the complementary trial are added below it (never replacing it).
+            if (error is CsvInputException { Code: "fit_baseline" or "fit_response" } refused && !token.IsCancellationRequested &&
+                await _workspace.ExplainRefusalAsync(refused.Code, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
+                    _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, pvTolerance, token) is { } detail)
+                Message.Text += Environment.NewLine + detail;
+        }
         finally { Form.IsEnabled = Form0.IsEnabled = true; }
     }
 

@@ -76,5 +76,12 @@
  "facts.window": "Fenêtre :",
  "facts.points": "Points : {0}",
  "cs.methode": "Méthode",
- "core.hardware_compatibility_not_verified": "compatibilité matérielle non vérifiée (CPU, firmware et version de bibliothèque non confrontés au catalogue) : conversion non qualifiée."
+ "core.hardware_compatibility_not_verified": "compatibilité matérielle non vérifiée (CPU, firmware et version de bibliothèque non confrontés au catalogue) : conversion non qualifiée.",
+ "core.essai_d_estimation_nom": "d'estimation",
+ "core.essai_de_validation_nom": "de validation",
+ "core.refus_ligne_de_base": "Dans l'essai {0}, la mesure s'écarte de {1} de sa moyenne avant l'échelon, pour une tolérance déclarée de {2} (écart type du bruit {3} sur {4} points).",
+ "core.refus_ligne_de_base_bruit": "Un bruit stationnaire ordinaire produit une excursion au moins aussi grande dans {0} % des essais : ce refus vient probablement du bruit seul. Si la mesure était bien stable avant l'échelon, allongez la ligne de base (plus de points avant l'échelon) ou déclarez une tolérance plus large ; sinon laissez le procédé se stabiliser.",
+ "core.refus_ligne_de_base_derive": "Un bruit stationnaire n'explique cette excursion que dans {0} % des essais : la mesure n'était probablement pas stable. Attendez la stabilisation du procédé (régime établi) avant d'appliquer l'échelon, puis refaites l'essai.",
+ "core.refus_reponse": "Dans l'essai {0}, la plus grande variation de la mesure après l'échelon est {1}, inférieure au minimum exigé {2} (4 fois la tolérance déclarée). Essai complémentaire : un échelon environ {3} fois plus ample (dans les limites d'exploitation autorisées) ou une mesure moins bruitée.",
+ "core.refus_reponse_nulle": "Dans l'essai {0}, la mesure ne varie pas après l'échelon : vérifiez que l'échelon a bien été appliqué à la commande de ce procédé et que la bonne colonne de mesure est choisie."
 }
