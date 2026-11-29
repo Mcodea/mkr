@@ -328,6 +328,9 @@
                     </Grid>
                     <ScrollViewer x:Name="ValuesPanel" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,8,10,6">
                         <StackPanel>
+                            <Expander Style="{StaticResource MkrPanel}" Header="{local:Loc ui.conclusion_du_projet}" IsExpanded="True">
+                                <TextBlock x:Name="ProjectAdviceText" TextWrapping="Wrap" Margin="10,8" LineHeight="20"/>
+                            </Expander>
                             <Expander Style="{StaticResource MkrPanel}" Header="{local:Loc ui.validation_du_modele}">
                                 <StackPanel Margin="10,8">
                                     <Border x:Name="Verdict" CornerRadius="3" Padding="10,5" Margin="0,0,0,8" Background="{DynamicResource MkrBorderStrong}">
