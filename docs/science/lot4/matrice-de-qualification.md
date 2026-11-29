@@ -27,3 +27,11 @@ Niveaux : 0 non développé · 1 développé non vérifié · 2 vérifié mathé
 | Interface Windows (WPF) | 3–4 visuel | captures réelles CI (identification, Broïda, simulation lues) ; pas de poste Windows utilisateur |
 | Validation à l'aveugle | **non réalisée** | aucune séparation effective des accès |
 | Qualification sur automate / procédé industriel | **non réalisée** | moyens matériels à définir par le client |
+
+## Mise à jour 2026-11-29 — échelle de recours du réglage (ADR 0011)
+| Élément | Niveau | Preuve / limite |
+|---|---|---|
+| Wrapper `tuning_recourse` 0.1.0 (A → B → abstention, stabilité interne échantillonnée avant Ms) | 2 (module + 13 tests) ; **NON intégré, non exposé dans le contrat IPC** | étude pré-enregistrée sur 8 400 cas synthétiques indépendants : H1 récupération 47,2 % [41,1 ; 53,4] < 50 % et H7 en échec → **référence `recommend.py` 1.2.0 conservée** ; H2–H6 satisfaits ; détails `resultats-echelle-de-recours.md` |
+| Réglage de référence `recommend.py` 1.2.0 sur 6 854 cas synthétiques (FOPDT/PI) | 3 (synthétique) | risque de recommandation inapte 3,92 % [3,48 ; 4,41] sur tous les cas, **concentré dans les procédés de type Hammerstein (P5 : 25 %)** ; 0,18 % parmi les modèles que la porte de validation accepte (4/2 175) |
+| Défaut F-REC-1 (Ms échantillonné du réglage pour gain négatif) | constaté, non corrigé | aucun effet mesuré sur la vérité ; correction à planifier avec test |
+Une réussite ou un échec synthétique n'est **pas** une qualification industrielle indépendante (niveaux 6–7 non atteints).
