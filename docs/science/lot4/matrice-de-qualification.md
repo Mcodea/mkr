@@ -35,3 +35,5 @@ Niveaux : 0 non développé · 1 développé non vérifié · 2 vérifié mathé
 | Réglage de référence `recommend.py` 1.2.0 sur 6 854 cas synthétiques (FOPDT/PI) | 3 (synthétique) | risque de recommandation inapte 3,92 % [3,48 ; 4,41] sur tous les cas, **concentré dans les procédés de type Hammerstein (P5 : 25 %)** ; 0,18 % parmi les modèles que la porte de validation accepte (4/2 175) |
 | Défaut F-REC-1 (Ms échantillonné du réglage pour gain négatif) | constaté, non corrigé | aucun effet mesuré sur la vérité ; correction à planifier avec test |
 Une réussite ou un échec synthétique n'est **pas** une qualification industrielle indépendante (niveaux 6–7 non atteints).
+
+| F-REC-1 corrigé (recommend 1.2.1) | 3 | 7 tests de symétrie, référence indépendante du Ms échantillonné ; impact mesuré sur 600 cas à gain négatif (`correction-F-REC-1.md`) |

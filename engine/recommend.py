@@ -25,7 +25,7 @@ from pi_tuning_integrator import loop_margins
 from sampled_loop import worst_peak_sensitivity
 from stability_margins import analyze
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"   # 1.2.1 : signe du gain dans la vérification de la boucle échantillonnée (F-REC-1) ; 1.2.0 : voir docs
 # Design objectives = maximum sensitivity peak Ms accepted on every corner (Astrom & Hagglund 2006: 1.2 - 2.0 usual range).
 OBJECTIVES = {"robust": 1.4, "balanced": 1.7, "performance": 2.0}
 # Derivative filter Tf = Td / N: N between 2 and 20 is the usual range (Astrom & Hagglund 2006); 10 is the default when the user gives none.
@@ -99,7 +99,9 @@ def _sampled_worst(controller, plants, sample):
     worst = (0.0, None, None)
     for name, k, t1, d, t2 in plants:
         taus = [t1] if t2 is None else [t1, t2]
-        value, scheme = worst_peak_sensitivity(abs(k), taus, d, sample, controller)
+        # The controller carries the SIGN of the gain (kp = tau1 / (K (tauc + theta)) < 0 for K < 0): the plant must keep its sign too, otherwise the sampled loop is
+        # evaluated with its feedback inverted (F-REC-1: Ms 1.135 instead of 1.660 for K = -2). The loop is C(z) G(z): signs cancel for a correct direction of action.
+        value, scheme = worst_peak_sensitivity(k, taus, d, sample, controller)
         if value > worst[0]:
             worst = (value, name, scheme)
     return worst
