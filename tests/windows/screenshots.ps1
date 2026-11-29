@@ -392,6 +392,22 @@ try {
         Capture $preview '04b-courbes-sources'
         Close-Window $preview
     }
+    Step '04d-orientation' {
+        # Orientation AVANT l'identification (ADR 0012) : le bouton et l'encart du groupe Estimation, avec un essai réel du jeu de démonstration ; la capture est lue pour vérifier la lisibilité.
+        Select-Option $ident 'TrainingSource' '*'
+        Start-Sleep -Milliseconds 600
+        foreach ($entry in @{MvUnit='%';PvUnit='bar';MvTolerance='1e-2'}.GetEnumerator()) { Fill $ident $entry.Key $entry.Value }
+        Press-Retry $ident "Orienter avant l'identification"
+        $text = $null
+        $until = [DateTime]::UtcNow.AddSeconds(20)
+        do {
+            Start-Sleep -Milliseconds 400
+            $text = (Find $ident $id 'OrientationOutput').Current.Name
+        } while (([string]::IsNullOrWhiteSpace($text) -or $text -like 'Analyse*') -and [DateTime]::UtcNow -lt $until)
+        Write-Host ('Orientation : ' + $text)
+        if ($text -notlike '*Mode d*acquisition*' -and $text -notlike '*indisponible*') { throw 'Texte d orientation inattendu.' }
+        Capture $ident '04d-orientation'
+    }
     Step '05-revue' {
         try { Press $ident "Revue de l'étude…" } catch { }
         $review = Find $root $name "ORIAS — Revue de l'étude"
