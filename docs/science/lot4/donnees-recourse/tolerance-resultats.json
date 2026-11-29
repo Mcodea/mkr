@@ -1,0 +1,105 @@
+{
+ "cases": 2800,
+ "crashed": 0,
+ "C1": {
+  "n": 1920,
+  "refusals_N": 18,
+  "rate_N": 0.009375,
+  "upper_N": 0.014776213852062542,
+  "refusals_R": 152,
+  "rate_R": 0.07916666666666666,
+  "upper_R": 0.0921578009608565,
+  "passed": true
+ },
+ "C2": {
+  "newly_identified": 186,
+  "inept": 9,
+  "rate": 0.04838709677419355,
+  "upper": 0.08986401658173881,
+  "gate_accepted": 52,
+  "gate_inept": 0,
+  "gate_upper": 0.06848220870331956,
+  "by_error_of_R": {
+   "fit_baseline": 149,
+   "fit_response": 37
+  },
+  "passed": false
+ },
+ "C3": {
+  "n": 321,
+  "diff": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "passed": true,
+  "P4_inept_N": [
+   20,
+   362
+  ]
+ },
+ "C4": {
+  "lost": 137,
+  "rate": 0.048928571428571425,
+  "upper": 0.05758143838697107,
+  "by_error": {
+   "fit_response": 134,
+   "fit_baseline": 3
+  },
+  "passed": false
+ },
+ "C5_by_snr": {
+  "10": {
+   "n": 560,
+   "N_identified": 164,
+   "R_identified": 242,
+   "N_response_refusals": 395,
+   "N_baseline_refusals": 1,
+   "median_amplitude_factor_needed": 1.1147707131823774
+  },
+  "20": {
+   "n": 560,
+   "N_identified": 519,
+   "R_identified": 511,
+   "N_response_refusals": 38,
+   "N_baseline_refusals": 3,
+   "median_amplitude_factor_needed": 1.0
+  },
+  "50": {
+   "n": 560,
+   "N_identified": 559,
+   "R_identified": 523,
+   "N_response_refusals": 0,
+   "N_baseline_refusals": 1,
+   "median_amplitude_factor_needed": 1.0
+  },
+  "200": {
+   "n": 560,
+   "N_identified": 552,
+   "R_identified": 519,
+   "N_response_refusals": 0,
+   "N_baseline_refusals": 8,
+   "median_amplitude_factor_needed": 1.0
+  },
+  "1000": {
+   "n": 560,
+   "N_identified": 554,
+   "R_identified": 504,
+   "N_response_refusals": 0,
+   "N_baseline_refusals": 6,
+   "median_amplitude_factor_needed": 1.0
+  }
+ },
+ "identified": {
+  "N": 2348,
+  "R": 2299,
+  "total": 2800
+ },
+ "tolerance_over_sigma": {
+  "median": 3.1994071859522757,
+  "p05": 2.3516198232753647,
+  "p95": 3.998549238777937
+ },
+ "adopt_as_default": false,
+ "undetermined": false
+}

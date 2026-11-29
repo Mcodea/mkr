@@ -37,3 +37,4 @@ Niveaux : 0 non développé · 1 développé non vérifié · 2 vérifié mathé
 Une réussite ou un échec synthétique n'est **pas** une qualification industrielle indépendante (niveaux 6–7 non atteints).
 
 | F-REC-1 corrigé (recommend 1.2.1) | 3 | 7 tests de symétrie, référence indépendante du Ms échantillonné ; impact mesuré sur 600 cas à gain négatif (`correction-F-REC-1.md`) |
+| Échecs d'identification (18,4 %) et tolérance de mesure automatique | analyse 3 (synthétique) ; fonction `suggest_tolerances` niveau 2 (non branchée) | `resultats-tolerance-automatique.md` : 0 défaut numérique ; tolérance automatique non adoptée (C2, C4 en échec) |
