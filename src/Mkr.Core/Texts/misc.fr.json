@@ -11,6 +11,8 @@
  "core.modele_obsolete_recalculez": "Résultat obsolète : une donnée dont dépend le modèle (jeu de données, colonnes, unités, fenêtre, prétraitement ou méthode) a changé depuis son calcul. Recalculez l'identification (étape 4) puis faites de nouveau valider le modèle (étape 5) ; l'ancien résultat est conservé avec son historique.",
  "core.diag_commande_saturee": "La commande reste exactement à sa limite pendant {0} % du temps ({1} intervalle(s)). Ces portions n'informent pas sur le procédé : la commande ne peut plus l'exciter.",
  "core.diag_mesure_saturee": "La mesure reste exactement à une valeur extrême pendant {0} % du temps ({1} intervalle(s)) : capteur saturé, bloqué ou hors échelle possible.",
+ "core.diag_limite_indeterminee": "Le signal est à une limite dès le début de la fenêtre pendant {0} % du temps ({1} intervalle(s)) : ce peut être une condition initiale normale (ligne de base) comme une saturation qui préexistait à l'acquisition. Rien ne permet de trancher avec ce seul enregistrement.",
+ "core.diag_action_limite_indeterminee": "Vérifiez le mode manuel/auto et l'historique avant la fenêtre, ou élargissez la fenêtre vers l'amont ; aucune donnée n'est écartée automatiquement.",
  "core.diag_action_saturation": "Écartez ces fenêtres de l'identification, ou refaites un essai avec une amplitude plus faible qui ne sature pas.",
  "core.diag_perte_capteur": "{0} échantillon(s) de la mesure valent exactement un extremum atteint par un saut brutal : perte de capteur possible (un zéro peut aussi être une vraie mesure). Ces valeurs ne sont ni supprimées ni modifiées.",
  "core.diag_action_perte_capteur": "Vérifiez ces lignes dans l'historique ; si le capteur était en défaut, écartez-les de l'identification.",

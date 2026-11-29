@@ -32,6 +32,7 @@
  "cs.diag_part_saturee": "Part de temps à une limite physique (saturation)",
  "cs.diag_pertes": "Pertes de capteur possibles (échantillons)",
  "cs.diag_horloge": "Horloge plus grossière que l'échantillonnage",
+ "cs.diag_part_indeterminee": "Part de temps à une limite, début de fenêtre (indéterminée)",
  "cs.diag_non_evaluable": "non évaluable (aucune limite connue)",
  "cs.temps_ecoule_secondes": "Temps écoulé en secondes (nombre, ex. Time_s)",
  "cs.diag_oui": "oui",

@@ -11,6 +11,8 @@
  "core.modele_obsolete_recalculez": "Obsolete result: something the model depends on (dataset, columns, units, window, preprocessing or method) has changed since it was calculated. Recompute the identification (step 4), then have the model validated again (step 5); the old result is kept with its history.",
  "core.diag_commande_saturee": "The command sits exactly at its limit for {0} % of the time ({1} interval(s)). These portions carry no information about the process: the command can no longer excite it.",
  "core.diag_mesure_saturee": "The measurement sits exactly at an extreme value for {0} % of the time ({1} interval(s)): possible saturated, stuck or out-of-range sensor.",
+ "core.diag_limite_indeterminee": "The signal sits at a limit from the very start of the window for {0} % of the time ({1} interval(s)): this may be a normal initial condition (baseline) or a saturation that already existed before the acquisition. This recording alone cannot tell.",
+ "core.diag_action_limite_indeterminee": "Check the manual/auto mode and the history before the window, or widen the window upstream; no data is excluded automatically.",
  "core.diag_action_saturation": "Exclude these windows from the identification, or repeat the trial with a smaller amplitude that does not saturate.",
  "core.diag_perte_capteur": "{0} measurement sample(s) are exactly an extreme value reached by a sudden jump: possible sensor dropout (a zero can also be a real measurement). These values are neither removed nor modified.",
  "core.diag_action_perte_capteur": "Check these rows in the history; if the sensor was faulty, exclude them from the identification.",

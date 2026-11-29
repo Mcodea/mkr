@@ -127,15 +127,32 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
     {
         var intervals = new List<SaturationInterval>();
         var saturation = result.GetProperty("saturation");
+        var statuses = new Dictionary<(string, int, int), string>();
+        if (saturation.TryGetProperty("runs", out var runs))
+            foreach (var run in runs.EnumerateArray())
+                statuses[(run.GetProperty("side").GetString()!, run.GetProperty("start").GetInt32(), run.GetProperty("end").GetInt32())] = run.GetProperty("status").GetString()!;
         if (saturation.TryGetProperty("bounds", out var bounds))
             foreach (var bound in bounds.EnumerateArray())
                 foreach (var interval in bound.GetProperty("intervals").EnumerateArray())
-                    intervals.Add(new SaturationInterval(bound.GetProperty("side").GetString()!, bound.GetProperty("level").GetDouble(), interval[0].GetInt32(), interval[1].GetInt32()));
+                {
+                    var side = bound.GetProperty("side").GetString()!;
+                    // an engine without the breakdown (algorithm 1.1.0) has no status: every stay is then reported as before
+                    var status = statuses.GetValueOrDefault((side, interval[0].GetInt32(), interval[1].GetInt32()), SaturationStatus.Confirmed);
+                    intervals.Add(new SaturationInterval(side, bound.GetProperty("level").GetDouble(), interval[0].GetInt32(), interval[1].GetInt32(), status));
+                }
+        IReadOnlyDictionary<string, double>? byStatus = null;
+        if (saturation.TryGetProperty("fractionByStatus", out var shares))
+            byStatus = new Dictionary<string, double>
+            {
+                [SaturationStatus.Confirmed] = shares.GetProperty("confirmed").GetDouble(),
+                [SaturationStatus.NormalInitial] = shares.GetProperty("normalInitial").GetDouble(),
+                [SaturationStatus.Indeterminate] = shares.GetProperty("indeterminate").GetDouble()
+            };
         var rows = result.TryGetProperty("possibleSensorDropout", out var dropout) ? dropout.EnumerateArray().Select(row => row.GetInt32()).ToArray() : [];
         var cadence = result.GetProperty("cadence");
         var diagnosis = new SignalDiagnosis(result.GetProperty("algorithmVersion").GetString()!, saturation.GetProperty("assessable").GetBoolean(), saturation.GetProperty("fraction").GetDouble(), intervals, rows,
             cadence.GetProperty("duplicate_timestamps").GetInt32(), Math.Max(0, cadence.GetProperty("samples").GetInt32() - 1), cadence.GetProperty("clock_resolution_coarser_than_sampling").GetBoolean(),
-            result.GetProperty("totalRows").GetInt32(), result.GetProperty("usedRows").GetInt32(), result.GetProperty("missingOrInvalidRows").GetInt32());
+            result.GetProperty("totalRows").GetInt32(), result.GetProperty("usedRows").GetInt32(), result.GetProperty("missingOrInvalidRows").GetInt32(), byStatus);
         if (diagnosis.SaturatedFraction is < 0 or > 1 || diagnosis.TotalRows < 1 || diagnosis.UsedRows > diagnosis.TotalRows || intervals.Any(i => i.FromRow < 0 || i.ToRow < i.FromRow || i.ToRow >= diagnosis.TotalRows) ||
             rows.Any(row => row < 0 || row >= diagnosis.TotalRows))
             throw new InvalidDataException("Diagnostic de signal incompatible avec le contrat.");

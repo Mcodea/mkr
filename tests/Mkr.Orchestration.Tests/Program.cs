@@ -330,6 +330,20 @@ Check("csv format: an elapsed-seconds time is a non-default format, serialised w
     return !format.IsDefault && format.Describe().Contains("écoulé") && json.Contains("elapsed_seconds") && json.Contains("UTC");
 });
 
+Check("diagnosis (algorithm 1.2.0): an initial stay at a limit is never presumed normal — reported as undetermined with explanation and action, confirmed stays keep their own share, data is never removed", () =>
+{
+    var shares = new Dictionary<string, double> { [SaturationStatus.Confirmed] = 0.2, [SaturationStatus.NormalInitial] = 0.0, [SaturationStatus.Indeterminate] = 0.1 };
+    var mixed = new SignalDiagnosis("1.2.0", true, 0.3, new[] { new SaturationInterval("min", 0, 0, 59, SaturationStatus.Indeterminate), new SaturationInterval("max", 100, 300, 420, SaturationStatus.Confirmed) },
+        Array.Empty<int>(), 0, 599, false, 600, 600, 0, shares);
+    var found = DiagnosisFindings.Evaluate(mixed, "MV");
+    var onlyInitial = DiagnosisFindings.Evaluate(new SignalDiagnosis("1.2.0", true, 0.1, new[] { new SaturationInterval("min", 0, 0, 59, SaturationStatus.Indeterminate) },
+        Array.Empty<int>(), 0, 599, false, 600, 600, 0, new Dictionary<string, double> { [SaturationStatus.Confirmed] = 0, [SaturationStatus.NormalInitial] = 0, [SaturationStatus.Indeterminate] = 0.1 }), "MV");
+    var declaredNormal = DiagnosisFindings.Evaluate(new SignalDiagnosis("1.2.0", true, 0.1, new[] { new SaturationInterval("min", 0, 0, 59, SaturationStatus.NormalInitial) },
+        Array.Empty<int>(), 0, 599, false, 600, 600, 0, new Dictionary<string, double> { [SaturationStatus.Confirmed] = 0, [SaturationStatus.NormalInitial] = 0.1, [SaturationStatus.Indeterminate] = 0 }), "MV");
+    return found.Select(f => f.Code).SequenceEqual(new[] { "saturation", "saturation_indeterminate" }) && found.All(f => f.Explanation.Length > 0 && f.Action.Length > 0) &&
+           found[0].Explanation.Contains("20") && found[1].Explanation.Contains("10") && onlyInitial.Select(f => f.Code).SequenceEqual(new[] { "saturation_indeterminate" }) && declaredNormal.Count == 0;
+});
+
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
 Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
     new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>
