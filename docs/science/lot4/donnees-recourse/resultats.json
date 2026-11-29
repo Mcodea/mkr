@@ -1,0 +1,1139 @@
+{
+ "calibration": {
+  "M_adm": 1.5,
+  "table": [
+   {
+    "M": 1.5,
+    "emitted": 2691,
+    "coverage": 0.9445419445419445,
+    "inept": 38,
+    "risk_all": 0.013338013338013339,
+    "risk_all_cp_upper": 0.018261906577698092
+   },
+   {
+    "M": 1.6,
+    "emitted": 2768,
+    "coverage": 0.9715689715689716,
+    "inept": 59,
+    "risk_all": 0.02070902070902071,
+    "risk_all_cp_upper": 0.026632692298341188
+   },
+   {
+    "M": 1.7,
+    "emitted": 2814,
+    "coverage": 0.9877149877149877,
+    "inept": 88,
+    "risk_all": 0.03088803088803089,
+    "risk_all_cp_upper": 0.03791784566798596
+   },
+   {
+    "M": 1.8,
+    "emitted": 2830,
+    "coverage": 0.9933309933309933,
+    "inept": 96,
+    "risk_all": 0.033696033696033696,
+    "risk_all_cp_upper": 0.0409944062806551
+   },
+   {
+    "M": 1.9,
+    "emitted": 2837,
+    "coverage": 0.9957879957879958,
+    "inept": 102,
+    "risk_all": 0.0358020358020358,
+    "risk_all_cp_upper": 0.04329375061960321
+   },
+   {
+    "M": 2.0,
+    "emitted": 2845,
+    "coverage": 0.9985959985959986,
+    "inept": 107,
+    "risk_all": 0.037557037557037556,
+    "risk_all_cp_upper": 0.045205052528663664
+   },
+   {
+    "M": 2.1,
+    "emitted": 2846,
+    "coverage": 0.9989469989469989,
+    "inept": 112,
+    "risk_all": 0.03931203931203931,
+    "risk_all_cp_upper": 0.04711228417414161
+   },
+   {
+    "M": 2.2,
+    "emitted": 2848,
+    "coverage": 0.9996489996489997,
+    "inept": 113,
+    "risk_all": 0.03966303966303966,
+    "risk_all_cp_upper": 0.04749326522146706
+   },
+   {
+    "M": 2.3,
+    "emitted": 2848,
+    "coverage": 0.9996489996489997,
+    "inept": 115,
+    "risk_all": 0.040365040365040364,
+    "risk_all_cp_upper": 0.04825477767641962
+   },
+   {
+    "M": 2.4,
+    "emitted": 2848,
+    "coverage": 0.9996489996489997,
+    "inept": 115,
+    "risk_all": 0.040365040365040364,
+    "risk_all_cp_upper": 0.04825477767641962
+   },
+   {
+    "M": 2.5,
+    "emitted": 2848,
+    "coverage": 0.9996489996489997,
+    "inept": 115,
+    "risk_all": 0.040365040365040364,
+    "risk_all_cp_upper": 0.04825477767641962
+   }
+  ],
+  "cases": 2849,
+  "skipped": {
+   "identification_error": 651
+  }
+ },
+ "validation": {
+  "label": "validation",
+  "cases": 6854,
+  "M_adm": 1.5,
+  "U": 6854,
+  "identified": 6854,
+  "gate_accepted_in_U": 2175,
+  "a_matches_reference_rate": 1.0,
+  "primary": {
+   "2.0": {
+    "limit": 2.0,
+    "n": 6854,
+    "risk_A": 0.039247154946016924,
+    "risk_A_ci": [
+     0.034774061895638655,
+     0.04411741779736395
+    ],
+    "risk_W": 0.014298220017508025,
+    "risk_W_ci": [
+     0.011622820704738484,
+     0.01739764241272784
+    ],
+    "risk_diff": -0.0249489349285089,
+    "risk_diff_ci": [
+     -0.028596440035016046,
+     -0.021155529617741465
+    ],
+    "emitted_W": 6440,
+    "risk_W_among_emitted": 0.015217391304347827,
+    "risk_W_among_emitted_ci": [
+     0.012371021927692029,
+     0.018514189032377528
+    ],
+    "inept_A": 269,
+    "recovered": 127,
+    "recovery": 0.4721189591078067,
+    "recovery_ci": [
+     0.41120020196164325,
+     0.5336586762846058
+    ],
+    "abstained_on_inept_A": 44,
+    "still_inept_on_inept_A": 98,
+    "regressions_inept": 0,
+    "availability_losses": 370,
+    "abstentions": 414,
+    "abstention_precision": 0.10628019323671498,
+    "abstention_precision_ci": [
+     0.07829167545411964,
+     0.14004295248591697
+    ],
+    "base_rate": 0.039247154946016924
+   },
+   "1.7": {
+    "limit": 1.7,
+    "n": 6854,
+    "risk_A": 0.08885322439451415,
+    "risk_A_ci": [
+     0.0822201521870108,
+     0.09583842111723138
+    ],
+    "risk_W": 0.020571928800700322,
+    "risk_W_ci": [
+     0.01734367510698236,
+     0.024216515325525722
+    ],
+    "risk_diff": -0.06828129559381382,
+    "risk_diff_ci": [
+     -0.07440910417274584,
+     -0.06244528742340239
+    ],
+    "emitted_W": 6440,
+    "risk_W_among_emitted": 0.021894409937888198,
+    "risk_W_among_emitted_ci": [
+     0.018460492002242944,
+     0.0257702048642518
+    ],
+    "inept_A": 609,
+    "recovered": 379,
+    "recovery": 0.6223316912972086,
+    "recovery_ci": [
+     0.582488184240705,
+     0.6609827554728043
+    ],
+    "abstained_on_inept_A": 89,
+    "still_inept_on_inept_A": 141,
+    "regressions_inept": 0,
+    "availability_losses": 325,
+    "abstentions": 414,
+    "abstention_precision": 0.21497584541062803,
+    "abstention_precision_ci": [
+     0.17635526984310726,
+     0.2577256224316969
+    ],
+    "base_rate": 0.08885322439451415
+   },
+   "2.5": {
+    "limit": 2.5,
+    "n": 6854,
+    "risk_A": 0.024803034724248614,
+    "risk_A_ci": [
+     0.02125142935416535,
+     0.028766315431172033
+    ],
+    "risk_W": 0.013860519404727167,
+    "risk_W_ci": [
+     0.011228070992786762,
+     0.01691758404027383
+    ],
+    "risk_diff": -0.010942515319521447,
+    "risk_diff_ci": [
+     -0.013422818791946308,
+     -0.008462211847096588
+    ],
+    "emitted_W": 6440,
+    "risk_W_among_emitted": 0.014751552795031056,
+    "risk_W_among_emitted_ci": [
+     0.011950843652784898,
+     0.018003347176000783
+    ],
+    "inept_A": 170,
+    "recovered": 46,
+    "recovery": 0.27058823529411763,
+    "recovery_ci": [
+     0.20541269422706407,
+     0.34394876230492705
+    ],
+    "abstained_on_inept_A": 29,
+    "still_inept_on_inept_A": 95,
+    "regressions_inept": 0,
+    "availability_losses": 385,
+    "abstentions": 414,
+    "abstention_precision": 0.07004830917874397,
+    "abstention_precision_ci": [
+     0.047411151567760476,
+     0.09905386303234855
+    ],
+    "base_rate": 0.024803034724248614
+   },
+   "3.0": {
+    "limit": 3.0,
+    "n": 6854,
+    "risk_A": 0.019842427779398892,
+    "risk_A_ci": [
+     0.016673397675673773,
+     0.02342862685516979
+    ],
+    "risk_W": 0.01371461920046688,
+    "risk_W_ci": [
+     0.011096644175095514,
+     0.016757410464913452
+    ],
+    "risk_diff": -0.006127808578932012,
+    "risk_diff_ci": [
+     -0.008024511234315728,
+     -0.004377006127808579
+    ],
+    "emitted_W": 6440,
+    "risk_W_among_emitted": 0.014596273291925466,
+    "risk_W_among_emitted_ci": [
+     0.011810950927660152,
+     0.01783290230814143
+    ],
+    "inept_A": 136,
+    "recovered": 21,
+    "recovery": 0.15441176470588236,
+    "recovery_ci": [
+     0.09819727609828782,
+     0.22629899637944134
+    ],
+    "abstained_on_inept_A": 21,
+    "still_inept_on_inept_A": 94,
+    "regressions_inept": 0,
+    "availability_losses": 393,
+    "abstentions": 414,
+    "abstention_precision": 0.050724637681159424,
+    "abstention_precision_ci": [
+     0.031669973777401245,
+     0.07649520281261303
+    ],
+    "base_rate": 0.019842427779398892
+   }
+  },
+  "coverage": {
+   "A": 1.0,
+   "W": 0.9395973154362416,
+   "diff": -0.06040268456375841,
+   "diff_ci": [
+    -0.06609279252990952,
+    -0.05470892909250071
+   ]
+  },
+  "steps": {
+   "more_robust": 6095,
+   "requested": 345,
+   "abstained": 414
+  },
+  "eta": {
+   "n": 6215,
+   "median_A": 0.9975065127765708,
+   "median_W": 1.0,
+   "diff": 0.002493487223429236,
+   "diff_ci": [
+    0.0,
+    0.004955557257583565
+   ]
+  },
+  "performance_ratios_W_over_A": {
+   "free.iae": {
+    "n": 6215,
+    "median": 1.3722192809553504,
+    "p10": 1.2752667518176302,
+    "p90": 1.5183236272195695
+   },
+   "free.itae": {
+    "n": 6215,
+    "median": 2.0760067539291036,
+    "p10": 1.4724145035588445,
+    "p90": 2.7942981808485436
+   },
+   "free.settling": {
+    "n": 6215,
+    "median": 1.3917525773195876,
+    "p10": 1.0,
+    "p90": 2.2222222222222223
+   },
+   "free.overshoot": {
+    "n": 6025,
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.3556300728889425
+   },
+   "free.iae_load": {
+    "n": 6215,
+    "median": 1.4652622114076757,
+    "p10": 1.372811433224605,
+    "p90": 1.570361725395945
+   },
+   "free.peak_u": {
+    "n": 6215,
+    "median": 0.8117795823721958,
+    "p10": 0.6636925546395722,
+    "p90": 0.9660025727053733
+   },
+   "free.tv_u": {
+    "n": 6215,
+    "median": 0.661985463495742,
+    "p10": 0.4221450823193139,
+    "p90": 1.0
+   },
+   "limited.iae": {
+    "n": 6215,
+    "median": 1.3514183416469387,
+    "p10": 0.8780637625263871,
+    "p90": 1.489104164429854
+   },
+   "limited.itae": {
+    "n": 6215,
+    "median": 1.9788975404312372,
+    "p10": 0.6999176749419576,
+    "p90": 2.6369851909220277
+   },
+   "limited.settling": {
+    "n": 6215,
+    "median": 1.2941176470588234,
+    "p10": 0.76,
+    "p90": 2.0469934755774997
+   },
+   "limited.overshoot": {
+    "n": 5593,
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 1.0
+   },
+   "limited.iae_load": {
+    "n": 6215,
+    "median": 1.4652622114076757,
+    "p10": 1.372811433224605,
+    "p90": 1.570361725395945
+   },
+   "limited.peak_u": {
+    "n": 6215,
+    "median": 0.8892363902940039,
+    "p10": 0.696815004929121,
+    "p90": 1.0
+   },
+   "limited.tv_u": {
+    "n": 6215,
+    "median": 0.8688704441697706,
+    "p10": 0.43337481860253607,
+    "p90": 1.0192511794091679
+   },
+   "limited.saturation_diff": {
+    "n": 6215,
+    "median": 0.0,
+    "p10": -0.002074473635799328,
+    "p90": 0.0
+   }
+  },
+  "by_population": {
+   "P1": {
+    "limit": 2.0,
+    "n": 994,
+    "risk_A": 0.005030181086519115,
+    "risk_A_ci": [
+     0.0016352426667465968,
+     0.011699432838761369
+    ],
+    "risk_W": 0.002012072434607646,
+    "risk_W_ci": [
+     0.0002437642571797595,
+     0.007249220609234422
+    ],
+    "risk_diff": -0.0030181086519114686,
+    "risk_diff_ci": [
+     -0.007042253521126761,
+     0.0
+    ],
+    "emitted_W": 977,
+    "risk_W_among_emitted": 0.0020470829068577278,
+    "risk_W_among_emitted_ci": [
+     0.00024800745187861006,
+     0.007375021265892304
+    ],
+    "inept_A": 5,
+    "recovered": 1,
+    "recovery": 0.2,
+    "recovery_ci": [
+     0.005050763379468061,
+     0.7164179361180895
+    ],
+    "abstained_on_inept_A": 2,
+    "still_inept_on_inept_A": 2,
+    "regressions_inept": 0,
+    "availability_losses": 15,
+    "abstentions": 17,
+    "abstention_precision": 0.11764705882352941,
+    "abstention_precision_ci": [
+     0.014579316840302498,
+     0.36440916210125024
+    ],
+    "base_rate": 0.005030181086519115
+   },
+   "P2": {
+    "limit": 2.0,
+    "n": 1003,
+    "risk_A": 0.0,
+    "risk_A_ci": [
+     0.0,
+     0.0036710909248826736
+    ],
+    "risk_W": 0.0,
+    "risk_W_ci": [
+     0.0,
+     0.0036710909248826736
+    ],
+    "risk_diff": 0.0,
+    "risk_diff_ci": [
+     0.0,
+     0.0
+    ],
+    "emitted_W": 993,
+    "risk_W_among_emitted": 0.0,
+    "risk_W_among_emitted_ci": [
+     0.0,
+     0.003707991995889246
+    ],
+    "inept_A": 0,
+    "recovered": 0,
+    "recovery": null,
+    "recovery_ci": [
+     null,
+     null
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 0,
+    "regressions_inept": 0,
+    "availability_losses": 10,
+    "abstentions": 10,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.3084971078187607
+    ],
+    "base_rate": 0.0
+   },
+   "P3": {
+    "limit": 2.0,
+    "n": 1023,
+    "risk_A": 0.0,
+    "risk_A_ci": [
+     0.0,
+     0.0035994491662962812
+    ],
+    "risk_W": 0.0,
+    "risk_W_ci": [
+     0.0,
+     0.0035994491662962812
+    ],
+    "risk_diff": 0.0,
+    "risk_diff_ci": [
+     0.0,
+     0.0
+    ],
+    "emitted_W": 1022,
+    "risk_W_among_emitted": 0.0,
+    "risk_W_among_emitted_ci": [
+     0.0,
+     0.003602964779822839
+    ],
+    "inept_A": 0,
+    "recovered": 0,
+    "recovery": null,
+    "recovery_ci": [
+     null,
+     null
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 0,
+    "regressions_inept": 0,
+    "availability_losses": 1,
+    "abstentions": 1,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.975
+    ],
+    "base_rate": 0.0
+   },
+   "P4": {
+    "limit": 2.0,
+    "n": 998,
+    "risk_A": 0.04208416833667335,
+    "risk_A_ci": [
+     0.030496033521002764,
+     0.056462367077794694
+    ],
+    "risk_W": 0.01503006012024048,
+    "risk_W_ci": [
+     0.008435969388519138,
+     0.02466879610298043
+    ],
+    "risk_diff": -0.027054108216432865,
+    "risk_diff_ci": [
+     -0.03709919839679359,
+     -0.017034068136272548
+    ],
+    "emitted_W": 836,
+    "risk_W_among_emitted": 0.017942583732057416,
+    "risk_W_among_emitted_ci": [
+     0.010076225345330704,
+     0.029421112337219526
+    ],
+    "inept_A": 42,
+    "recovered": 8,
+    "recovery": 0.19047619047619047,
+    "recovery_ci": [
+     0.08600559445593214,
+     0.3411844136041567
+    ],
+    "abstained_on_inept_A": 19,
+    "still_inept_on_inept_A": 15,
+    "regressions_inept": 0,
+    "availability_losses": 143,
+    "abstentions": 162,
+    "abstention_precision": 0.11728395061728394,
+    "abstention_precision_ci": [
+     0.07210967520433036,
+     0.17708268784433293
+    ],
+    "base_rate": 0.04208416833667335
+   },
+   "P5": {
+    "limit": 2.0,
+    "n": 878,
+    "risk_A": 0.2517084282460137,
+    "risk_A_ci": [
+     0.2233050249222992,
+     0.2817886490531177
+    ],
+    "risk_W": 0.09225512528473805,
+    "risk_W_ci": [
+     0.07393824163611865,
+     0.11335985941861965
+    ],
+    "risk_diff": -0.15945330296127563,
+    "risk_diff_ci": [
+     -0.1822323462414579,
+     -0.13553530751708429
+    ],
+    "emitted_W": 789,
+    "risk_W_among_emitted": 0.10266159695817491,
+    "risk_W_among_emitted_ci": [
+     0.08236620839943305,
+     0.1259802081147346
+    ],
+    "inept_A": 221,
+    "recovered": 117,
+    "recovery": 0.5294117647058824,
+    "recovery_ci": [
+     0.46133087697799446,
+     0.5966931294274213
+    ],
+    "abstained_on_inept_A": 23,
+    "still_inept_on_inept_A": 81,
+    "regressions_inept": 0,
+    "availability_losses": 66,
+    "abstentions": 89,
+    "abstention_precision": 0.25842696629213485,
+    "abstention_precision_ci": [
+     0.1714036125682375,
+     0.36211990561470697
+    ],
+    "base_rate": 0.2517084282460137
+   },
+   "P6": {
+    "limit": 2.0,
+    "n": 991,
+    "risk_A": 0.0010090817356205853,
+    "risk_A_ci": [
+     2.554741128222623e-05,
+     0.005609292553847368
+    ],
+    "risk_W": 0.0,
+    "risk_W_ci": [
+     0.0,
+     0.0037154614106355006
+    ],
+    "risk_diff": -0.0010090817356205853,
+    "risk_diff_ci": [
+     -0.0030272452068617556,
+     0.0
+    ],
+    "emitted_W": 989,
+    "risk_W_among_emitted": 0.0,
+    "risk_W_among_emitted_ci": [
+     0.0,
+     0.0037229609790103983
+    ],
+    "inept_A": 1,
+    "recovered": 1,
+    "recovery": 1.0,
+    "recovery_ci": [
+     0.025000000000000022,
+     1.0
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 0,
+    "regressions_inept": 0,
+    "availability_losses": 2,
+    "abstentions": 2,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.841886116991581
+    ],
+    "base_rate": 0.0010090817356205853
+   },
+   "P7": {
+    "limit": 2.0,
+    "n": 967,
+    "risk_A": 0.0,
+    "risk_A_ci": [
+     0.0,
+     0.0038074997779396344
+    ],
+    "risk_W": 0.0,
+    "risk_W_ci": [
+     0.0,
+     0.0038074997779396344
+    ],
+    "risk_diff": 0.0,
+    "risk_diff_ci": [
+     0.0,
+     0.0
+    ],
+    "emitted_W": 834,
+    "risk_W_among_emitted": 0.0,
+    "risk_W_among_emitted_ci": [
+     0.0,
+     0.0044133492764631506
+    ],
+    "inept_A": 0,
+    "recovered": 0,
+    "recovery": null,
+    "recovery_ci": [
+     null,
+     null
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 0,
+    "regressions_inept": 0,
+    "availability_losses": 133,
+    "abstentions": 133,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.027354826284043603
+    ],
+    "base_rate": 0.0
+   }
+  },
+  "by_snr": {
+   "10": {
+    "limit": 2.0,
+    "n": 697,
+    "risk_A": 0.02582496413199426,
+    "risk_A_ci": [
+     0.015375722088679553,
+     0.04050834734147141
+    ],
+    "risk_W": 0.01291248206599713,
+    "risk_W_ci": [
+     0.005920949180222976,
+     0.02436987838892893
+    ],
+    "risk_diff": -0.01291248206599713,
+    "risk_diff_ci": [
+     -0.021520803443328552,
+     -0.0057388809182209455
+    ],
+    "emitted_W": 555,
+    "risk_W_among_emitted": 0.016216216216216217,
+    "risk_W_among_emitted_ci": [
+     0.007441208539665999,
+     0.030559466936955
+    ],
+    "inept_A": 18,
+    "recovered": 2,
+    "recovery": 0.1111111111111111,
+    "recovery_ci": [
+     0.013751215664364498,
+     0.3471204386086721
+    ],
+    "abstained_on_inept_A": 7,
+    "still_inept_on_inept_A": 9,
+    "regressions_inept": 0,
+    "availability_losses": 135,
+    "abstentions": 142,
+    "abstention_precision": 0.04929577464788732,
+    "abstention_precision_ci": [
+     0.020046394900153794,
+     0.0989296531356832
+    ],
+    "base_rate": 0.02582496413199426
+   },
+   "20": {
+    "limit": 2.0,
+    "n": 1519,
+    "risk_A": 0.040157998683344305,
+    "risk_A_ci": [
+     0.030854399286042434,
+     0.05128814729976591
+    ],
+    "risk_W": 0.007241606319947334,
+    "risk_W_ci": [
+     0.0036203644552255825,
+     0.01292021324029714
+    ],
+    "risk_diff": -0.03291639236339697,
+    "risk_diff_ci": [
+     -0.04279131007241606,
+     -0.024358130348913758
+    ],
+    "emitted_W": 1308,
+    "risk_W_among_emitted": 0.008409785932721712,
+    "risk_W_among_emitted_ci": [
+     0.004205394881365507,
+     0.014997503693299576
+    ],
+    "inept_A": 61,
+    "recovered": 20,
+    "recovery": 0.32786885245901637,
+    "recovery_ci": [
+     0.21306633581137,
+     0.4600191484395383
+    ],
+    "abstained_on_inept_A": 30,
+    "still_inept_on_inept_A": 11,
+    "regressions_inept": 0,
+    "availability_losses": 181,
+    "abstentions": 211,
+    "abstention_precision": 0.14218009478672985,
+    "abstention_precision_ci": [
+     0.09802878192365393,
+     0.19670933126984314
+    ],
+    "base_rate": 0.040157998683344305
+   },
+   "50": {
+    "limit": 2.0,
+    "n": 1568,
+    "risk_A": 0.03635204081632653,
+    "risk_A_ci": [
+     0.027646702556397392,
+     0.04684389040067967
+    ],
+    "risk_W": 0.013392857142857142,
+    "risk_W_ci": [
+     0.008308989587881774,
+     0.020399879275516578
+    ],
+    "risk_diff": -0.022959183673469385,
+    "risk_diff_ci": [
+     -0.030612244897959183,
+     -0.015943877551020405
+    ],
+    "emitted_W": 1520,
+    "risk_W_among_emitted": 0.01381578947368421,
+    "risk_W_among_emitted_ci": [
+     0.008571987789506096,
+     0.021041721413233575
+    ],
+    "inept_A": 57,
+    "recovered": 29,
+    "recovery": 0.5087719298245614,
+    "recovery_ci": [
+     0.37289785727955693,
+     0.6437035128055746
+    ],
+    "abstained_on_inept_A": 7,
+    "still_inept_on_inept_A": 21,
+    "regressions_inept": 0,
+    "availability_losses": 41,
+    "abstentions": 48,
+    "abstention_precision": 0.14583333333333334,
+    "abstention_precision_ci": [
+     0.06070446936663694,
+     0.2776383400220281
+    ],
+    "base_rate": 0.03635204081632653
+   },
+   "200": {
+    "limit": 2.0,
+    "n": 1537,
+    "risk_A": 0.04554326610279766,
+    "risk_A_ci": [
+     0.035672425912804326,
+     0.057193519790454075
+    ],
+    "risk_W": 0.018867924528301886,
+    "risk_W_ci": [
+     0.012671648399914763,
+     0.02698579165517725
+    ],
+    "risk_diff": -0.026675341574495772,
+    "risk_diff_ci": [
+     -0.034482758620689655,
+     -0.018867924528301886
+    ],
+    "emitted_W": 1530,
+    "risk_W_among_emitted": 0.01895424836601307,
+    "risk_W_among_emitted_ci": [
+     0.01272978756208253,
+     0.027108741785887625
+    ],
+    "inept_A": 70,
+    "recovered": 41,
+    "recovery": 0.5857142857142857,
+    "recovery_ci": [
+     0.46166163321854137,
+     0.7022790387650932
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 29,
+    "regressions_inept": 0,
+    "availability_losses": 7,
+    "abstentions": 7,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.40961639722500337
+    ],
+    "base_rate": 0.04554326610279766
+   },
+   "1000": {
+    "limit": 2.0,
+    "n": 1533,
+    "risk_A": 0.0410958904109589,
+    "risk_A_ci": [
+     0.03172111450724112,
+     0.052275722856386646
+    ],
+    "risk_W": 0.0182648401826484,
+    "risk_W_ci": [
+     0.012170303039861689,
+     0.02629025835773139
+    ],
+    "risk_diff": -0.0228310502283105,
+    "risk_diff_ci": [
+     -0.03065883887801696,
+     -0.015655577299412915
+    ],
+    "emitted_W": 1527,
+    "risk_W_among_emitted": 0.0183366077275704,
+    "risk_W_among_emitted_ci": [
+     0.012218256314566425,
+     0.02639313511825044
+    ],
+    "inept_A": 63,
+    "recovered": 35,
+    "recovery": 0.5555555555555556,
+    "recovery_ci": [
+     0.4248876269826103,
+     0.680826873728043
+    ],
+    "abstained_on_inept_A": 0,
+    "still_inept_on_inept_A": 28,
+    "regressions_inept": 0,
+    "availability_losses": 6,
+    "abstentions": 6,
+    "abstention_precision": 0.0,
+    "abstention_precision_ci": [
+     0.0,
+     0.45925812643990044
+    ],
+    "base_rate": 0.0410958904109589
+   }
+  },
+  "coverage_by_population": {
+   "P1": {
+    "n": 994,
+    "A": 1.0,
+    "W": 0.9828973843058351
+   },
+   "P2": {
+    "n": 1003,
+    "A": 1.0,
+    "W": 0.9900299102691924
+   },
+   "P3": {
+    "n": 1023,
+    "A": 1.0,
+    "W": 0.9990224828934506
+   },
+   "P4": {
+    "n": 998,
+    "A": 1.0,
+    "W": 0.8376753507014028
+   },
+   "P5": {
+    "n": 878,
+    "A": 1.0,
+    "W": 0.8986332574031891
+   },
+   "P6": {
+    "n": 991,
+    "A": 1.0,
+    "W": 0.9979818365287588
+   },
+   "P7": {
+    "n": 967,
+    "A": 1.0,
+    "W": 0.8624612202688728
+   }
+  },
+  "gate_accepted": {
+   "limit": 2.0,
+   "n": 2175,
+   "risk_A": 0.0018390804597701149,
+   "risk_A_ci": [
+    0.0005013077282741192,
+    0.0047020237103489225
+   ],
+   "risk_W": 0.0004597701149425287,
+   "risk_W_ci": [
+    1.1640303738168535e-05,
+    0.0025589845446008746
+   ],
+   "risk_diff": -0.001379310344827586,
+   "risk_diff_ci": [
+    -0.003218390804597701,
+    0.0
+   ],
+   "emitted_W": 2142,
+   "risk_W_among_emitted": 0.00046685340802987864,
+   "risk_W_among_emitted_ci": [
+    1.1819635088874571e-05,
+    0.0025983666118961934
+   ],
+   "inept_A": 4,
+   "recovered": 1,
+   "recovery": 0.25,
+   "recovery_ci": [
+    0.006309463209709871,
+    0.8058795503167565
+   ],
+   "abstained_on_inept_A": 2,
+   "still_inept_on_inept_A": 1,
+   "regressions_inept": 0,
+   "availability_losses": 31,
+   "abstentions": 33,
+   "abstention_precision": 0.06060606060606061,
+   "abstention_precision_ci": [
+    0.007425837742259805,
+    0.20226431252635502
+   ],
+   "base_rate": 0.0018390804597701149
+  },
+  "gate_refused": {
+   "limit": 2.0,
+   "n": 4679,
+   "risk_A": 0.056636033340457366,
+   "risk_A_ci": [
+    0.05018451615734247,
+    0.06364752027894406
+   ],
+   "risk_W": 0.020730925411412696,
+   "risk_W_ci": [
+    0.016842740534724236,
+    0.02523211775739257
+   ],
+   "risk_diff": -0.035905107929044666,
+   "risk_diff_ci": [
+    -0.041461850822825386,
+    -0.030775806796324003
+   ],
+   "emitted_W": 4298,
+   "risk_W_among_emitted": 0.022568636575151232,
+   "risk_W_among_emitted_ci": [
+    0.018338828111659038,
+    0.027463236320797828
+   ],
+   "inept_A": 265,
+   "recovered": 126,
+   "recovery": 0.47547169811320755,
+   "recovery_ci": [
+    0.4140288431940573,
+    0.5374691937168812
+   ],
+   "abstained_on_inept_A": 42,
+   "still_inept_on_inept_A": 97,
+   "regressions_inept": 0,
+   "availability_losses": 339,
+   "abstentions": 381,
+   "abstention_precision": 0.11023622047244094,
+   "abstention_precision_ci": [
+    0.08061238691156832,
+    0.14607723956614174
+   ],
+   "base_rate": 0.056636033340457366
+  },
+  "time": {
+   "wrapper_seconds_median": 2.2542744874954224,
+   "wrapper_seconds_max": 13.440760374069214
+  },
+  "limited_actuator_extra_unstable_among_apt": {
+   "A": 0,
+   "W": 0
+  },
+  "skipped": {
+   "identification_error": 1546
+  },
+  "verdict": {
+   "H1": {
+    "evaluable": true,
+    "n_inept_A": 269,
+    "recovery": 0.4721189591078067,
+    "ci": [
+     0.41120020196164325,
+     0.5336586762846058
+    ],
+    "passed": false
+   },
+   "H2": {
+    "diff": -0.0249489349285089,
+    "ci": [
+     -0.028596440035016046,
+     -0.021155529617741465
+    ],
+    "passed": true
+   },
+   "H3": {
+    "risk_all_upper": 0.01739764241272784,
+    "risk_emitted_upper": 0.018514189032377528,
+    "at_1_percent": false,
+    "passed": true
+   },
+   "H4": {
+    "coverage_diff": -0.06040268456375841,
+    "coverage_diff_ci": [
+     -0.06609279252990952,
+     -0.05470892909250071
+    ],
+    "coverage_ok": true,
+    "abstention_precision": 0.10628019323671498,
+    "abstention_precision_ci": [
+     0.07829167545411964,
+     0.14004295248591697
+    ],
+    "base_rate": 0.039247154946016924,
+    "precision_ok": true,
+    "passed": true
+   },
+   "H5": {
+    "eta": {
+     "n": 6215,
+     "median_A": 0.9975065127765708,
+     "median_W": 1.0,
+     "diff": 0.002493487223429236,
+     "diff_ci": [
+      0.0,
+      0.004955557257583565
+     ]
+    },
+    "passed": true
+   },
+   "H6": {
+    "families_worse": {},
+    "passed": true
+   },
+   "H7": {
+    "per_limit": {
+     "1.7": {
+      "n_inept_A": 609,
+      "recovery_lower": 0.582488184240705,
+      "diff_upper": -0.06244528742340239,
+      "risk_upper": 0.024216515325525722,
+      "passed": true
+     },
+     "2.5": {
+      "n_inept_A": 170,
+      "recovery_lower": 0.20541269422706407,
+      "diff_upper": -0.008462211847096588,
+      "risk_upper": 0.01691758404027383,
+      "passed": false
+     },
+     "3.0": {
+      "n_inept_A": 136,
+      "recovery_lower": 0.09819727609828782,
+      "diff_upper": -0.004377006127808579,
+      "risk_upper": 0.016757410464913452,
+      "passed": false
+     }
+    },
+    "passed": false
+   },
+   "integrate": false,
+   "undetermined": false
+  }
+ }
+}

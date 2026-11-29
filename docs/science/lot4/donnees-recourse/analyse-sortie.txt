@@ -1,0 +1,99 @@
+Calibration : 2849 cas identifiés ({'identification_error': 651}) -> M_adm = 1.5
+  M=1.5: couverture 0.9445 risque_tous 0.0133 (CP sup 0.0183) inaptes 38
+  M=1.6: couverture 0.9716 risque_tous 0.0207 (CP sup 0.0266) inaptes 59
+  M=1.7: couverture 0.9877 risque_tous 0.0309 (CP sup 0.0379) inaptes 88
+  M=1.8: couverture 0.9933 risque_tous 0.0337 (CP sup 0.0410) inaptes 96
+  M=1.9: couverture 0.9958 risque_tous 0.0358 (CP sup 0.0433) inaptes 102
+  M=2.0: couverture 0.9986 risque_tous 0.0376 (CP sup 0.0452) inaptes 107
+  M=2.1: couverture 0.9989 risque_tous 0.0393 (CP sup 0.0471) inaptes 112
+  M=2.2: couverture 0.9996 risque_tous 0.0397 (CP sup 0.0475) inaptes 113
+  M=2.3: couverture 0.9996 risque_tous 0.0404 (CP sup 0.0483) inaptes 115
+  M=2.4: couverture 0.9996 risque_tous 0.0404 (CP sup 0.0483) inaptes 115
+  M=2.5: couverture 0.9996 risque_tous 0.0404 (CP sup 0.0483) inaptes 115
+{
+ "H1": {
+  "evaluable": true,
+  "n_inept_A": 269,
+  "recovery": 0.4721189591078067,
+  "ci": [
+   0.41120020196164325,
+   0.5336586762846058
+  ],
+  "passed": false
+ },
+ "H2": {
+  "diff": -0.0249489349285089,
+  "ci": [
+   -0.028596440035016046,
+   -0.021155529617741465
+  ],
+  "passed": true
+ },
+ "H3": {
+  "risk_all_upper": 0.01739764241272784,
+  "risk_emitted_upper": 0.018514189032377528,
+  "at_1_percent": false,
+  "passed": true
+ },
+ "H4": {
+  "coverage_diff": -0.06040268456375841,
+  "coverage_diff_ci": [
+   -0.06609279252990952,
+   -0.05470892909250071
+  ],
+  "coverage_ok": true,
+  "abstention_precision": 0.10628019323671498,
+  "abstention_precision_ci": [
+   0.07829167545411964,
+   0.14004295248591697
+  ],
+  "base_rate": 0.039247154946016924,
+  "precision_ok": true,
+  "passed": true
+ },
+ "H5": {
+  "eta": {
+   "n": 6215,
+   "median_A": 0.9975065127765708,
+   "median_W": 1.0,
+   "diff": 0.002493487223429236,
+   "diff_ci": [
+    0.0,
+    0.004955557257583565
+   ]
+  },
+  "passed": true
+ },
+ "H6": {
+  "families_worse": {},
+  "passed": true
+ },
+ "H7": {
+  "per_limit": {
+   "1.7": {
+    "n_inept_A": 609,
+    "recovery_lower": 0.582488184240705,
+    "diff_upper": -0.06244528742340239,
+    "risk_upper": 0.024216515325525722,
+    "passed": true
+   },
+   "2.5": {
+    "n_inept_A": 170,
+    "recovery_lower": 0.20541269422706407,
+    "diff_upper": -0.008462211847096588,
+    "risk_upper": 0.01691758404027383,
+    "passed": false
+   },
+   "3.0": {
+    "n_inept_A": 136,
+    "recovery_lower": 0.09819727609828782,
+    "diff_upper": -0.004377006127808579,
+    "risk_upper": 0.016757410464913452,
+    "passed": false
+   }
+  },
+  "passed": false
+ },
+ "integrate": false,
+ "undetermined": false
+}
