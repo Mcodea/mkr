@@ -685,17 +685,23 @@ try
         Throws<SqliteException>(() => restored.SaveArxStudy(project.Id, arxStudy with { Id = Guid.NewGuid(), ValidationWindow = arxStudy.TrainingWindow }));
         Throws<SqliteException>(() => restored.SaveArxStudy(project.Id, arxStudy with { Id = Guid.NewGuid(), TrainingWindow = null }));
         // Configuration history (migration 12, ADR 0009): append-only chain, the active configuration is its replay, an identical value is a no-op, tampering is detected.
-        Require(restored.ListConfiguration(project.Id).Count == 0 && restored.VerifyConfiguration(project.Id).Intact,
-            "A study migrated from an older schema has no configuration history yet (its results are 'to verify', never obsolete).");
+        // Since the dependency write path (ADR 0009, option C) every identification calculation records the algorithm/library versions in the project history — and ONLY that
+        // project facet (everything else belongs to the study). So the history starts with those entries; a study migrated from an older schema still carries no recorded dependencies.
+        var baseline = restored.ListConfiguration(project.Id);
+        Require(baseline.Count >= 1 && baseline.All(r => r.Change.Facet == ConfigurationFacet.AlgorithmVersions) && restored.VerifyConfiguration(project.Id).Intact &&
+                restored.ListStudies(project.Id).Single(study => study.Id == fromHistory.Id).Dependencies is { } recorded &&
+                recorded.Facets.Keys.All(key => key == nameof(ConfigurationFacet.AlgorithmVersions)) && recorded.UpstreamResults.Count == 0 && recorded.RevisionFingerprint.Length == 64,
+            "Calculations record only the algorithm versions in the project history and the study carries its own dependencies; the chain is intact.");
+        var start = baseline.Count;
         var cfgA = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-1", "test", "initial");
         var cfgSame = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-1", "test", null);
         var cfgB = restored.Apply(project.Id, ConfigurationFacet.UnitsAndConversions, "units-2", "test", "fenêtre élargie");
         restored.Apply(project.Id, ConfigurationFacet.Dataset, "ds-1", "test", null);
-        Require(cfgA is { Sequence: 1 } && cfgSame is null && cfgB is { Sequence: 2 } && cfgB.Change.PreviousFingerprint == "units-1" && cfgB.PreviousHash == cfgA.Hash,
+        Require(cfgA is not null && cfgA.Sequence == start + 1 && cfgSame is null && cfgB is not null && cfgB.Sequence == start + 2 && cfgB.Change.PreviousFingerprint == "units-1" && cfgB.PreviousHash == cfgA.Hash,
             "Changes are chained; re-applying the same value creates no entry.");
         var replayed = ProjectConfiguration.Replay(restored.ListConfiguration(project.Id).Select(r => r.Change));
-        Require(replayed.Current[ConfigurationFacet.UnitsAndConversions] == "units-2" && replayed.Current[ConfigurationFacet.Dataset] == "ds-1" && replayed.History.Count == 3 &&
-                restored.VerifyConfiguration(project.Id) is { Intact: true, Entries: 3 }, "The active configuration is the replay of the stored history.");
+        Require(replayed.Current[ConfigurationFacet.UnitsAndConversions] == "units-2" && replayed.Current[ConfigurationFacet.Dataset] == "ds-1" && replayed.History.Count == start + 3 &&
+                restored.VerifyConfiguration(project.Id).Intact && restored.VerifyConfiguration(project.Id).Entries == start + 3, "The active configuration is the replay of the stored history.");
         using (var tamper = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = legacyPath, Pooling = false, ForeignKeys = true }.ToString()))
         {
             tamper.Open();
