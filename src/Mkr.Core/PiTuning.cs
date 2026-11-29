@@ -34,7 +34,7 @@ public sealed record PiCoefficients(double Kp, double TiSeconds, double Parallel
 public sealed record PiComparison(string AlgorithmVersion, double ResponseSeconds, string[] Warnings,
     PiCoefficients Imc, PiCoefficients Simc, PiCoefficients? ImcPublished = null);
 
-public sealed record PiStudy(Guid Id, Guid ModelId, DateTimeOffset CalculatedAt, string EngineVersion, PiComparison Result)
+public sealed record PiStudy(Guid Id, Guid ModelId, DateTimeOffset CalculatedAt, string EngineVersion, PiComparison Result, ResultDependencies? Dependencies = null)
 {
     public string Label => $"{Result.ResponseSeconds:G5} s · {CalculatedAt.ToLocalTime():g}";
 }

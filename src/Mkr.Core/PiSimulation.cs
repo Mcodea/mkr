@@ -30,7 +30,7 @@ public sealed record PiRobustnessResult(string AlgorithmVersion, double Variatio
     PiSensitivityEnvelope? Envelope = null);
 
 public sealed record PiSimulationStudy(Guid Id, Guid PiId, DateTimeOffset CalculatedAt, string EngineVersion,
-    PiScenario Scenario, PiSimulationResult Result, PiRobustnessResult? Robustness = null)
+    PiScenario Scenario, PiSimulationResult Result, PiRobustnessResult? Robustness = null, ResultDependencies? Dependencies = null)
 {
     public string Label => $"{CalculatedAt.ToLocalTime():g} · {Id.ToString()[..8]}";
 }

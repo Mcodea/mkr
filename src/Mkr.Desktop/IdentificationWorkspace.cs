@@ -11,6 +11,7 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     {
         var training = imports.ReadImport(project.Id, model.TrainingId);
         var validation = imports.ReadImport(project.Id, model.ValidationId);
+        RequireCurrent(model, tuning, simulation);
         var reviewStore = studies as Mkr.Infrastructure.SqliteProjectStore
             ?? throw new InvalidOperationException(Loc.T("cs.historique_des_validations_indisponible"));
         var reviews = new[] { model.Id, tuning.Id, simulation.Id }
@@ -270,6 +271,36 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
             "block.values.shown", block, r => $"{(simc ? "SIMC" : "IMC")} {Short(tuning.Id)} : " + (r.Converted ? Loc.T("cs.valeurs_affichees_non_qualifiees_2") : Loc.T("cs.refuse_3") + r.Reason));
     }
 
+    private ProjectConfiguration ActiveConfiguration() => studies is IConfigurationHistory history
+        ? ProjectConfiguration.Replay(history.ListConfiguration(project.Id).Select(record => record.Change)) : ProjectConfiguration.Empty;
+
+    /// <summary>
+    /// Dependencies of a result computed FROM an accepted model (tuning, then simulation): the upstream result, the facets of the active project configuration that the rule table lists
+    /// for this kind, and fingerprints of its own inputs. The data and the assumptions are inherited from the model, so a change there reaches the descendants by the upstream chain.
+    /// </summary>
+    private ResultDependencies Downstream(ResultKind kind, IdentificationStudy model, string revisionInputs, Guid? upstreamResult = null, ResultDependencies? upstreamDependencies = null)
+    {
+        var upstream = new List<Guid> { model.Id };
+        if (upstreamResult is { } id) upstream.Add(id);
+        var inherited = upstreamDependencies ?? model.Dependencies;
+        return ResultDependencies.Capture(kind, ActiveConfiguration(), upstream, Fingerprint.Of(("kind", kind.ToString()), ("inputs", revisionInputs), ("model", model.Dependencies?.RevisionFingerprint ?? model.Id.ToString())),
+            inherited?.DataFingerprint ?? "unknown", inherited?.AssumptionsFingerprint ?? "unknown");
+    }
+
+    /// <summary>
+    /// Refuses an OPERATIONAL export (study sheet) when any result in the chain is obsolete against the project's active configuration, and says why and what to recompute.
+    /// A result recorded before the dependencies existed has none: it is « to verify », not obsolete, so it is not blocked here (it cannot be proven either way).
+    /// </summary>
+    private void RequireCurrent(IdentificationStudy model, PiStudy tuning, PiSimulationStudy simulation)
+    {
+        var nodes = new[] { model.Dependencies?.ToNode(model.Id, ResultKind.Model, model.CalculatedAt), tuning.Dependencies?.ToNode(tuning.Id, ResultKind.Tuning, tuning.CalculatedAt),
+                simulation.Dependencies?.ToNode(simulation.Id, ResultKind.Simulation, simulation.CalculatedAt) }.OfType<ResultNode>().ToArray();
+        if (nodes.Length == 0) return;
+        var obsolete = DependencyEngine.Evaluate(ActiveConfiguration(), nodes).Values.Where(status => status.Status == ResultStatus.Obsolete).ToArray();
+        if (obsolete.Length > 0)
+            throw new InvalidOperationException(Loc.T("cs.export_bloque_obsolete", obsolete.Length) + " " + obsolete[0].Reasons.FirstOrDefault()?.ToString() + " " + (obsolete[0].Action ?? ""));
+    }
+
     public async Task<PiStudy> CalculatePiAsync(IdentificationStudy model, double responseSeconds, CancellationToken token)
     {
         if (model.Family != ModelFamily.FOPDT || model.Result.TauSeconds is not { } tau)
@@ -278,7 +309,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         var (result, version) = await piEngine.CalculatePiAsync(model.Result.Gain, tau,
             model.Result.DelaySeconds, responseSeconds, token);
         token.ThrowIfCancellationRequested();
-        var study = new PiStudy(Guid.NewGuid(), model.Id, DateTimeOffset.UtcNow, version, result);
+        var study = new PiStudy(Guid.NewGuid(), model.Id, DateTimeOffset.UtcNow, version, result,
+            Downstream(ResultKind.Tuning, model, FormattableString.Invariant($"pi|{responseSeconds}|{model.Result.Gain}|{tau}|{model.Result.DelaySeconds}")));
         piStore.SavePi(project.Id, study);
         Audit("pi.saved", Short(study.Id), Loc.T("cs.reglage_pi_theorique_du_modele", Short(model.Id), responseSeconds));
         return study;
@@ -294,7 +326,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         model.RequireAcceptedForTuning();
         var (result, version) = await piEngine.SimulatePiAsync(model.Result, tuning.Result, scenario, token);
         token.ThrowIfCancellationRequested();
-        var study = new PiSimulationStudy(Guid.NewGuid(), tuning.Id, DateTimeOffset.UtcNow, version, scenario, result);
+        var study = new PiSimulationStudy(Guid.NewGuid(), tuning.Id, DateTimeOffset.UtcNow, version, scenario, result,
+            Dependencies: Downstream(ResultKind.Simulation, model, "simulation|" + System.Text.Json.JsonSerializer.Serialize(scenario), tuning.Id, tuning.Dependencies));
         piStore.SaveSimulation(project.Id, study);
         Audit("pi.simulation.saved", Short(study.Id), Loc.T("cs.simulation_ou_analyse_du_reglage", Short(tuning.Id)));
         return study;
@@ -315,7 +348,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         if (nominalVersion != combinedVersion)
             throw new InvalidDataException(Loc.T("cs.versions_moteur_differentes_pour_le"));
         var study = new PiSimulationStudy(Guid.NewGuid(), tuning.Id, DateTimeOffset.UtcNow,
-            nominalVersion, scenario, nominal, combined);
+            nominalVersion, scenario, nominal, combined,
+            Downstream(ResultKind.Simulation, model, FormattableString.Invariant($"combined|{variationPercent}|") + System.Text.Json.JsonSerializer.Serialize(scenario), tuning.Id, tuning.Dependencies));
         piStore.SaveSimulation(project.Id, study);
         Audit("pi.simulation.saved", Short(study.Id), Loc.T("cs.simulation_ou_analyse_du_reglage", Short(tuning.Id)));
         return study;
@@ -338,7 +372,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         if (nominalVersion != sensitivityVersion)
             throw new InvalidDataException(Loc.T("cs.versions_moteur_differentes_pour_la"));
         var study = new PiSimulationStudy(Guid.NewGuid(), tuning.Id, DateTimeOffset.UtcNow,
-            nominalVersion, scenario, nominal, sensitivity);
+            nominalVersion, scenario, nominal, sensitivity,
+            Downstream(ResultKind.Simulation, model, FormattableString.Invariant($"robustness|{variationPercent}|") + System.Text.Json.JsonSerializer.Serialize(scenario), tuning.Id, tuning.Dependencies));
         piStore.SaveSimulation(project.Id, study);
         Audit("pi.simulation.saved", Short(study.Id), Loc.T("cs.simulation_ou_analyse_du_reglage", Short(tuning.Id)));
         return study;
