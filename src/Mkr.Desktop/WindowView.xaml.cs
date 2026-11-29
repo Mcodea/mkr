@@ -306,7 +306,8 @@ public partial class WindowView : Window
             _defaultFacts = Loc.T("cs.enregistrements_etudes_modeles_acceptes", imports, studies.Count, accepted);
             StatusFacts.Text = _defaultFacts;
             InspectorFacts.Text = $"{_project.Name}\nBoucle : {(string.IsNullOrWhiteSpace(brief.Tag) ? "non renseignée" : brief.Tag)}\nEnregistrements : {imports}\nÉtudes : {studies.Count}\nModèles acceptés : {accepted}" +
-                (StudyJourney.NextStep(_steps) is { } next ? Loc.T("cs.prochaine_etape", next.Number, next.Title, next.Detail) : "");
+                (StudyJourney.NextStep(_steps) is { } next ? Loc.T("cs.prochaine_etape", next.Number, next.Title, next.Detail) : "") +
+                "\n\n" + ProjectAdvice.Describe(ProjectAdvice.Conclude(new ProjectFacts(described, imports, studies.Count, accepted, obsolete)));
             var rows = studies.OrderByDescending(study => study.CalculatedAt).Select(Row).ToList();
             StudyGrid.ItemsSource = rows;
             StudyPicker.ItemsSource = rows;

@@ -380,6 +380,25 @@ Check("refusal explanation: other codes, no facts or an invalid tolerance give n
     RefusalExplanation.Describe("fit_baseline", Array.Empty<TrialRefusalFacts>(), 1.0) is null &&
     RefusalExplanation.Describe("fit_baseline", new[] { new TrialRefusalFacts("training", 20, 0.1, 0.2, 0.5, 9.0) }, double.NaN) is null);
 
+Check("project advice: one plain conclusion from the stored facts; obsolete first, accepted model next, refused studies look for a way out, data stages say what to do", () =>
+{
+    var none = ProjectAdvice.Conclude(new ProjectFacts(false, 0, 0, 0));
+    var imported = ProjectAdvice.Conclude(new ProjectFacts(true, 2, 0, 0));
+    var refused = ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 0));
+    var accepted = ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 1));
+    var obsolete = ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 1, ObsoleteModels: 1));
+    return none is { Explanation: "start", Action: "import_or_acquire_data" } && imported is { Explanation: "data_imported", Action: "diagnose_then_identify" } &&
+           refused is { Conclusion: AdvisorConclusion.ModelNotRepresentative, Action: "try_alternative_model" } && accepted is { Conclusion: AdvisorConclusion.ModelUsable, Action: "compute_tuning" } &&
+           obsolete is { Conclusion: AdvisorConclusion.ResultObsoleteRecompute, Action: "recompute_identification" };
+});
+
+Check("project advice: every explanation and action code has a text, and the phrase carries conclusion, cause and action (nothing empty, no code leaks)", () =>
+    ProjectAdvice.ExplanationCodes.All(c => !Loc.T("core.advisor_pourquoi_" + c).StartsWith("core.", StringComparison.Ordinal) && Loc.T("core.advisor_pourquoi_" + c).Length > 10) &&
+    ProjectAdvice.ActionCodes.All(c => !Loc.T("core.advisor_action_" + c).StartsWith("core.", StringComparison.Ordinal) && Loc.T("core.advisor_action_" + c).Length > 10) &&
+    Enum.GetValues<AdvisorConclusion>().All(c => !Loc.T("core.advisor_titre_" + c).StartsWith("core.", StringComparison.Ordinal)) &&
+    ProjectAdvice.Describe(ProjectAdvice.Conclude(new ProjectFacts(true, 2, 3, 1))).Contains("modèle utilisable") &&
+    DependencyRules.ActionFor(ResultKind.Model) is { } a && ProjectAdvice.ActionCodes.Contains(a));
+
 // ---- Option C (configuration active hybride, décision du client du 2026-11-28) ----
 Check("option C: a facet that belongs to a STUDY (window, method, process or PID parameters) can never enter the project configuration, so it can never obsolete another study", () =>
     new[] { ConfigurationFacet.IdentificationWindow, ConfigurationFacet.IdentificationMethod, ConfigurationFacet.ProcessParameters, ConfigurationFacet.PidParameters }.All(facet =>
