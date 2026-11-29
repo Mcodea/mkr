@@ -41,18 +41,36 @@ def conventional_limits(unit):
     return (0.0, 100.0) if isinstance(unit, str) and unit.strip() == "%" else None
 
 
-def saturation(values, limits=None):
-    """Séjours à une limite physique CONNUE. `limits` = (basse, haute) ou None : sans limites, rien n'est évalué (`assessable` = False)."""
+def _finite(v):
+    return v is not None and math.isfinite(v)
+
+
+def saturation(values, limits=None, initial_condition=None):
+    """Séjours à une limite physique CONNUE, qualifiés (v1.2.0, docs/science/lot4/amendement-diagnostic-saturation-v1.2.md).
+    `limits` = (basse, haute) ou None : sans limites, rien n'est évalué (`assessable` = False). `initial_condition` = "normal" si l'appelant déclare que la ligne de base
+    du début de fenêtre est une condition initiale normale. Chaque séjour reçoit un état : confirmed (atteint depuis l'intérieur de la plage), normal_initial (début de
+    fenêtre ET déclaré ET ne couvre pas toute la fenêtre), indeterminate (tout le reste). Aucune donnée n'est supprimée."""
     if limits is None:
-        return dict(assessable=False, bounds=[], fraction=0.0)
+        return dict(assessable=False, bounds=[], runs=[], fraction=0.0, fractionByStatus=dict(confirmed=0.0, normalInitial=0.0, indeterminate=0.0))
     low, high = limits
-    result = []
+    result, runs_out = [], []
+    n = len(values)
     for side, level, test in (("max", high, lambda v: v is not None and v >= high), ("min", low, lambda v: v is not None and v <= low)):
         runs = [(a, b) for a, b in _runs([test(v) for v in values]) if b - a + 1 >= MIN_RUN]
         if runs:
             result.append(dict(side=side, level=level, intervals=runs, samples=sum(b - a + 1 for a, b in runs)))
+        for a, b in runs:
+            if a == 0:
+                status = "normal_initial" if (initial_condition == "normal" and b < n - 1) else "indeterminate"
+            else:
+                prev = values[a - 1]
+                status = "confirmed" if _finite(prev) and low < prev < high else "indeterminate"
+            runs_out.append(dict(start=a, end=b, side=side, status=status))
+    runs_out.sort(key=lambda r: r["start"])
     samples = sum(r["samples"] for r in result)
-    return dict(assessable=True, limits=[low, high], bounds=result, fraction=samples / max(1, len(values)))
+    share = lambda st: sum(r["end"] - r["start"] + 1 for r in runs_out if r["status"] == st) / max(1, n)
+    return dict(assessable=True, limits=[low, high], bounds=result, runs=runs_out, fraction=samples / max(1, n),
+                fractionByStatus=dict(confirmed=share("confirmed"), normalInitial=share("normal_initial"), indeterminate=share("indeterminate")))
 
 
 def possible_sensor_dropout(values):
@@ -88,11 +106,11 @@ def cadence(timestamps_s):
                 clock_resolution_coarser_than_sampling=duplicates > 0)
 
 
-def diagnose(timestamps_s, values, role, limits=None):
+def diagnose(timestamps_s, values, role, limits=None, initial_condition=None):
     """role : 'MV' (commande : la saturation compte) ou 'PV' (mesure : la saturation et la perte de capteur comptent). limits : (basse, haute) connues ou None."""
     if role not in ("MV", "PV") or len(timestamps_s) != len(values):
         raise ValueError("signal_diagnosis_input")
-    out = dict(algorithmVersion="1.1.0", saturation=saturation(values, limits), cadence=cadence(timestamps_s))
+    out = dict(algorithmVersion="1.2.0", saturation=saturation(values, limits, initial_condition), cadence=cadence(timestamps_s))
     if role == "PV":
         out["possibleSensorDropout"] = possible_sensor_dropout(values)
     return out
@@ -102,7 +120,7 @@ def diagnose_payload(payload):
     """Opération IPC `diagnose_signal` : lit un CSV (mêmes limites et formats que `inspect_csv`/`analyze_csv`) et diagnostique UNE colonne de valeurs.
     Entrée : raw, delimiter, timeColumn, valueColumn, role ('MV'|'PV') ; facultatif format. Lecture seule : aucune donnée n'est modifiée ni écartée."""
     keys = {"raw", "delimiter", "timeColumn", "valueColumn", "role"}
-    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format", "unit", "limits", "rowStart", "rowEnd"}:
+    if not isinstance(payload, dict) or not keys <= payload.keys() <= keys | {"format", "unit", "limits", "rowStart", "rowEnd", "initialCondition"}:
         raise ValueError("diag_mapping")
     window = None
     if "rowStart" in payload or "rowEnd" in payload:
@@ -111,6 +129,9 @@ def diagnose_payload(payload):
             raise ValueError("diag_mapping")
         window = (first, last)
     limits = payload.get("limits")
+    initial_condition = payload.get("initialCondition")
+    if initial_condition not in (None, "normal"):
+        raise ValueError("signal_diagnosis_input")
     if limits is not None:
         if (not isinstance(limits, dict) or limits.keys() != {"low", "high"} or any(type(limits[k]) not in (int, float) or not math.isfinite(limits[k]) for k in limits)
                 or not limits["low"] < limits["high"]):
@@ -151,7 +172,7 @@ def diagnose_payload(payload):
         raise ValueError("diag_data")
     # les valeurs manquantes ou invalides restent des trous : elles ne sont ni comblées ni supprimées ; les règles ne portent que sur les valeurs présentes
     row_of = [i for i, v in enumerate(values) if v is not None]                # index dans les valeurs présentes -> ligne de DONNÉES d'origine (0 = première ligne après l'en-tête)
-    out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role, limits)
+    out = diagnose([stamps[i] for i in row_of], [values[i] for i in row_of], role, limits, initial_condition)
     for bound in out["saturation"].get("bounds", []):
         bound["intervals"] = [(row_of[a] + row_offset, row_of[b] + row_offset) for a, b in bound["intervals"]]       # rows of the ORIGINAL file, even for a window
     if "possibleSensorDropout" in out:

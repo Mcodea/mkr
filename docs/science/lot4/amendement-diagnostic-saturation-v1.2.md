@@ -21,3 +21,16 @@ Sans mode manuel/auto ni consigne, un séjour initial reste indéterminé : l'ou
 (d) **Aucune fausse alerte** sur échelon 40-50-40, séquence pseudo-aléatoire 20/60, S03 (non évaluable), S04 : 0 séjour.
 (e) **Fenêtre entière à la limite** : `indeterminate` même avec la déclaration ; **échantillon manquant juste avant le séjour** : `indeterminate`.
 Toute violation de (a)–(e) retire l'amendement et publie le motif.
+
+## Résultat de la vérification (exécutée après l'implémentation ; critères inchangés)
+Script : `tests/reference/real_data/diagnosis_v12_check.py` ; moteur `signal_diagnosis 1.2.0`, contrat révision 7 ; données originales inchangées (S01 Dataset_v2.zip B+C, 19 fichiers ; S03 ; S04).
+```
+(a) S01 B+C : pertes de capteur 9812 / 9812 manquées 0 | fraction v1.2 == v1.1 et partition exacte : True | fichiers 19
+    répartition moyenne par état (rapportée, sans seuil) : confirmed 0.2132, normalInitial 0.0, indeterminate 0.0045
+(b) base 0 / 100 : sans déclaration ['indeterminate'] | déclaré normal ['normal_initial']
+(c) montée depuis l'intérieur : ['confirmed']
+(d) échelon 40-50-40, PRBS 20/60, S03 (non évaluable), S04 : 0 séjour
+(e) fenêtre entière déclarée normale : ['indeterminate'] | échantillon manquant avant : ['indeterminate']
+VERDICT : critères (a)-(e) satisfaits
+```
+**Lecture** : sur S01 B/C, 21,3 % du temps de commande est en saturation confirmée (atteinte depuis l'intérieur de la plage) et 0,45 % est indéterminé (séjours commençant au début du fichier) ; aucun n'est supposé normal. Amendement **adopté**. **Limites** : sur une fenêtre extraite d'un enregistrement (`rowStart` > 0), le « début de fenêtre » est celui de la fenêtre, pas du fichier : un séjour qui y commence reste `indeterminate` (choix prudent). Pas de preuve par mode manuel/auto ni par erreur de suivi de consigne à ce stade ; un seul banc réel (S01) pour la saturation confirmée. L'affichage C# (état par séjour, explication, action) reste à faire.

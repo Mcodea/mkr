@@ -133,5 +133,43 @@ class IpcOperationTests(unittest.TestCase):
         self.assertEqual(self.call(rows, limits=dict(low=5, high=1))["error"]["code"], "diag_mapping")   # limites incohérentes
 
 
+
+class SaturationStatesTests(unittest.TestCase):
+    """v1.2.0 : trois états (amendement docs/science/lot4/amendement-diagnostic-saturation-v1.2.md)."""
+    LIM = (0.0, 100.0)
+
+    def states(self, values, initial=None):
+        return [r["status"] for r in sd.saturation(values, self.LIM, initial)["runs"]]
+
+    def test_initial_plateau_is_never_assumed_normal(self):
+        for base, top in ((0.0, 30.0), (100.0, 70.0)):
+            v = [base] * 20 + [top] * 40 + [base] * 20
+            self.assertEqual(self.states(v), ["indeterminate", "confirmed"])  # fin de fenêtre : atteint depuis l'intérieur
+            self.assertNotIn("confirmed", self.states(v[:60]))
+
+    def test_declared_initial_condition_is_normal_but_not_a_whole_window(self):
+        v = [0.0] * 20 + [30.0] * 40
+        self.assertEqual(self.states(v, "normal"), ["normal_initial"])
+        self.assertEqual(self.states([0.0] * 30, "normal"), ["indeterminate"])
+
+    def test_reached_from_inside_is_confirmed(self):
+        v = [40 + 0.5 * i for i in range(240)]
+        v = [min(100.0, x) for x in v]
+        self.assertEqual(self.states(v), ["confirmed"])
+
+    def test_missing_sample_before_run_is_indeterminate(self):
+        self.assertEqual(self.states([50.0, None, 100.0, 100.0, 100.0, 50.0]), ["indeterminate"])
+
+    def test_total_fraction_unchanged_and_partitioned(self):
+        v = [0.0] * 10 + [50.0] * 10 + [100.0] * 10
+        out = sd.saturation(v, self.LIM)
+        self.assertAlmostEqual(out["fraction"], 20 / 30)
+        self.assertAlmostEqual(sum(out["fractionByStatus"].values()), out["fraction"])
+
+    def test_payload_rejects_unknown_initial_condition(self):
+        base = dict(raw="t;v\n0;1\n1;2\n", delimiter=";", timeColumn=0, valueColumn=1, role="MV")
+        with self.assertRaises(ValueError):
+            sd.diagnose_payload({**base, "initialCondition": "x"})
+
 if __name__ == "__main__":
     unittest.main()
