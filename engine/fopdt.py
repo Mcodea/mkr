@@ -55,7 +55,7 @@ def number(cell, fmt=None):
     return value
 
 
-def _locate_step(source, input_tolerance):
+def _locate_step(source, input_tolerance, strict=True):
     """Lit un essai et repère l'échelon : (dates, times, inputs, outputs, i, delta). Extrait de read_step SANS changement de comportement (mêmes refus, mêmes codes)."""
     required = {"raw", "delimiter", "timeColumn", "mvColumn", "pvColumn"}
     optional = source.keys() - {"format"} if isinstance(source, dict) else None
@@ -77,7 +77,8 @@ def _locate_step(source, input_tolerance):
     columns = [source[field] for field in ("timeColumn", "mvColumn", "pvColumn")]
     if any(not isinstance(column, str) or column not in headers for column in columns) or len(set(columns)) != 3:
         raise ValueError("fit_mapping")
-    require_manual(headers, rows, fmt, "fit_not_manual")
+    if strict:                       # l'orientation (trial_orientation) lit elle-même le mode déclaré et accepte une commande qui varie : strict=False
+        require_manual(headers, rows, fmt, "fit_not_manual")
     ti, ui, yi = [headers.index(column) for column in columns]
     dates = []
     for row in rows:
@@ -98,9 +99,9 @@ def _locate_step(source, input_tolerance):
         raise ValueError("fit_step")
     low, high = float(np.mean(inputs[:i])), float(np.mean(inputs[i:]))
     delta = high - low
-    if (abs(delta) <= max(10 * input_tolerance, 1e-14 * max(abs(low), abs(high)))
-            or np.max(np.abs(inputs[:i] - low)) > input_tolerance
-            or np.max(np.abs(inputs[i:] - high)) > input_tolerance):
+    if strict and (abs(delta) <= max(10 * input_tolerance, 1e-14 * max(abs(low), abs(high)))
+                   or np.max(np.abs(inputs[:i] - low)) > input_tolerance
+                   or np.max(np.abs(inputs[i:] - high)) > input_tolerance):
         raise ValueError("fit_step")
     return dates, times, inputs, outputs, i, delta
 
