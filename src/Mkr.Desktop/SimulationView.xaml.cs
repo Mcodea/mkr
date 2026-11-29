@@ -384,6 +384,12 @@ public partial class SimulationView : UserControl, IStepView
             _workspace.ExportSheet(dialog.FileName, _model, _tuning, simulation);
             Message.Text = Loc.T("cs.fiche_de_mise_au_point");
         }
+        catch (InvalidOperationException error)
+        {
+            // An export refused because a result of the chain is obsolete: say WHY and what to recompute, never hide it behind a generic file error.
+            Trace.TraceError("report.export.blocked {0}", error.GetType().Name);
+            Message.Text = error.Message;
+        }
         catch (Exception error)
         {
             Trace.TraceError("report.export {0}", error.GetType().Name);

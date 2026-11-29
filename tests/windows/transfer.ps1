@@ -376,7 +376,13 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     if ($save -eq [IntPtr]::Zero -or ![MkrUiTest.NativeDialog]::PostMessage($save, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)) {
         throw 'Bouton Enregistrer le PDF inaccessible.'
     }
-    $null = Find $sim $name 'Fiche de mise au point exportée.'
+    try { $null = Find $sim $name 'Fiche de mise au point exportée.' }
+    catch {
+        # Diagnostic only: show what the screen said instead of the PDF confirmation, then fail as before.
+        $shown = $sim.FindFirst($scope, [System.Windows.Automation.PropertyCondition]::new($id, 'Message'))
+        if ($shown) { Write-Host ('Message affiché : ' + $shown.Current.Name) }
+        throw
+    }
     $pdfPath = [IO.Path]::ChangeExtension($files[0].FullName, '.pdf')
     python -X utf8 (Join-Path $PSScriptRoot 'verify_study_pdf.py') $pdfPath
     if ($LASTEXITCODE -ne 0) { throw 'La relecture du PDF a échoué.' }
