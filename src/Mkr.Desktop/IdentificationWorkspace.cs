@@ -169,10 +169,33 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         var study = new IdentificationStudy(Guid.NewGuid(), training.Id, validation.Id, trainColumns, valColumns,
             mvUnit, pvUnit, mvTolerance, pvTolerance, DateTimeOffset.UtcNow, version, result,
             family, trainingWindow, validationWindow, comparison, assessment, libraries);
+        study = study with { Dependencies = RecordDependencies(study, training, validation, criteria) };
         studies.SaveStudy(project.Id, study);
         Audit("identification.saved", Short(study.Id),
             $"{family} sur {training.FileName} / {validation.FileName} : " + (assessment.Accepted ? Loc.T("cs.accepte") : Loc.T("cs.refuse_2") + string.Join(", ", assessment.Reasons) + ")"));
         return study;
+    }
+
+    /// <summary>
+    /// ADR 0009 / option C: records what this study depends on. Only the PROJECT-wide facet that really is shared — the versions of the algorithms and libraries — enters the
+    /// active configuration (appended to its history when it changed, a no-op otherwise); everything that belongs to this study (its own windows, method, columns, tolerances, criteria,
+    /// imported data, units) goes into ITS OWN revision/data/assumption fingerprints, so a second study with other choices never obsoletes this one. Nothing is deleted or recomputed here.
+    /// </summary>
+    private ResultDependencies RecordDependencies(IdentificationStudy study, ImportSummary training, ImportSummary validation, ComparisonCriteria criteria)
+    {
+        var configuration = ProjectConfiguration.Empty;
+        if (studies is IConfigurationHistory history)
+        {
+            var algorithms = Fingerprint.Of(("engine", study.EngineVersion), ("libraries", study.EngineLibraries ?? "unknown"));
+            history.Apply(project.Id, ConfigurationFacet.AlgorithmVersions, algorithms, CurrentUser.Get().Label, Loc.T("cs.dependances_versions_calcul"));
+            configuration = ProjectConfiguration.Replay(history.ListConfiguration(project.Id).Select(record => record.Change));
+        }
+        var revision = Fingerprint.Of(("family", study.Family.ToString()), ("trainingColumns", study.TrainingColumns.ToString()), ("validationColumns", study.ValidationColumns.ToString()),
+            ("trainingWindow", study.TrainingWindow is { } tw ? FormattableString.Invariant($"{tw.RowStart}-{tw.RowEnd}") : "all"), ("validationWindow", study.ValidationWindow is { } vw ? FormattableString.Invariant($"{vw.RowStart}-{vw.RowEnd}") : "all"),
+            ("tolerances", FormattableString.Invariant($"{study.MvTolerance}|{study.PvTolerance}")), ("criteria", FormattableString.Invariant($"{criteria.MaximumRmse}|{criteria.MaximumResidualLagOne}")));
+        var data = Fingerprint.Of(("training", training.Sha256), ("validation", validation.Sha256));
+        var assumptions = Fingerprint.Of(("mvUnit", study.MvUnit), ("pvUnit", study.PvUnit));
+        return ResultDependencies.Capture(ResultKind.Model, configuration, Array.Empty<Guid>(), revision, data, assumptions);
     }
 
     public IReadOnlyList<PiStudy> PiStudies(Guid modelId) => piStore.ListPi(project.Id, modelId);

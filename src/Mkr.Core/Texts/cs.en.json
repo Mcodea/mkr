@@ -33,6 +33,7 @@
  "cs.diag_pertes": "Possible sensor dropouts (samples)",
  "cs.diag_horloge": "Clock coarser than the sampling",
  "cs.diag_part_indeterminee": "Share of time at a limit at the start of the window (undetermined)",
+ "cs.dependances_versions_calcul": "Algorithm versions used for this calculation",
  "cs.diag_non_evaluable": "not assessable (no known limit)",
  "cs.temps_ecoule_secondes": "Elapsed time in seconds (number, e.g. Time_s)",
  "cs.diag_oui": "yes",
