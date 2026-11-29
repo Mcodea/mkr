@@ -92,8 +92,10 @@ def behaviour(plant, ts, controller, sims=True):
 
 
 def frontier(plant, ts):
-    """Matrice Ms vrai et gain intégral |K kp/ti| sur une grille normalisée (Kc = |K| kp, Ti/échelle) : sert à η = ki / ki_max(Ms) (Grimholt & Skogestad 2012/2018 ;
-    Åström & Hägglund 2006 : ki mesure le rejet de perturbation de charge)."""
+    """Matrices Ms vrai, gain intégral |K kp/ti| et MASQUE DE STABILITÉ sur une grille normalisée (Kc = |K| kp, Ti/échelle) : sert à η = ki / ki_max(Ms) sur des boucles STABLES
+    (Grimholt & Skogestad 2012/2018 ; Åström & Hägglund 2006 : ki mesure le rejet de perturbation de charge). Ms n'est pas une preuve de stabilité (une boucle instable de grand gain peut
+    avoir un Ms faible) : le masque exige que le gain de boucle soit < 1 à chaque traversée de phase -180° (critère de Nyquist, procédé stable en boucle ouverte, PI), validé contre
+    truth.nyquist_stable par test."""
     scale = abs(plant.denominator[0]) if len(plant.denominator) == 2 else time_scale(plant)
     kc, ti = np.meshgrid(GRID_KC, GRID_TI * (scale + plant.delay), indexing="ij")
     sign = 1.0 if plant.gain > 0 else -1.0
@@ -102,14 +104,22 @@ def frontier(plant, ts):
     s = 1j * w
     g = plant.frequency_response(w) * np.exp(-1j * w * ts / 2)
     c = kp[..., None] * (1 + 1 / (ti[..., None] * s[None, None, :]))
-    ms = np.max(np.abs(1 / (1 + c * g[None, None, :])), axis=-1)
-    return ms, kc / ti
+    loop = c * g[None, None, :]
+    ms = np.max(np.abs(1 / (1 + loop)), axis=-1)
+    phase = np.unwrap(np.angle(loop), axis=-1)
+    magnitude = np.abs(loop)
+    cycle = np.floor((phase + math.pi) / (2 * math.pi))           # change d'entier = traversée d'une phase -180° (mod 360°)
+    crossing = np.zeros(loop.shape, dtype=bool)
+    crossing[..., 1:] = cycle[..., 1:] != cycle[..., :-1]
+    worst_gain = np.max(np.where(crossing, magnitude, 0.0), axis=-1)
+    stable = worst_gain < 0.999
+    return ms, kc / ti, stable
 
 
-def efficiency(ms_matrix, ki_matrix, ki_x, ms_x):
-    """η = ki_x / max(ki_x, ki_grille(Ms <= ms_x)) dans ]0, 1]. None si Ms indéfini."""
+def efficiency(ms_matrix, ki_matrix, stable_matrix, ki_x, ms_x):
+    """η = ki_x / max(ki_x, ki_max) dans ]0, 1], ki_max = plus grand gain intégral de la grille STABLE au Ms <= ms_x. None si Ms indéfini."""
     if ms_x is None or not math.isfinite(ms_x) or ki_x <= 0:
         return None
-    feasible = ki_matrix[ms_matrix <= ms_x]
+    feasible = ki_matrix[(ms_matrix <= ms_x) & stable_matrix]
     best = max(ki_x, float(feasible.max())) if feasible.size else ki_x
     return float(ki_x / best)

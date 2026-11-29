@@ -65,7 +65,7 @@ def run_case(population, snr, index):
         pass
     row["reference_controller"] = reference
     row["wrapper_a_matches_reference"] = same_controller(reference, row["candidates"][0].get("controller")) if reference else None
-    ms_matrix, ki_matrix = truth2.frontier(plant, ts)
+    ms_matrix, ki_matrix, stable_matrix = truth2.frontier(plant, ts)
     for name, candidate in zip(("A", "B"), row["candidates"]):
         controller = candidate.get("controller")
         if controller is None:
@@ -76,7 +76,7 @@ def run_case(population, snr, index):
             continue
         measured = truth2.behaviour(plant, ts, controller)
         if measured.get("valid"):
-            measured["eta"] = truth2.efficiency(ms_matrix, ki_matrix, measured["ki"], measured["ms"])
+            measured["eta"] = truth2.efficiency(ms_matrix, ki_matrix, stable_matrix, measured["ki"], measured["ms"])
         row[name] = measured
     return row
 
