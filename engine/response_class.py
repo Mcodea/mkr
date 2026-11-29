@@ -1,4 +1,7 @@
-"""Classification de la réponse indicielle : autorégulant / intégrateur / indéterminé (protocole docs/science/lot4/protocole-classification-reponse.md, figé avant ce code).
+"""RÈGLE v1 RETIRÉE de l'application (2026-11-29, resultats-orientation-identification.md) : « autorégulant » = pente non significative déclarait à tort « autorégulant » dans 25 % des cas dangereux
+(92 % au SNR 2). Remplacée par engine/trial_orientation.py (preuve positive d'établissement). Conservée uniquement pour la reproductibilité de l'étude.
+
+Classification de la réponse indicielle : autorégulant / intégrateur / indéterminé (protocole docs/science/lot4/protocole-classification-reponse.md, figé avant ce code).
 
 AIDE à la décision, pas une sélection : l'utilisateur garde le choix de la famille. Règle sans seuil nouveau (un seul niveau de confiance, 99 %) : sur la seconde moitié des échantillons
 après l'échelon, pentes s1 (3e quart) et s2 (dernier quart) par moindres carrés ordinaires (Draper & Smith, Applied Regression Analysis, 3e éd., 1998) avec leur erreur type ;
