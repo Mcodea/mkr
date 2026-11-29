@@ -55,7 +55,8 @@ def number(cell, fmt=None):
     return value
 
 
-def read_step(source, input_tolerance, output_tolerance):
+def _locate_step(source, input_tolerance):
+    """Lit un essai et repère l'échelon : (dates, times, inputs, outputs, i, delta). Extrait de read_step SANS changement de comportement (mêmes refus, mêmes codes)."""
     required = {"raw", "delimiter", "timeColumn", "mvColumn", "pvColumn"}
     optional = source.keys() - {"format"} if isinstance(source, dict) else None
     if not isinstance(source, dict) or (optional != required and optional != required | {"rowStart", "rowEnd"}):
@@ -101,6 +102,11 @@ def read_step(source, input_tolerance, output_tolerance):
             or np.max(np.abs(inputs[:i] - low)) > input_tolerance
             or np.max(np.abs(inputs[i:] - high)) > input_tolerance):
         raise ValueError("fit_step")
+    return dates, times, inputs, outputs, i, delta
+
+
+def read_step(source, input_tolerance, output_tolerance):
+    dates, times, inputs, outputs, i, delta = _locate_step(source, input_tolerance)
     baseline = float(np.mean(outputs[:i]))
     if np.max(np.abs(outputs[:i] - baseline)) > output_tolerance:
         raise ValueError("fit_baseline")
@@ -260,6 +266,50 @@ def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
     standard = np.sqrt(np.diag(covariance))
     return dict(gain=float(standard[0]) * abs(scale / step.amplitude),
                 tauSeconds=float(standard[1]) * tau, delaySeconds=float(standard[2]) * tau)
+
+
+GRUBBS_ALPHA = 0.01                    # refus bilatéral de 1 % par essai d'une ligne de base gaussienne indépendante (même convention de 99 % que Ljung, LJUNG_Z_99)
+TOLERANCE_ROUND_OFF = 1e-12            # plancher relatif : une ligne de base constante n'a pas de tolérance nulle (arrondi flottant)
+RESPONSE_TOLERANCES = 4.0              # règle du moteur (read_step) : la réponse doit dépasser 4 fois la tolérance
+
+
+def grubbs_critical(n, alpha=GRUBBS_ALPHA):
+    """Valeur critique bilatérale du test de Grubbs (F. E. Grubbs, Technometrics 11 (1969) 1-21) : max |x - moyenne| / s sous bruit gaussien indépendant, n échantillons."""
+    from scipy import stats
+    t = float(stats.t.ppf(1.0 - alpha / (2.0 * n), n - 2))
+    return (n - 1) / math.sqrt(n) * math.sqrt(t * t / (n - 2 + t * t))
+
+
+def suggest_pv_tolerance(source, input_tolerance):
+    """Tolérance de mesure PROPOSÉE pour un essai : G(n, alpha) x s de la ligne de base (aucun seuil saisi). Ne modifie aucune règle du moteur : la valeur peut être remplacée.
+    Retourne aussi la réponse observée et le minimum exigé par le moteur (4 x tolérance) pour expliquer un éventuel refus `fit_response`."""
+    dates, times, inputs, outputs, i, delta = _locate_step(source, input_tolerance)
+    base = outputs[:i]
+    n = len(base)
+    spread = float(np.std(base, ddof=1))
+    mean = float(np.mean(base))
+    tolerance = max(grubbs_critical(n) * spread, TOLERANCE_ROUND_OFF * max(1.0, abs(mean)))
+    response = float(np.max(np.abs(outputs[i:] - mean)))
+    return dict(tolerance=tolerance, baselineSamples=n, baselineStd=spread, criticalValue=grubbs_critical(n), alpha=GRUBBS_ALPHA,
+                observedResponse=response, requiredResponse=RESPONSE_TOLERANCES * tolerance, responseSufficient=response > RESPONSE_TOLERANCES * tolerance,
+                stepAmplitudeFactorNeeded=max(1.0, RESPONSE_TOLERANCES * tolerance / response) if response > 0 else None,
+                baselineExcursion=float(np.max(np.abs(base - mean))))
+
+
+def suggest_tolerances(payload):
+    """Opération IPC `suggest_tolerances` : tolérance de mesure proposée pour la paire d'essais (la plus grande des deux : aucun des deux essais ne doit être refusé à tort)."""
+    if not isinstance(payload, dict) or payload.keys() != {"training", "validation", "mvTolerance"}:
+        raise ValueError("fit_mapping")
+    mv = payload["mvTolerance"]
+    if type(mv) not in (float, int) or not 1e-100 <= mv <= 1e100:
+        raise ValueError("fit_tolerance")
+    trials = [suggest_pv_tolerance(payload[key], mv) for key in ("training", "validation")]
+    tolerance = max(t["tolerance"] for t in trials)
+    required = RESPONSE_TOLERANCES * tolerance
+    factors = [max(1.0, required / t["observedResponse"]) if t["observedResponse"] > 0 else None for t in trials]
+    return dict(algorithmVersion="1.0.0", pvTolerance=tolerance, basis="grubbs_baseline_99", trials=trials, requiredResponse=required,
+                stepAmplitudeFactorNeeded=None if any(f is None for f in factors) else max(factors),
+                responseSufficient=all(t["observedResponse"] > required for t in trials))
 
 
 def read_trials(payload):
