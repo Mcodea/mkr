@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import plants
 import study
 import truth
 from study import AMPLITUDE, BASELINE_ROWS, SNRS  # noqa: F401
