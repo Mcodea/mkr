@@ -10,9 +10,9 @@ from csv_quality import process_csv
 ENGINE_VERSION = "0.10.0"
 # Contract of the WPF-Python bridge. The protocol version stays 1 (message envelope); the revision counts additions to the operation set and
 # the payload fields (LOT 1). Every operation served by respond() MUST be listed here and documented in docs/communication/ (a test enforces both).
-CONTRACT_REVISION = 8
+CONTRACT_REVISION = 9
 OPERATIONS = (
-    "analyze_csv", "assess_model", "assess_trial", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "compare_models",
+    "analyze_csv", "assess_model", "assess_trial", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "classify_response", "compare_models",
     "compare_tunings", "convert_block_settings", "describe_contract", "diagnose_signal", "find_steps", "identify_arx", "identify_broida", "identify_closed_loop",
     "identify_fopdt", "identify_integrator", "identify_sopdt", "inspect_csv", "lookup_blocks", "ping", "preview_trial", "recommend_blocks",
     "recommend_tuning", "select_strategy", "simulate_open_loop", "simulate_pi", "simulate_pi_combined", "simulate_pi_robustness",
@@ -142,7 +142,7 @@ def respond(raw):
         else:
             return {**response, "result": result}
     elif request["operation"] in ("identify_fopdt", "identify_sopdt", "identify_integrator", "identify_broida",
-                                  "compare_models", "assess_model", "suggest_criteria", "find_steps", "suggest_tolerances"):
+                                  "compare_models", "assess_model", "suggest_criteria", "find_steps", "suggest_tolerances", "classify_response"):
         try:
             if request["operation"] == "compare_models":
                 from model_comparison import compare as identify
@@ -154,6 +154,8 @@ def respond(raw):
                 from step_finder import find as identify
             elif request["operation"] == "suggest_tolerances":
                 from fopdt import suggest_tolerances as identify
+            elif request["operation"] == "classify_response":
+                from response_class import classify as identify
             elif request["operation"] == "identify_fopdt":
                 from fopdt import identify
             elif request["operation"] == "identify_sopdt":
