@@ -12,3 +12,15 @@ Principes : protocoles pré-enregistrés avant toute expérience ; résultats n�
 | **W6 Orientation non bloquante** | dynamique indéterminée → plusieurs familles admissibles examinées quand mode et données le permettent ; recommandation seulement avec preuves ; C# et captures | — | tests, captures |
 | **W7 Données réelles** | qualification sur données expérimentales indépendantes (aucun jeu réel d'échelon net ni d'intégrateur à ce jour : acquisition à définir avec le responsable ; TCLab, bancs) | — | registre des jeux, protocole §15 |
 Ordre : W1 → W2 (+W4 en parallèle) → W3 → W5 → W6 → W7. Chaque lot : tests Python et C#, compilation et CI Windows, captures lues.
+
+## État d'avancement (2026-11-30, soir) — voir aussi le REGISTRE DE REPRISE de `docs/CONTINUITE.md`
+| Lot | État | Preuves |
+|---|---|---|
+| W1 mesures (stabilité exacte, vérité complète) | **fait** | `sampled_stability.py`, `truth3.py`, tests |
+| W2 famille IPDT | **fait côté moteur et C# (identification, validation, comparaison, réglage, performance simulée)** ; reste : simulation/robustesse en boucle ouverte dans l'interface, sélection de stratégie, étude de la règle de la moitié | ADR 0013, `resultats-incertitude-ipdt.md` |
+| W3 règle de queue | **fait** (R3 adoptée ; R1 rejetée) | `resultats-regle-queue-integrateur(-v2).md` |
+| W4 test de comparaison et trois états | **fait côté moteur** (test F conservé) ; reste : câblage C#/UI des trois états | `resultats-test-comparaison-modeles.md` |
+| W5 étude factorielle | **faite** (F2) ; aucune configuration adoptable par défaut | `resultats-etude-factorielle-F2.md` |
+| W6 orientation non bloquante | **en cours** : politique v3 implémentée derrière un paramètre, étude F3 en exécution | `protocole-orientation-aide-F3.md` |
+| W7 données réelles | **non commencé** : aucun jeu d'intégrateur ni d'échelon net ; décision utilisateur nécessaire pour en obtenir | `donnees-reelles-preparation.md` |
+| W8 incertitude des intégrateurs | **fait** (intégrateur : profil 99 % ; IPDT : refus sans incertitude) | `resultats-incertitude-integrateur-v2.md`, `resultats-incertitude-ipdt.md` |
