@@ -1,0 +1,58 @@
+"""Comparaison automatique de familles de modèles PLAUSIBLES sur le même essai de validation indépendant (protocole docs/science/lot4/protocole-comparaison-familles.md, figé avant ce code).
+
+Généralise la règle de `model_comparison.compare` (« ordre le plus bas acceptable, sauf amélioration significative sur l'essai de validation ») à Intégrateur / FOPDT / SOPDT, sans
+aucun seuil nouveau : porte de validation inchangée, test F de `validation_gate.significantly_better` inchangé. Aucune famille n'est imposée : la liste vient de l'orientation."""
+from validation_gate import read_criteria, reasons, significantly_better
+
+VERSION = "1.0.0"
+ORDER = ("Integrateur", "FOPDT", "SOPDT")           # nombre de paramètres croissant : 2, 3, 4
+
+
+def _fit(family):
+    if family == "Integrateur":
+        from integrator import identify
+    elif family == "FOPDT":
+        from fopdt import identify
+    else:
+        from sopdt import identify
+    return identify
+
+
+def compare(payload):
+    limits = ("maximumRmse", "maximumResidualLagOne")
+    if not isinstance(payload, dict) or payload.keys() != {"trials", "families", *limits}:
+        raise ValueError("fit_comparison_mapping")
+    families = payload["families"]
+    if (not isinstance(payload["trials"], dict) or not isinstance(families, list) or not 2 <= len(families) <= len(ORDER) or len(set(families)) != len(families) or
+            any(f not in ORDER for f in families)):
+        raise ValueError("fit_mapping")
+    criteria = read_criteria(payload)
+    families = [f for f in ORDER if f in families]
+    candidates, reports = {}, {}
+    for name in families:
+        try:
+            report = reports[name] = _fit(name)(payload["trials"])
+        except ValueError as error:
+            code = str(error)
+            if not code.startswith(("fit_", "csv_")) or code in ("fit_mapping", "fit_time", "fit_data", "fit_tolerance", "fit_window", "fit_independence", "fit_amplitude", "fit_step", "fit_baseline", "fit_response"):
+                raise                                # un défaut de DONNÉES est commun à toutes les familles : on ne le masque pas en « famille non applicable »
+            candidates[name] = dict(validationRmse=None, validationResidualLagOne=None, samples=None, warnings=[], rejectionReasons=["not_applicable:" + code], fitVersion=None)
+            continue
+        validation = report["validation"]
+        candidates[name] = dict(validationRmse=validation["rmse"], validationResidualLagOne=validation["residualLagOne"], samples=validation["samples"],
+                                warnings=report["warnings"], rejectionReasons=reasons(report, criteria), fitVersion=report["algorithmVersion"])
+    accepted = [name for name in families if not candidates[name]["rejectionReasons"]]
+    tests = {}
+    if not accepted:
+        selected, decision = None, "insufficient_evidence"
+    elif len(accepted) == 1:
+        selected, decision = accepted[0], "single_acceptable"
+    else:
+        selected, decision = accepted[0], "lowest_parameter_count"
+        for challenger in accepted[1:]:                                # on ne monte d'un cran que sur une amélioration SIGNIFICATIVE de l'essai de validation
+            better, test = significantly_better(reports[selected], reports[challenger])
+            tests[f"{selected}->{challenger}"] = test
+            if better:
+                selected, decision = challenger, "significantly_better_higher_order"
+    return dict(algorithmVersion=VERSION, selected=selected, decision=decision, families=families, candidates=candidates, criteria=criteria, holdoutTests=tests,
+                report=reports.get(selected) if selected else None)
