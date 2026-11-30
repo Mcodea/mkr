@@ -36,7 +36,10 @@ def evidence(report, rejection, error_state=None):
 
 def compare(payload):
     limits = ("maximumRmse", "maximumResidualLagOne")
-    if not isinstance(payload, dict) or payload.keys() != {"trials", "families", *limits}:
+    if not isinstance(payload, dict) or not {"trials", "families", *limits} <= payload.keys() <= {"trials", "families", "noise", *limits}:
+        raise ValueError("fit_comparison_mapping")
+    noise = payload.get("noise")            # profil du bruit de palier (validation_gate.noise_profile) : critère de résidus du protocole W9 ; absent = critère historique
+    if noise is not None and not (isinstance(noise, dict) and noise.keys() == {"lagOne", "samples"}):
         raise ValueError("fit_comparison_mapping")
     families = payload["families"]
     if (not isinstance(payload["trials"], dict) or not isinstance(families, list) or not 2 <= len(families) <= len(ORDER) or len(set(families)) != len(families) or
@@ -57,7 +60,7 @@ def compare(payload):
             continue
         validation = report["validation"]
         candidates[name] = dict(validationRmse=validation["rmse"], validationResidualLagOne=validation["residualLagOne"], samples=validation["samples"],
-                                warnings=report["warnings"], rejectionReasons=reasons(report, criteria), fitVersion=report["algorithmVersion"])
+                                warnings=report["warnings"], rejectionReasons=reasons(report, criteria, noise), fitVersion=report["algorithmVersion"])
         candidates[name]["evidence"] = evidence(report, candidates[name]["rejectionReasons"])
     accepted = [name for name in families if not candidates[name]["rejectionReasons"]]
     tests = {}

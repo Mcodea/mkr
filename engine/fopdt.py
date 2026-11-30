@@ -25,6 +25,9 @@ class Step:
     baseline_noise: float = 0.0
     # Number of pre-step samples that produced `baseline` (its mean has standard error baseline_noise / sqrt(baseline_samples)).
     baseline_samples: int = 0
+    # Sommes du palier d'avant l'échelon pour la corrélation de rang un du bruit : sum (x_k - m)(x_k+1 - m) et sum (x_k - m)^2 (protocole W9).
+    baseline_lag_sum: float = 0.0
+    baseline_square_sum: float = 0.0
 
 
 MANUAL_COLUMN = "MANUAL"     # écrite par l'acquisition automate de MKR : 1 quand le mode lu est la valeur déclarée « manuel »
@@ -119,7 +122,8 @@ def read_step(source, input_tolerance, output_tolerance):
     if np.any(np.diff(relative) <= 0):
         raise ValueError("fit_time")
     return Step(relative, outputs[i:], baseline, delta, onset - float(times[i - 1]), dates[0], dates[-1],
-                float(np.std(outputs[:i], ddof=1)), i)
+                float(np.std(outputs[:i], ddof=1)), i,
+                float(np.dot(outputs[:i - 1] - baseline, outputs[1:i] - baseline)) if i > 1 else 0.0, float(np.dot(outputs[:i] - baseline, outputs[:i] - baseline)))
 
 
 # A residual RMSE below this fraction of the PV magnitude is floating-point round-off of an exact fit,

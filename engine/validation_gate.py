@@ -32,7 +32,31 @@ def read_criteria(payload):
     return {key: payload[key] for key in limits}
 
 
-def reasons(report, criteria):
+def noise_profile(trials):
+    """Corrélation de rang un du bruit mesuré sur les deux paliers d'avant l'échelon (protocole W9) : {lagOne, samples} ; None si le palier est trop court (< 40 points au total)."""
+    from fopdt import read_trials
+    training, validation = read_trials(trials)
+    n = training.baseline_samples + validation.baseline_samples
+    square = training.baseline_square_sum + validation.baseline_square_sum
+    if n < NOISE_MINIMUM_SAMPLES or square <= 0:
+        return None
+    return dict(lagOne=float((training.baseline_lag_sum + validation.baseline_lag_sum) / square), samples=int(n))
+
+
+NOISE_MINIMUM_SAMPLES = 40
+Z_ONE_SIDED_99 = 2.3263478740408408
+
+
+def residuals_exceed_noise(lag, samples, noise):
+    """True si la corrélation des résidus dépasse SIGNIFICATIVEMENT (unilatéral 99 %, transformation de Fisher) celle du bruit mesuré sur le palier."""
+    rho = min(max(noise["lagOne"], -0.999), 0.999)
+    r = min(max(lag, -0.999), 0.999)
+    if samples <= 3 or noise["samples"] <= 3:
+        return True
+    return math.atanh(r) - math.atanh(rho) > Z_ONE_SIDED_99 * math.sqrt(1.0 / (samples - 3) + 1.0 / (noise["samples"] - 3))
+
+
+def reasons(report, criteria, noise=None):
     validation = report["validation"]
     rmse = validation["rmse"]
     lag = validation["residualLagOne"]
@@ -42,7 +66,9 @@ def reasons(report, criteria):
     # Residual correlation at floating-point precision is uninterpretable.
     scale = max(abs(point["observed"]) for point in validation["points"])
     if not is_round_off(rmse, scale) and (lag is None or abs(lag) > criteria["maximumResidualLagOne"]):
-        found.append("validation_residuals")
+        # W9 (candidat G1, protocole `protocole-bruit-colore-W9.md`) : avec un palier d'au moins 40 points, seule une corrélation des résidus SUPÉRIEURE à celle du bruit mesuré est une erreur de structure
+        if noise is None or lag is None or lag < -criteria["maximumResidualLagOne"] or residuals_exceed_noise(lag, validation["samples"], noise):
+            found.append("validation_residuals")
     found.extend(w for w in report["warnings"] if w in BLOCKING_WARNINGS)
     return found
 
