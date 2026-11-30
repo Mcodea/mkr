@@ -29,8 +29,9 @@ def slope(times, values, robust=True):
     return s, math.sqrt(max(long_run, 0.0)) / sxx
 
 
-def integrating_evidence(times, observations, delay, expected_sign, robust=True):
-    """times : secondes depuis l'échelon ; delay : retard estimé ; expected_sign : signe de gain × amplitude."""
+def integrating_evidence(times, observations, delay, expected_sign, robust=True, rule="equal_slopes"):
+    """rule : `equal_slopes` (R1, protocole v1) ou `no_slowdown` (R3, protocole v2 : un intégrateur avec inertie accélère, seul un ralentissement démontré est incompatible).
+    times : secondes depuis l'échelon ; delay : retard estimé ; expected_sign : signe de gain × amplitude."""
     keep = times > delay
     t, y = np.asarray(times)[keep], np.asarray(observations)[keep]
     if len(t) < MINIMUM_SAMPLES:
@@ -43,11 +44,11 @@ def integrating_evidence(times, observations, delay, expected_sign, robust=True)
     same = abs(s1 - s2) <= math.sqrt((q1 * e1) ** 2 + (q2 * e2) ** 2)
     slowed = s1 - q1 * e1 > 0 and s2 + q2 * e2 < s1 - q1 * e1                 # première pente significative et intervalle de la seconde entièrement en dessous : ralentissement démontré
     opposite = s2 <= -q2 * e2
-    if moving and same:
+    if moving and (same if rule == "equal_slopes" else not slowed):
         state, reason = "admissible", "slope_still_significant_and_constant"
     elif opposite or slowed:
         state, reason = "incompatible", "slope_reversed" if opposite else "slope_slows_down"
     else:
         state, reason = "insufficient_data", "final_slope_not_distinguishable"
-    return dict(algorithmVersion=VERSION, state=state, reason=reason, samples=int(len(t)), slopeFirstHalf=s1 * expected_sign, slopeSecondHalf=s2 * expected_sign,
+    return dict(algorithmVersion=VERSION, rule=rule, state=state, reason=reason, samples=int(len(t)), slopeFirstHalf=s1 * expected_sign, slopeSecondHalf=s2 * expected_sign,
                 standardErrorFirstHalf=e1, standardErrorSecondHalf=e2, robust=robust)

@@ -62,6 +62,16 @@ class TailTest(unittest.TestCase):
         flat = 0.5 * rng.standard_normal(400)
         self.assertEqual(tt.integrating_evidence(t, flat, 0.0, 1.0)["state"], "insufficient_data")
 
+    def test_no_slowdown_accepts_accelerating_integrator_with_lag_and_rejects_settling(self):
+        rng = np.random.default_rng(7)
+        t = np.arange(0.0, 400.0)
+        lag = 0.05 * (t - 40 * (1 - np.exp(-t / 40))) + 0.05 * rng.standard_normal(400)          # K [t - tau (1 - e^{-t/tau})] : pente croissante
+        self.assertEqual(tt.integrating_evidence(t, lag, 0.0, 1.0, rule="no_slowdown")["state"], "admissible")
+        self.assertNotEqual(tt.integrating_evidence(t, lag, 0.0, 1.0, rule="equal_slopes")["state"], "admissible")     # la règle v1 le refusait : motif de la v2
+        settling = 4 * (1 - np.exp(-t / 120)) + 0.01 * rng.standard_normal(400)
+        self.assertEqual(tt.integrating_evidence(t, settling, 0.0, 1.0, rule="no_slowdown")["state"], "incompatible")
+        self.assertEqual(tt.integrating_evidence(t, -lag, 0.0, -1.0, rule="no_slowdown")["state"], "admissible")
+
     def test_too_few_samples(self):
         t = np.arange(30.0)
         self.assertEqual(tt.integrating_evidence(t, t, 0.0, 1.0)["reason"], "too_few_samples")

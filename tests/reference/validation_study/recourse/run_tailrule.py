@@ -75,7 +75,8 @@ def case(family, length, snr, noise, disturbance, index):
     row.update(readable=True, **{f"r0_{f}": bool(change > 4 * f * tolerance) for f in FACTORS})
     r1 = tail_test.integrating_evidence(step.times, step.observations, delay, sign, True)
     r1n = tail_test.integrating_evidence(step.times, step.observations, delay, sign, False)
-    row.update(r1=r1["state"], r1n=r1n["state"], r1_reason=r1["reason"])
+    r3 = tail_test.integrating_evidence(step.times, step.observations, delay, sign, True, rule="no_slowdown")        # candidate du protocole v2
+    row.update(r1=r1["state"], r1n=r1n["state"], r1_reason=r1["reason"], r3=r3["state"], r3_reason=r3["reason"])
     row["r2"] = trial_orientation.orient(dict(trial=source, mvTolerance=ro.MV_TOL))["dynamics"]["category"]
     return row
 
@@ -91,8 +92,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     parser.add_argument("--count", type=int, default=COUNT)
+    parser.add_argument("--v2", action="store_true", help="protocole v2 : indices 8100-8199, L {3,5,8}, SNR {20,50,200}, perturbations {none, drift5, load_step}")
     options = parser.parse_args()
-    todo = [(f, L, s, nz, d, i) for i in range(START, START + options.count) for f in FAMILIES for L in LENGTHS for s in SNRS for nz, _ in NOISES for d in DISTURBANCES]
+    start, lengths, snrs, disturbances = (8100, (3, 5, 8), (20, 50, 200), ("none", "drift5", "load_step")) if options.v2 else (START, LENGTHS, SNRS, DISTURBANCES)
+    todo = [(f, L, s, nz, d, i) for i in range(start, start + options.count) for f in FAMILIES for L in lengths for s in snrs for nz, _ in NOISES for d in disturbances]
     done = set()
     if Path(options.out).exists():                         # reprise après interruption du conteneur : cas déjà calculés ignorés (aucun effet sur les résultats)
         for line in Path(options.out).read_text(encoding="utf-8").splitlines():

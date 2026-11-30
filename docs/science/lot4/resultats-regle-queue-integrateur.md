@@ -1,6 +1,6 @@
 # Résultats — règle de queue de l'intégrateur (W3, protocole `protocole-regle-queue-integrateur.md` v1.0) — 2026-11-30
 
-Exécution du protocole figé (commits `4ac…` à `5b66f54`, avant l'exécution) : 134,400 essais synthétiques (7 procédés × 4 durées × 4 SNR × 3 bruits × 4 perturbations × 100 tirages, indices 8000–8099), 0 plantage, 28,831 essais illisibles par `read_step` (refus **antérieur** à toute règle de queue, comptés « non admis » pour toutes les règles). Données : `donnees-recourse/w3-regle-queue.jsonl.gz` ; chiffres : `resultats-regle-queue-integrateur.json`. Analyse : `analyze_tailrule.py`.
+Exécution du protocole figé (commits `9ff9219` (protocole) à `5b66f54`, tous antérieurs à l'exécution) : 134,400 essais synthétiques (7 procédés × 4 durées × 4 SNR × 3 bruits × 4 perturbations × 100 tirages, indices 8000–8099), 0 plantage, 28,831 essais illisibles par `read_step` (refus **antérieur** à toute règle de queue, comptés « non admis » pour toutes les règles). Données : `donnees-recourse/w3-regle-queue.jsonl.gz` ; chiffres : `resultats-regle-queue-integrateur.json`. Analyse : `analyze_tailrule.py`.
 
 ## Verdict : R1 n'est PAS adopté (T2 non satisfait) ; R0 reste en place
 | Critère | Résultat | Seuil | |

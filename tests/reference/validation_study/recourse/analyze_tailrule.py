@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyze_recourse import cp  # noqa: E402
 
 RULES = {"R0": lambda r: bool(r.get("r0_1.0")), "R0x0.3": lambda r: bool(r.get("r0_0.3")), "R0x3": lambda r: bool(r.get("r0_3.0")),
-         "R1": lambda r: r.get("r1") == "admissible", "R1n": lambda r: r.get("r1n") == "admissible", "R2": lambda r: r.get("r2") == "integrating"}
+         "R1": lambda r: r.get("r1") == "admissible", "R3": lambda r: r.get("r3") == "admissible", "R1n": lambda r: r.get("r1n") == "admissible", "R2": lambda r: r.get("r2") == "integrating"}
 
 
 def prop(k, n):
