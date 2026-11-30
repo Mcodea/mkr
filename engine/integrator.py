@@ -52,14 +52,19 @@ def identify(payload):
         last = float(np.mean(step.observations[-window:]))
         return last - first
 
+    from tail_test import integrating_evidence
     expected_sign = math.copysign(1, gain * training.amplitude)
-    if expected_sign * tail_change(training) <= 4 * payload["pvTolerance"]:
+    # Règle de queue (W3, protocole v2 adopté) : preuve statistique d'une pente finale encore non nulle sans ralentissement démontré (erreur-type robuste à
+    # l'autocorrélation). L'ancienne règle (variation de queue > 4 x tolérance saisie) n'est conservée que comme avertissement.
+    if integrating_evidence(training.times, training.observations, delay, expected_sign, rule="no_slowdown")["state"] != "admissible":
         raise ValueError("fit_integrator_tail")
     warnings = []
+    if expected_sign * tail_change(training) <= 4 * payload["pvTolerance"]:
+        warnings.append("integrator_tail_below_tolerance")
     if fraction >= 0.49:
         warnings.append("parameter_bound")
     warnings.extend(delay_warnings(delay, training))
-    if math.copysign(1, gain * validation.amplitude) * tail_change(validation) <= 4 * payload["pvTolerance"]:
+    if integrating_evidence(validation.times, validation.observations, delay, math.copysign(1, gain * validation.amplitude), rule="no_slowdown")["state"] != "admissible":
         warnings.append("integrator_validation_tail")
     train_fit = diagnostics(training, gain, np.maximum(training.times - delay, 0))
     if train_fit["residualLagOne"] is not None and abs(train_fit["residualLagOne"]) > residual_lag_bound(len(training.times)):
@@ -69,6 +74,6 @@ def identify(payload):
         from model_drift import numerical_errors
         errors = numerical_errors(training, ("gain", "delaySeconds"), dict(gain=gain, delaySeconds=delay),
                                   lambda v: np.maximum(training.times - v[1], 0))
-    return dict(algorithmVersion="1.1.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
+    return dict(algorithmVersion="1.2.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
                 standardErrors=errors, delayUpperSeconds=horizon / 2, warnings=warnings,
                 training=train_fit, validation=diagnostics(validation, gain, np.maximum(validation.times - delay, 0)))

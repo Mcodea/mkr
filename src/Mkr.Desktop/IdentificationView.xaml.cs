@@ -482,6 +482,8 @@ public partial class IdentificationView : UserControl, IStepView
             "delay_derivative" => Loc.T("cs.le_retard_estime_est_trop"),
             "fast_pole_resolution" => Loc.T("cs.la_constante_rapide_est_inferieure"),
             "integrator_validation_tail" => Loc.T("cs.la_fin_de_lessai_de"),
+            "integrator_tail_below_tolerance" => Loc.T("cs.queue_sous_tolerance"),
+            "lag_resolution" => Loc.T("cs.constante_inertie_mal_resolue"),
             "close_poles" => Loc.T("cs.les_deux_constantes_sont_proches"),
             "ill_conditioned" => Loc.T("cs.sensibilites_locales_trop_proches_pour"),
             _ => code

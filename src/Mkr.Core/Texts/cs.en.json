@@ -371,6 +371,8 @@
  "cs.la_dynamique_calculee_depasse_la": "The calculated dynamics exceed the numeric range. Check the step and the tuning.",
  "cs.la_famille_ou_les_criteres": "The family or the criteria to save differ from those of the comparison.",
  "cs.la_fin_de_lessai_de": "The end of the validation test does not show the expected drift.",
+ "cs.queue_sous_tolerance": "End-of-trial variation below 4 × the entered tolerance: the former rule would have refused it; the statistical slope test (autocorrelation-robust standard error) admitted it.",
+ "cs.constante_inertie_mal_resolue": "The integrator-with-lag time constant is below the cadence or the resolution of the trial: it is poorly resolved.",
  "cs.la_mesure_avant_lechelon_depasse": "The measurement before the step exceeds the declared tolerance.",
  "cs.la_plage_selectionnee_est_invalide": "The selected range is invalid or does not sufficiently cover the test. Check the points before/after the step.",
  "cs.la_reference_pi_doit_provenir": "The PI reference must come from the same FOPDT model.",

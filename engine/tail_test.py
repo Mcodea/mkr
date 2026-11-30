@@ -40,12 +40,13 @@ def integrating_evidence(times, observations, delay, expected_sign, robust=True,
     (s1, e1), (s2, e2) = slope(t[:half], y[:half], robust), slope(t[half:], y[half:], robust)
     q1, q2 = stats.t.ppf(0.5 + CONFIDENCE / 2, half - 2), stats.t.ppf(0.5 + CONFIDENCE / 2, len(t) - half - 2)
     s1, s2 = s1 * expected_sign, s2 * expected_sign       # pentes orientées dans le sens attendu de la réponse
-    moving = s2 >= q2 * e2
+    floor = 1e-9 * float(np.ptp(y)) / float(t[-1] - t[0])         # garde numérique (données sans bruit : SE = 0), sans effet statistique : 1e-9 de la pente moyenne
+    moving = s2 >= q2 * e2 and s2 > floor
     same = abs(s1 - s2) <= math.sqrt((q1 * e1) ** 2 + (q2 * e2) ** 2)
     slowed = s1 - q1 * e1 > 0 and s2 + q2 * e2 < s1 - q1 * e1                 # première pente significative et intervalle de la seconde entièrement en dessous : ralentissement démontré
     opposite = s2 <= -q2 * e2
     if moving and (same if rule == "equal_slopes" else not slowed):
-        state, reason = "admissible", "slope_still_significant_and_constant"
+        state, reason = "admissible", "slope_still_significant_and_constant" if rule == "equal_slopes" else "slope_still_significant_without_slowdown"
     elif opposite or slowed:
         state, reason = "incompatible", "slope_reversed" if opposite else "slope_slows_down"
     else:

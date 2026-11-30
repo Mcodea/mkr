@@ -371,6 +371,8 @@
  "cs.la_dynamique_calculee_depasse_la": "La dynamique calculée dépasse la plage numérique. Vérifiez le pas et le réglage.",
  "cs.la_famille_ou_les_criteres": "La famille ou les critères à enregistrer diffèrent de ceux de la comparaison.",
  "cs.la_fin_de_lessai_de": "La fin de l’essai de validation ne présente pas la dérive attendue.",
+ "cs.queue_sous_tolerance": "Variation de fin d’essai inférieure à 4 × la tolérance saisie : l’ancienne règle l’aurait refusé ; le test statistique de pente (erreur-type robuste à l’autocorrélation) l’a admis.",
+ "cs.constante_inertie_mal_resolue": "La constante de temps de l’intégrateur avec inertie est inférieure à la cadence ou à la résolution de l’essai : elle est mal résolue.",
  "cs.la_mesure_avant_lechelon_depasse": "La mesure avant l’échelon dépasse la tolérance déclarée.",
  "cs.la_plage_selectionnee_est_invalide": "La plage sélectionnée est invalide ou ne couvre pas suffisamment l'essai. Vérifiez les points avant/après l'échelon.",
  "cs.la_reference_pi_doit_provenir": "La référence PI doit provenir du même modèle FOPDT.",
