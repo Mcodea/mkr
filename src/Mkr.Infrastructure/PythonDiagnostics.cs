@@ -28,7 +28,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
     private static readonly string[] RequiredOperations =
     [
         "analyze_csv", "assess_model", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "compare_models",
-        "convert_block_settings", "find_steps", "identify_arx", "identify_broida", "identify_fopdt", "identify_integrator", "identify_sopdt", "inspect_csv",
+        "convert_block_settings", "find_steps", "identify_arx", "identify_broida", "identify_fopdt", "identify_integrator", "identify_ipdt", "identify_sopdt", "inspect_csv",
         "ping", "preview_trial", "recommend_tuning", "simulate_open_loop", "simulate_pi", "simulate_pi_combined", "simulate_pi_robustness",
         "simulate_pi_transition", "simulate_pid_experimental", "suggest_criteria"
     ];
@@ -375,6 +375,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             ModelFamily.BroidaFOPDT => "identify_broida",
             ModelFamily.SOPDT => "identify_sopdt",
             ModelFamily.Integrateur => "identify_integrator",
+            ModelFamily.IntegrateurInertie => "identify_ipdt",
             _ => throw new ArgumentOutOfRangeException(nameof(family))
         };
         var (result, version) = await CallAsync(operation, payload, token).ConfigureAwait(false);
@@ -423,6 +424,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
                 fit.StandardErrors is null,
             ModelFamily.SOPDT => fit.TauSeconds is > 0 && fit.SecondTauSeconds is > 0 && fit.SecondTauSeconds <= fit.TauSeconds,
             ModelFamily.Integrateur => fit.TauSeconds is null && fit.SecondTauSeconds is null,
+            ModelFamily.IntegrateurInertie => fit.TauSeconds is > 0 && fit.SecondTauSeconds is null,
             _ => false
         };
         if (!validTimeConstants)
@@ -483,8 +485,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
 
     private async Task<GuidedTuning> RecommendTuningAsyncCore(ModelFamily family, IdentificationResult model, bool modelAccepted, string objective, double? processVariationPercent, CancellationToken token)
     {
-        if (family is not (ModelFamily.FOPDT or ModelFamily.SOPDT or ModelFamily.Integrateur))
-            throw new InvalidOperationException("Le réglage guidé couvre les modèles FOPDT, SOPDT et intégrateur.");
+        if (family is not (ModelFamily.FOPDT or ModelFamily.SOPDT or ModelFamily.Integrateur or ModelFamily.IntegrateurInertie))
+            throw new InvalidOperationException("Le réglage guidé couvre les modèles FOPDT, SOPDT, intégrateur et intégrateur avec inertie.");
         var limit = DesignObjectives.MaximumPeakSensitivity(objective);
         // Mean sampling period of the identification data: the loop adds half of it to the delay (Skogestad 2003).
         var sample = model.Training.HorizonSeconds / Math.Max(model.Training.Samples - 1, 1);

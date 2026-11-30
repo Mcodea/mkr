@@ -1,6 +1,6 @@
 namespace Mkr.Core;
 
-public enum ModelFamily { FOPDT, SOPDT, Integrateur, BroidaFOPDT }
+public enum ModelFamily { FOPDT, SOPDT, Integrateur, BroidaFOPDT, IntegrateurInertie }
 
 public sealed record StepColumns(string TimeColumn, string MvColumn, string PvColumn);
 /// <summary>Inclusive original CSV data-row indices (header excluded).</summary>

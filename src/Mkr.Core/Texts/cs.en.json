@@ -483,6 +483,7 @@
  "cs.modele_identifie": "Identified model",
  "cs.modele_identifie_fopdt": "Identified model · FOPDT",
  "cs.modele_identifie_integrateur": "Identified model · integrator",
+ "cs.modele_identifie_ipdt": "Identified model · integrator with lag",
  "cs.modele_identifie_sopdt": "Identified model · SOPDT",
  "cs.modele_k": "Model {0} · K = {1:G5} {2}/{3}",
  "cs.modele_non_accepte_aucun_reglage": "Model not accepted: no tuning or simulation is deduced from it.",

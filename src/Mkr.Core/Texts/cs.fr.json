@@ -483,6 +483,7 @@
  "cs.modele_identifie": "Modèle identifié",
  "cs.modele_identifie_fopdt": "Modèle identifié · FOPDT",
  "cs.modele_identifie_integrateur": "Modèle identifié · intégrateur",
+ "cs.modele_identifie_ipdt": "Modèle identifié · intégrateur avec inertie",
  "cs.modele_identifie_sopdt": "Modèle identifié · SOPDT",
  "cs.modele_k": "Modèle {0} · K = {1:G5} {2}/{3}",
  "cs.modele_non_accepte_aucun_reglage": "Modèle non accepté : aucun réglage ni simulation n'en est déduit.",

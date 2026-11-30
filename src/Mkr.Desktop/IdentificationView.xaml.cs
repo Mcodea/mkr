@@ -489,7 +489,7 @@ public partial class IdentificationView : UserControl, IStepView
         var uncertainty = result.StandardErrors is { } errors
             ? Loc.T("cs.erreurs_types_locales_conditionnelles_k", errors.Gain, study.PvUnit, study.MvUnit, errors.TauSeconds, errors.DelaySeconds)
             : Loc.T("cs.erreurs_types_locales_indisponibles");
-        var gainUnit = study.Family == ModelFamily.Integrateur
+        var gainUnit = study.Family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie
             ? $"{study.PvUnit}/({study.MvUnit}·s)" : $"{study.PvUnit}/{study.MvUnit}";
         var timeConstants = result.SecondTauSeconds is { } fast
             ? Loc.T("cs.lente_s_rapide_s", result.TauSeconds, fast)
@@ -552,7 +552,7 @@ public partial class IdentificationView : UserControl, IStepView
         VerdictDetail.Text = detail;
         System.Windows.Automation.AutomationProperties.SetName(VerdictCard, title + ". " + detail);
         VerdictMetrics.Children.Clear();
-        VerdictMetrics.Children.Add(Tile(study.Family == ModelFamily.Integrateur ? Loc.T("cs.pente_k") : Loc.T("cs.gain_k"), $"{result.Gain:G4} {gainUnit}"));
+        VerdictMetrics.Children.Add(Tile(study.Family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie ? Loc.T("cs.pente_k") : Loc.T("cs.gain_k"), $"{result.Gain:G4} {gainUnit}"));
         if (result.TauSeconds is { } tau) VerdictMetrics.Children.Add(Tile(result.SecondTauSeconds is null ? Loc.T("cs.constante") : Loc.T("cs.constante_lente_1"), $"{tau:G4} s"));
         if (result.SecondTauSeconds is { } fast) VerdictMetrics.Children.Add(Tile(Loc.T("cs.constante_rapide_2"), $"{fast:G4} s"));
         VerdictMetrics.Children.Add(Tile(Loc.T("cs.retard"), $"{result.DelaySeconds:G4} s"));
@@ -843,12 +843,13 @@ public partial class IdentificationView : UserControl, IStepView
         };
         FormulaHost.Children.Add(Part("Gp(s) = "));
         var numerator = new TextBlock { FontFamily = new FontFamily("Cambria Math, Segoe UI"), FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, Foreground = (Brush)FindResource("MkrText") };
-        numerator.Inlines.Add(new System.Windows.Documents.Run(family == ModelFamily.Integrateur ? "k′ e" : "K e"));
+        numerator.Inlines.Add(new System.Windows.Documents.Run(family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie ? "k′ e" : "K e"));
         numerator.Inlines.Add(new System.Windows.Documents.Run("−θs") { BaselineAlignment = BaselineAlignment.Superscript, FontSize = 11 });
         var denominatorText = family switch
         {
             ModelFamily.SOPDT => "(1 + τ₁s)(1 + τ₂s)",
             ModelFamily.Integrateur => "s",
+            ModelFamily.IntegrateurInertie => "s(1 + τs)",
             _ => "1 + τs"
         };
         var denominator = new TextBlock { Text = denominatorText, FontFamily = new FontFamily("Cambria Math, Segoe UI"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, Foreground = (Brush)FindResource("MkrText") };
@@ -956,15 +957,16 @@ public partial class IdentificationView : UserControl, IStepView
             return;
         }
         var result = study.Result;
-        var gainUnit = study.Family == ModelFamily.Integrateur ? $"{study.PvUnit}/({study.MvUnit}·s)" : $"{study.PvUnit}/{study.MvUnit}";
+        var gainUnit = study.Family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie ? $"{study.PvUnit}/({study.MvUnit}·s)" : $"{study.PvUnit}/{study.MvUnit}";
         BuildFormula(study.Family);
         ModelPanel.Header = study.Family switch
         {
             ModelFamily.SOPDT => Loc.T("cs.modele_identifie_sopdt"),
             ModelFamily.Integrateur => Loc.T("cs.modele_identifie_integrateur"),
+            ModelFamily.IntegrateurInertie => Loc.T("cs.modele_identifie_ipdt"),
             _ => Loc.T("cs.modele_identifie_fopdt")
         };
-        ParameterTable.Children.Add(KeyValue(study.Family == ModelFamily.Integrateur ? Loc.T("cs.pente_k") : Loc.T("cs.gain_du_procede_k"), result.Gain.ToString("G5", CultureInfo.CurrentCulture), gainUnit));
+        ParameterTable.Children.Add(KeyValue(study.Family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie ? Loc.T("cs.pente_k") : Loc.T("cs.gain_du_procede_k"), result.Gain.ToString("G5", CultureInfo.CurrentCulture), gainUnit));
         if (result.TauSeconds is { } tau) ParameterTable.Children.Add(KeyValue(result.SecondTauSeconds is null ? Loc.T("cs.constante_de_temps") : Loc.T("cs.constante_lente_1"), tau.ToString("G5", CultureInfo.CurrentCulture), "s"));
         if (result.SecondTauSeconds is { } fast) ParameterTable.Children.Add(KeyValue(Loc.T("cs.constante_rapide_2"), fast.ToString("G5", CultureInfo.CurrentCulture), "s"));
         ParameterTable.Children.Add(KeyValue($"Temps mort θ (prudent : {result.TuningDelaySeconds.ToString("G4", CultureInfo.CurrentCulture)} s)", result.DelaySeconds.ToString("G5", CultureInfo.CurrentCulture), "s"));
