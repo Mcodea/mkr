@@ -11,6 +11,8 @@ from study import AMPLITUDE, BASELINE_ROWS, SNRS  # noqa: F401
 import fopdt  # noqa: E402  (moteur : identification)
 import recommend  # noqa: E402  (moteur : réglage)
 import validation_gate  # noqa: E402  (moteur : critère actuel)
+import legacy_policies  # noqa: E402
+
 
 PHI = {"P4": (0.5, 0.9)}
 
@@ -57,7 +59,13 @@ def build_case(population, snr, index):
                 source_t=source_t, u_t=u_t, pv_t=pv_t, source_v=source_v, u_v=u_v, pv_v=pv_v)
 
 
-def run_case(population, snr, index):
+def run_case(*args, **kwargs):
+    """Étude de validation pré-enregistrée avant l'adoption de W9b : politiques historiques (porte et incertitudes) le temps du calcul, valeurs attendues reproductibles."""
+    with legacy_policies.historical():
+        return _run_case(*args, **kwargs)
+
+
+def _run_case(population, snr, index):
     c = build_case(population, snr, index)
     rng, plant, info, ts, n_post, secant, sigma, phi, ratio = (c[k] for k in ("rng", "plant", "info", "ts", "n_post", "secant", "sigma", "phi", "ratio"))
     validation_plant = c["validation_plant"]

@@ -95,9 +95,29 @@ class FopdtTests(unittest.TestCase):
         def drift(i, cells):
             if i >= 6:
                 cells[2] = str(float(cells[2]) + 0.3 * math.sin(i / 7))
-        report = calculate(source(1, change=drift))
-        self.assertIn("correlated_residuals", report["warnings"])
-        self.assertIsNone(report["standardErrors"])
+        import fopdt
+        fopdt.COLORED_NOISE_POLICY = "white"                      # politique historique : aucune erreur-type n'est publiée quand les résidus sont corrélés
+        try:
+            report = calculate(source(1, change=drift))
+            self.assertIn("correlated_residuals", report["warnings"])
+            self.assertIsNone(report["standardErrors"])
+        finally:
+            fopdt.COLORED_NOISE_POLICY = "effective_dof"
+        # politique ADOPTÉE (W9b) : erreurs-types publiées, inflées de racine(n / n_eff) = racine((1 + rho) / (1 - rho)) ; l'avertissement reste annoncé
+        adopted = calculate(source(1, change=drift))
+        self.assertIn("correlated_residuals", adopted["warnings"])
+        self.assertIsNotNone(adopted["standardErrors"])
+        rho = adopted["training"]["residualLagOne"]
+        self.assertGreater(rho, 0)
+        original = fopdt.autocorrelation_inflation
+        fopdt.autocorrelation_inflation = lambda lag: 1.0           # erreurs locales brutes (sans inflation) : le rapport doit être racine((1 + rho) / (1 - rho))
+        try:
+            raw = calculate(source(1, change=drift))["standardErrors"]
+        finally:
+            fopdt.autocorrelation_inflation = original
+        factor = math.sqrt((1 + min(rho, 0.95)) / (1 - min(rho, 0.95)))
+        for key in raw:
+            self.assertAlmostEqual(adopted["standardErrors"][key] / raw[key], factor, places=9)
 
     def test_exact_response_raises_no_residual_warning(self):
         # Audit NC-10: round-off residuals of an exact fit used to report correlated residuals.

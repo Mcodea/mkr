@@ -228,9 +228,9 @@ def diagnostics(step, gain, response):
     )
 
 
-# Politique de bruit coloré (protocole W9b) : "white" = historique (erreurs-types retenues dès que les résidus sont corrélés) ; "effective_dof" = erreurs-types publiées malgré des
+# Politique de bruit coloré (protocole W9b, ADOPTÉE) : "white" = historique (erreurs-types retenues dès que les résidus sont corrélés) ; "effective_dof" = erreurs-types publiées malgré des
 # résidus corrélés, multipliées par racine(n / n_eff), n_eff = n (1 - rho) / (1 + rho) (degrés de liberté effectifs d'un AR(1), Bretherton et al. 1999).
-COLORED_NOISE_POLICY = "white"
+COLORED_NOISE_POLICY = "effective_dof"        # W9b adopté (défaut) ; "white" = comportement historique pour reproduire les études antérieures
 MAX_RHO = 0.95
 
 

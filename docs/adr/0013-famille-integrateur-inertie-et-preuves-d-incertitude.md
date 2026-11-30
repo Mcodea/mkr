@@ -20,3 +20,7 @@ La directive du 2026-11-30 demandait d'étendre les familles (intégrateur avec 
 
 ## Références
 Skogestad (2003) J. Process Control 13:291-309 ; Åström & Hägglund (2006) Advanced PID Control ; Åström & Wittenmark, Computer-Controlled Systems ; Newey & West (1987) Econometrica 55:703-708 ; Diebold & Mariano (1995) ; Harvey, Leybourne & Newbold (1997) ; Clark & West (2007) ; Bates & Watts (1988) Nonlinear Regression Analysis ; Pawitan (2001) In All Likelihood ; Clopper & Pearson (1934).
+
+## Addendum (2026-11-30, soir) — orientation v3 et bruit coloré adoptés
+7. **Orientation « aide » (v3)** adoptée par défaut après F3 et sa confirmation (`resultats-orientation-aide-F3.md`) : critère d'intégrateur R3, familles examinées quand la dynamique est indéterminée en boucle ouverte, aucune famille imposée.
+8. **Bruit coloré (W9b)** adopté (`resultats-bruit-colore-W9b.md`) : la porte compare la corrélation des résidus à celle du bruit mesuré sur les paliers (≥ 40 points) ; les erreurs-types sont publiées malgré des résidus corrélés, inflées de √(n/n_eff) (Bretherton et al. 1999). Sous bruit AR(1) la couverture passe de 0 % à ≈ 92 % avec 0,1 % d'inaptes. Politiques historiques conservées (`legacy_policies.py`) pour la reproductibilité.

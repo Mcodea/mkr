@@ -44,7 +44,19 @@ def noise_profile(trials):
 
 
 NOISE_MINIMUM_SAMPLES = 40
+# W9b (protocole `protocole-bruit-colore-W9b.md`, G1 adopté) : la porte compare la corrélation des résidus à celle du bruit mesuré sur les paliers (>= 40 points). False = critère historique (reproduction des études antérieures).
+NOISE_AWARE_RESIDUALS = True
 Z_ONE_SIDED_99 = 2.3263478740408408
+
+
+def automatic_noise(trials):
+    """Profil de bruit utilisé par défaut par la porte ; None si le critère historique est demandé ou si le palier est trop court."""
+    if not NOISE_AWARE_RESIDUALS:
+        return None
+    try:
+        return noise_profile(trials)
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 def residuals_exceed_noise(lag, samples, noise):
@@ -73,8 +85,8 @@ def reasons(report, criteria, noise=None):
     return found
 
 
-def assessment(report, criteria):
-    found = reasons(report, criteria)
+def assessment(report, criteria, noise=None):
+    found = reasons(report, criteria, noise)
     return dict(algorithmVersion=VERSION, accepted=not found, reasons=found, criteria=criteria)
 
 
@@ -98,7 +110,7 @@ def assess(payload):
     else:
         from broida import identify
     report = identify(payload["trials"])
-    return dict(report=report, assessment=assessment(report, criteria))
+    return dict(report=report, assessment=assessment(report, criteria, automatic_noise(payload["trials"])))
 
 
 def suggest(payload):

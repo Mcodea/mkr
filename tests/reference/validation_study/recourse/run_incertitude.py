@@ -12,6 +12,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent)); sys.path.insert(0, str(HERE.parents[3] / "engine"))
 
+import legacy_policies  # noqa: E402
+legacy_policies.use_historical()          # ces études ont été pré-enregistrées avec les politiques historiques ; W9b adopté après
+
 import fopdt  # noqa: E402
 import integrator  # noqa: E402
 import run_factorial as rf  # noqa: E402

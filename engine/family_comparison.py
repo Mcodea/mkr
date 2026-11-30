@@ -2,7 +2,7 @@
 
 Généralise la règle de `model_comparison.compare` (« ordre le plus bas acceptable, sauf amélioration significative sur l'essai de validation ») à Intégrateur / FOPDT / SOPDT, sans
 aucun seuil nouveau : porte de validation inchangée, test F de `validation_gate.significantly_better` inchangé. Aucune famille n'est imposée : la liste vient de l'orientation."""
-from validation_gate import read_criteria, reasons, significantly_better
+from validation_gate import automatic_noise, read_criteria, reasons, significantly_better
 
 VERSION = "1.1.0"          # 1.1.0 : état de preuve par famille et conclusion à trois états (compatible, incompatibilité démontrée, données insuffisantes) ; sélection inchangée
 # Causes qui signifient « les données ne permettent pas de conclure » (et non « le modèle est mauvais ») : aucune n'est un seuil nouveau, elles reprennent les avertissements bloquants de la porte de validation.
@@ -38,7 +38,8 @@ def compare(payload):
     limits = ("maximumRmse", "maximumResidualLagOne")
     if not isinstance(payload, dict) or not {"trials", "families", *limits} <= payload.keys() <= {"trials", "families", "noise", *limits}:
         raise ValueError("fit_comparison_mapping")
-    noise = payload.get("noise")            # profil du bruit de palier (validation_gate.noise_profile) : critère de résidus du protocole W9 ; absent = critère historique
+    # profil du bruit de palier (W9b adopté) : absent = calculé automatiquement sur les paliers des deux essais ; None = critère historique ; sinon {lagOne, samples}
+    noise = payload["noise"] if "noise" in payload else automatic_noise(payload["trials"]) if isinstance(payload["trials"], dict) else None
     if noise is not None and not (isinstance(noise, dict) and noise.keys() == {"lagOne", "samples"}):
         raise ValueError("fit_comparison_mapping")
     families = payload["families"]

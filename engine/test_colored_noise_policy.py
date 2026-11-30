@@ -10,10 +10,11 @@ import test_integrator as T
 
 class ColoredNoisePolicy(unittest.TestCase):
     def tearDown(self):
-        fopdt.COLORED_NOISE_POLICY = "white"
+        fopdt.COLORED_NOISE_POLICY = "effective_dof"
 
-    def test_default_policy_is_white_and_changes_nothing(self):
-        self.assertEqual(fopdt.COLORED_NOISE_POLICY, "white")
+    def test_default_policy_is_the_adopted_effective_dof_and_white_remains_available(self):
+        self.assertEqual(fopdt.COLORED_NOISE_POLICY, "effective_dof")
+        fopdt.COLORED_NOISE_POLICY = "white"
         self.assertEqual(fopdt.autocorrelation_inflation(0.9), 1.0)
         self.assertEqual(fopdt.blocking_warnings(["correlated_residuals"]), {"correlated_residuals"})
 

@@ -61,14 +61,28 @@ class ScenarioPipeline(unittest.TestCase):
         """CONSTAT (pas une approbation) : l'erreur est proche du bruit (0,0044 bar pour 0,003) mais les résidus restent autocorrélés parce que le procédé
         vrai est d'ordre 4 et non linéaire ; la borne de blancheur (Ljung, 99 %) est dépassée par le FOPDT (0,42) et le SOPDT (0,18) pour une borne de 0,105.
         Le manifeste du scénario annonce `intent: accepted` : cet écart entre l'intention du scénario et le verdict de la porte est à arbitrer au LOT 4."""
+        import validation_gate
         default = dict(maximumRmse=self.criteria["maximumRmse"], maximumResidualLagOne=self.criteria["maximumResidualLagOne"])
+        # Critère de résidus HISTORIQUE (blancheur seule) : constat d'origine inchangé.
+        validation_gate.NOISE_AWARE_RESIDUALS = False
+        try:
+            verdict = call("assess_model", dict(family="FOPDT", trials=TRIALS, **default))["assessment"]
+            self.assertFalse(verdict["accepted"])
+            self.assertEqual(verdict["reasons"], ["validation_residuals"])
+            comparison = call("compare_models", dict(trials=TRIALS, **default))
+            self.assertIsNone(comparison["selected"])
+            for family in ("FOPDT", "SOPDT"):
+                self.assertEqual(comparison["candidates"][family]["rejectionReasons"], ["validation_residuals"])
+        finally:
+            validation_gate.NOISE_AWARE_RESIDUALS = True
+        # Critère ADOPTÉ (W9b, G1) : la corrélation des résidus est comparée à celle du bruit mesuré sur le palier (400 points, lag 0,04). Le FOPDT (0,42) reste refusé ;
+        # le SOPDT (0,18, soit 0,141 en échelle de Fisher contre un seuil de 0,149) n'excède pas significativement le bruit et est accepté : cet écart était à arbitrer (LOT 9).
         verdict = call("assess_model", dict(family="FOPDT", trials=TRIALS, **default))["assessment"]
         self.assertFalse(verdict["accepted"])
-        self.assertEqual(verdict["reasons"], ["validation_residuals"])
         comparison = call("compare_models", dict(trials=TRIALS, **default))
-        self.assertIsNone(comparison["selected"])
-        for family in ("FOPDT", "SOPDT"):
-            self.assertEqual(comparison["candidates"][family]["rejectionReasons"], ["validation_residuals"])
+        self.assertEqual(comparison["candidates"]["FOPDT"]["rejectionReasons"], ["validation_residuals"])
+        self.assertEqual(comparison["candidates"]["SOPDT"]["rejectionReasons"], [])
+        self.assertEqual(comparison["selected"], "SOPDT")
 
     def test_the_human_declared_criterion_accepts_the_model_and_the_engine_still_refuses_without_proof(self):
         self.assertTrue(self.accepted["assessment"]["accepted"])
