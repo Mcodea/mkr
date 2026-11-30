@@ -62,7 +62,7 @@ class UncertaintyPublicationTests(unittest.TestCase):
         u = out["uncertainty"]
         self.assertEqual(u["basis"], "profile_likelihood_99")
         low, high = u["delayIntervalSeconds"]
-        self.assertLessEqual(low, 2.5 + 1e-9); self.assertGreaterEqual(high, 2.5 - 1e-9)
+        self.assertLessEqual(low, 2.5 + 0.075 + 1e-9); self.assertGreaterEqual(high, 2.5 - 0.075 - 1e-9)       # données sans bruit : résolution de la grille (cadence / 10)
         self.assertAlmostEqual(u["equivalentStandardErrors"]["delaySeconds"], max((high - low) / 4, 1e-12), places=12)
         self.assertEqual(u["equivalentStandardErrors"]["tauSeconds"], 0.0)
 
