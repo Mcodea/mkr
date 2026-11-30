@@ -93,8 +93,17 @@ def main():
     parser.add_argument("--count", type=int, default=COUNT)
     options = parser.parse_args()
     todo = [(f, L, s, nz, d, i) for i in range(START, START + options.count) for f in FAMILIES for L in LENGTHS for s in SNRS for nz, _ in NOISES for d in DISTURBANCES]
-    print(len(todo), "cas", flush=True)
-    with mp.Pool(4) as pool, open(options.out, "w", encoding="utf-8") as handle:
+    done = set()
+    if Path(options.out).exists():                         # reprise après interruption du conteneur : cas déjà calculés ignorés (aucun effet sur les résultats)
+        for line in Path(options.out).read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+                done.add((r["family"], r["length"], r["snr"], r["noise"], r["disturbance"], r["index"]))
+            except (ValueError, KeyError):
+                pass
+    todo = [t for t in todo if t not in done]
+    print(len(todo), "cas restants", flush=True)
+    with mp.Pool(4) as pool, open(options.out, "a", encoding="utf-8") as handle:
         for n, row in enumerate(pool.imap_unordered(job, todo, chunksize=16), 1):
             handle.write(json.dumps(row, default=float) + "\n")
             if n % 10000 == 0:
