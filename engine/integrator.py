@@ -6,6 +6,14 @@ import numpy as np
 from fopdt import delay_interval, delay_warnings, diagnostics, read_trials, residual_lag_bound
 
 
+class TailRefusal(ValueError):
+    """Refus de la règle de queue : `state` distingue l'incompatibilité démontrée (`incompatible`) de l'absence de preuve (`insufficient_data`)."""
+
+    def __init__(self, state):
+        super().__init__("fit_integrator_tail")
+        self.state = state
+
+
 def profile_delay(times, observed):
     """Maximize explained sum of squares over every active-sample interval."""
     def suffix(values):
@@ -56,8 +64,9 @@ def identify(payload):
     expected_sign = math.copysign(1, gain * training.amplitude)
     # Règle de queue (W3, protocole v2 adopté) : preuve statistique d'une pente finale encore non nulle sans ralentissement démontré (erreur-type robuste à
     # l'autocorrélation). L'ancienne règle (variation de queue > 4 x tolérance saisie) n'est conservée que comme avertissement.
-    if integrating_evidence(training.times, training.observations, delay, expected_sign, rule="no_slowdown")["state"] != "admissible":
-        raise ValueError("fit_integrator_tail")
+    evidence = integrating_evidence(training.times, training.observations, delay, expected_sign, rule="no_slowdown")
+    if evidence["state"] != "admissible":
+        raise TailRefusal(evidence["state"])
     warnings = []
     if expected_sign * tail_change(training) <= 4 * payload["pvTolerance"]:
         warnings.append("integrator_tail_below_tolerance")

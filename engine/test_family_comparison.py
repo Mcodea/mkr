@@ -54,6 +54,29 @@ class FamilyComparisonTests(unittest.TestCase):
             fc.compare(flat)
         self.assertEqual(str(caught.exception), "fit_step")
 
+    def test_three_state_conclusion_separates_incompatibility_from_missing_data(self):
+        # un essai court : aucune famille ne peut être jugée adéquate ni démontrée incompatible -> données insuffisantes, jamais « aucun modèle ne convient »
+        ok = fc.compare(payload("integrating", ["Integrateur", "FOPDT"]))
+        self.assertEqual(ok["conclusion"], "supported")
+        self.assertEqual(ok["candidates"]["Integrateur"]["evidence"]["state"], "adequate")
+        bad = payload("self", ["FOPDT", "SOPDT"]); bad["maximumRmse"] = 1e-9
+        out = fc.compare(bad)
+        self.assertEqual(out["conclusion"], "all_incompatible")             # inadéquation MESURÉE sur la validation indépendante pour chaque famille
+        self.assertTrue(all(c["evidence"]["state"] == "incompatible" for c in out["candidates"].values()))
+        settled = fc.compare(payload("self", ["Integrateur", "FOPDT"]))
+        self.assertIn(settled["candidates"]["Integrateur"]["evidence"]["state"], ("incompatible", "insufficient_data"))   # la queue de l'intégrateur le dit via l'état de R3
+        self.assertEqual(settled["conclusion"], "supported")                # FOPDT est retenu
+
+    def test_evidence_mapping_is_deterministic(self):
+        rep = lambda lag: dict(validation=dict(residualLagOne=lag))
+        self.assertEqual(fc.evidence(rep(0.1), [])["state"], "adequate")
+        self.assertEqual(fc.evidence(rep(0.1), ["validation_rmse"])["state"], "incompatible")
+        self.assertEqual(fc.evidence(rep(None), ["validation_residuals"])["state"], "insufficient_data")      # corrélation indéterminée : pas de preuve d'inadéquation
+        self.assertEqual(fc.evidence(rep(0.9), ["validation_residuals"])["state"], "incompatible")
+        self.assertEqual(fc.evidence(rep(0.1), ["parameter_bound"])["state"], "insufficient_data")
+        self.assertEqual(fc.evidence(rep(0.1), ["short_horizon", "validation_rmse"])["state"], "incompatible")   # une inadéquation mesurée prime
+        self.assertEqual(fc.evidence(None, ["not_applicable:fit_integrator_tail"], "insufficient_data")["state"], "insufficient_data")
+
     def test_inputs_are_validated_and_the_operation_is_served(self):
         for bad in (dict(payload("self", ["FOPDT"])), dict(payload("self", ["FOPDT", "FOPDT"])), dict(payload("self", ["FOPDT", "Broida"])), {"trials": {}}):
             with self.assertRaises(ValueError):

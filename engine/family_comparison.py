@@ -4,7 +4,9 @@ Généralise la règle de `model_comparison.compare` (« ordre le plus bas accep
 aucun seuil nouveau : porte de validation inchangée, test F de `validation_gate.significantly_better` inchangé. Aucune famille n'est imposée : la liste vient de l'orientation."""
 from validation_gate import read_criteria, reasons, significantly_better
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"          # 1.1.0 : état de preuve par famille et conclusion à trois états (compatible, incompatibilité démontrée, données insuffisantes) ; sélection inchangée
+# Causes qui signifient « les données ne permettent pas de conclure » (et non « le modèle est mauvais ») : aucune n'est un seuil nouveau, elles reprennent les avertissements bloquants de la porte de validation.
+INSUFFICIENT_CAUSES = {"parameter_bound", "short_horizon", "fast_pole_resolution", "ill_conditioned"}
 ORDER = ("Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT")           # nombre de paramètres croissant : 2, 3, 3, 4 (à nombre égal, FOPDT d'abord : on ne monte que sur amélioration significative)
 
 
@@ -18,6 +20,18 @@ def _fit(family):
     else:
         from sopdt import identify
     return identify
+
+
+def evidence(report, rejection, error_state=None):
+    """État de preuve d'une famille : `adequate` (aucun motif de rejet), `incompatible` (inadéquation MESURÉE sur l'essai de validation indépendant), `insufficient_data`
+    (rejet dû à l'absence de moyen de conclure : paramètre en borne, essai court, mauvaise résolution, corrélation résiduelle indéterminée, famille non applicable)."""
+    if error_state is not None:
+        return dict(state=error_state, causes=list(rejection))
+    if not rejection:
+        return dict(state="adequate", causes=[])
+    lag = report["validation"]["residualLagOne"] if report else None
+    measured = [c for c in rejection if c in ("validation_rmse", "integrator_validation_tail") or (c == "validation_residuals" and lag is not None)]
+    return dict(state="incompatible" if measured else "insufficient_data", causes=list(rejection))
 
 
 def compare(payload):
@@ -39,10 +53,12 @@ def compare(payload):
             if not code.startswith(("fit_", "csv_")) or code in ("fit_mapping", "fit_time", "fit_data", "fit_tolerance", "fit_window", "fit_independence", "fit_amplitude", "fit_step", "fit_baseline", "fit_response"):
                 raise                                # un défaut de DONNÉES est commun à toutes les familles : on ne le masque pas en « famille non applicable »
             candidates[name] = dict(validationRmse=None, validationResidualLagOne=None, samples=None, warnings=[], rejectionReasons=["not_applicable:" + code], fitVersion=None)
+            candidates[name]["evidence"] = evidence(None, candidates[name]["rejectionReasons"], getattr(error, "state", "insufficient_data"))
             continue
         validation = report["validation"]
         candidates[name] = dict(validationRmse=validation["rmse"], validationResidualLagOne=validation["residualLagOne"], samples=validation["samples"],
                                 warnings=report["warnings"], rejectionReasons=reasons(report, criteria), fitVersion=report["algorithmVersion"])
+        candidates[name]["evidence"] = evidence(report, candidates[name]["rejectionReasons"])
     accepted = [name for name in families if not candidates[name]["rejectionReasons"]]
     tests = {}
     if not accepted:
@@ -56,5 +72,11 @@ def compare(payload):
             tests[f"{selected}->{challenger}"] = test
             if better:
                 selected, decision = challenger, "significantly_better_higher_order"
-    return dict(algorithmVersion=VERSION, selected=selected, decision=decision, families=families, candidates=candidates, criteria=criteria, holdoutTests=tests,
+    if selected is not None:
+        conclusion = "supported"
+    elif any(c["evidence"]["state"] == "insufficient_data" for c in candidates.values()):
+        conclusion = "insufficient_data"                      # au moins une famille n'a pas pu être jugée : on n'affirme pas qu'aucune ne convient
+    else:
+        conclusion = "all_incompatible"                       # toutes ont été jugées et sont démontrées inadéquates sur l'essai de validation
+    return dict(algorithmVersion=VERSION, conclusion=conclusion, selected=selected, decision=decision, families=families, candidates=candidates, criteria=criteria, holdoutTests=tests,
                 report=reports.get(selected) if selected else None)
