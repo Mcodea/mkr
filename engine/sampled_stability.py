@@ -94,3 +94,28 @@ def analyze(numerator, denominator, delay, h, controller):
     td, tf = controller.get("tdSeconds", 0.0) or 0.0, controller.get("filterSeconds", 0.0) or 0.0
     radii = {scheme: spectral_radius(numerator, denominator, delay, h, kp, ti, td, tf, scheme) for scheme in SCHEMES}
     return dict(algorithmVersion=VERSION, stable=all(r < 1.0 - EPSILON for r in radii.values()), spectralRadius=max(radii.values()), radii=radii)
+
+
+def sensitivity_peak(numerator, denominator, delay, h, controller, scheme, points=6000):
+    """Ms de la boucle ÉCHANTILLONNÉE d'un procédé LTI quelconque (y compris intégrateur) : max |1 / (1 + C(z) G(z))| sur le cercle unité, G(z) = C (zI - Phi)^-1 (Gamma_b z^-m + Gamma_a z^-(m+1))
+    (même discrétisation exacte que la stabilité ; régulateur de `sampled_loop.controller_response`). Pour un FOPDT il coïncide avec `sampled_loop.peak_sensitivity` (test)."""
+    from sampled_loop import controller_response
+    a, b, c = _state_space(numerator, denominator)
+    n = a.shape[0]
+    m = int(math.floor(delay / h + 1e-12))
+    f = max(delay - m * h, 0.0)
+    if f < 1e-12 * h:
+        f = 0.0
+    phi = linalg.expm(a * h)
+    gamma_b = _gamma(a, b, h - f)[:, 0]
+    gamma_a = (_gamma(a, b, h)[:, 0] - gamma_b) if f > 0 else np.zeros(n)
+    w = np.linspace(math.pi / h / points, math.pi / h, points)
+    z = np.exp(1j * w * h)
+    resolvent = np.linalg.solve(z[:, None, None] * np.eye(n)[None, :, :] - phi[None, :, :], np.broadcast_to(np.ones((1, n, 1)), (points, n, 1)))   # (zI - Phi)^-1 · 1
+    # (zI - Phi)^-1 (v) pour v = gamma_b z^-m + gamma_a z^-(m+1) : résolution directe point par point (n est petit)
+    vector = (gamma_b[None, :] * z[:, None] ** (-m) + gamma_a[None, :] * z[:, None] ** (-(m + 1)))[:, :, None]
+    plant = (c[None, :, :] @ np.linalg.solve(z[:, None, None] * np.eye(n)[None, :, :] - phi[None, :, :], vector))[:, 0, 0]
+    del resolvent
+    td, tf = controller.get("tdSeconds", 0.0) or 0.0, controller.get("filterSeconds", 0.0) or 0.0
+    loop = controller_response(controller["kp"], controller["tiSeconds"], td, tf, h, z, scheme) * plant
+    return float(np.max(1.0 / np.abs(1.0 + loop)))

@@ -132,6 +132,9 @@ def calculate(payload):
     optional = {"controllerPeriodSeconds"}          # execution period of the controller block, when the user knows it (LOT 0b, P0-3c)
     if not isinstance(payload, dict) or not required <= payload.keys() <= required | optional:
         raise ValueError("recommend_input")
+    if isinstance(payload, dict) and payload.get("family") == "IntegrateurInertie":
+        from recommend_ipdt import calculate as calculate_ipdt          # intégrateur avec inertie : module dédié (stabilité exacte échantillonnée)
+        return calculate_ipdt(payload)
     controller_period = payload.get("controllerPeriodSeconds")
     if controller_period is not None and (not _number(controller_period) or controller_period <= 0):
         raise ValueError("recommend_input")

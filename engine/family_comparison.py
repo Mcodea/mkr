@@ -5,12 +5,14 @@ aucun seuil nouveau : porte de validation inchangée, test F de `validation_gate
 from validation_gate import read_criteria, reasons, significantly_better
 
 VERSION = "1.0.0"
-ORDER = ("Integrateur", "FOPDT", "SOPDT")           # nombre de paramètres croissant : 2, 3, 4
+ORDER = ("Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT")           # nombre de paramètres croissant : 2, 3, 3, 4 (à nombre égal, FOPDT d'abord : on ne monte que sur amélioration significative)
 
 
 def _fit(family):
     if family == "Integrateur":
         from integrator import identify
+    elif family == "IntegrateurInertie":
+        from ipdt import identify
     elif family == "FOPDT":
         from fopdt import identify
     else:

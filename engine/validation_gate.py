@@ -52,7 +52,7 @@ def assessment(report, criteria):
     return dict(algorithmVersion=VERSION, accepted=not found, reasons=found, criteria=criteria)
 
 
-FAMILIES = ("FOPDT", "SOPDT", "Integrateur", "BroidaFOPDT")
+FAMILIES = ("FOPDT", "SOPDT", "Integrateur", "IntegrateurInertie", "BroidaFOPDT")
 
 
 def assess(payload):
@@ -67,6 +67,8 @@ def assess(payload):
         from sopdt import identify
     elif payload["family"] == "Integrateur":
         from integrator import identify
+    elif payload["family"] == "IntegrateurInertie":
+        from ipdt import identify
     else:
         from broida import identify
     report = identify(payload["trials"])
