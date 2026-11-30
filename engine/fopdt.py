@@ -228,6 +228,33 @@ def diagnostics(step, gain, response):
     )
 
 
+# Politique de bruit coloré (protocole W9b) : "white" = historique (erreurs-types retenues dès que les résidus sont corrélés) ; "effective_dof" = erreurs-types publiées malgré des
+# résidus corrélés, multipliées par racine(n / n_eff), n_eff = n (1 - rho) / (1 + rho) (degrés de liberté effectifs d'un AR(1), Bretherton et al. 1999).
+COLORED_NOISE_POLICY = "white"
+MAX_RHO = 0.95
+
+
+def autocorrelation_inflation(lag):
+    """n / n_eff pour une corrélation de rang un `lag` (1 si négative, indéterminée ou politique « white »)."""
+    if COLORED_NOISE_POLICY != "effective_dof" or lag is None or lag <= 0:
+        return 1.0
+    rho = min(lag, MAX_RHO)
+    return (1 + rho) / (1 - rho)
+
+
+def blocking_warnings(warnings):
+    """Avertissements qui interdisent de publier des erreurs-types."""
+    ignored = {"delay_onset_uncertainty"} | ({"correlated_residuals"} if COLORED_NOISE_POLICY == "effective_dof" else set())
+    return set(warnings) - ignored
+
+
+def inflate_errors(errors, lag):
+    if errors is None:
+        return None
+    factor = math.sqrt(autocorrelation_inflation(lag))
+    return {k: v * factor for k, v in errors.items()}
+
+
 def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
     """Local iid residual error plus the propagated uncertainty of the measured baseline (the step instant stays conditional)."""
     correlation = diagnostics["residualLagOne"]
@@ -235,7 +262,7 @@ def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
         warnings.append("correlated_residuals")
     # The onset interval is an exogenous uncertainty published as delayIntervalSeconds; it does not
     # invalidate the local residual errors, which stay conditional on the measured step instant.
-    if set(warnings) - {"delay_onset_uncertainty"} or correlation is None:
+    if blocking_warnings(warnings) or correlation is None:
         return None
 
     amplitude = gain * step.amplitude
@@ -269,8 +296,8 @@ def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
         shift = gram_inverse @ (jacobian.T @ np.ones(len(step.times)))
         covariance = covariance + ((step.baseline_noise / scale) ** 2 / step.baseline_samples) * np.outer(shift, shift)
     standard = np.sqrt(np.diag(covariance))
-    return dict(gain=float(standard[0]) * abs(scale / step.amplitude),
-                tauSeconds=float(standard[1]) * tau, delaySeconds=float(standard[2]) * tau)
+    return inflate_errors(dict(gain=float(standard[0]) * abs(scale / step.amplitude),
+                               tauSeconds=float(standard[1]) * tau, delaySeconds=float(standard[2]) * tau), correlation)
 
 
 GRUBBS_ALPHA = 0.01                    # refus bilatéral de 1 % par essai d'une ligne de base gaussienne indépendante (même convention de 99 % que Ljung, LJUNG_Z_99)

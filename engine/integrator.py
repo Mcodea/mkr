@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import fopdt
 from fopdt import delay_interval, delay_warnings, diagnostics, read_trials, residual_lag_bound
 
 
@@ -79,13 +80,14 @@ def identify(payload):
     if train_fit["residualLagOne"] is not None and abs(train_fit["residualLagOne"]) > residual_lag_bound(len(training.times)):
         warnings.append("correlated_residuals")
     errors = None
-    if set(warnings) - {"delay_onset_uncertainty"} == set() and train_fit["residualLagOne"] is not None:
+    if not fopdt.blocking_warnings(warnings) and train_fit["residualLagOne"] is not None:
         from model_drift import numerical_errors
         errors = numerical_errors(training, ("gain", "delaySeconds"), dict(gain=gain, delaySeconds=delay),
                                   lambda v: np.maximum(training.times - v[1], 0))
+        errors = fopdt.inflate_errors(errors, train_fit["residualLagOne"])
     # Incertitude par profil de vraisemblance à 99 % (étude W8 v2, adoptée) : c'est elle, et non les erreurs-types locales (souvent non publiées), qui alimente la boîte d'incertitude du réglage.
     try:
-        profile = profile_interval(training, 0.99)
+        profile = profile_interval(training, 0.99, fopdt.autocorrelation_inflation(train_fit["residualLagOne"]))
     except (ValueError, ArithmeticError, np.linalg.LinAlgError, IndexError):             # champ auxiliaire : son échec ne doit jamais faire échouer l'identification
         profile = None
         warnings.append("uncertainty_profile_unavailable")
@@ -99,7 +101,7 @@ def identify(payload):
                 training=train_fit, validation=diagnostics(validation, gain, np.maximum(validation.times - delay, 0)))
 
 
-def profile_interval(step, level=0.95):
+def profile_interval(step, level=0.95, inflation=1.0):
     """Intervalle de confiance de PROFIL (rapport de vraisemblance, résidus blancs) du retard d'un intégrateur pur, protocole `protocole-incertitude-integrateur.md`.
     Modèle y = b + g A (t - θ)+ avec b, g ajustés par moindres carrés conditionnellement à θ ; la ligne de base b est estimée avec les échantillons d'avant l'échelon (observation
     pondérée par leur nombre : l'incertitude de b déplace le début de la rampe). Retards admis : SSE(θ) <= SSE_min (1 + t²/ddl), t quantile de Student bilatéral, ddl = n + n_base - 3.
@@ -138,9 +140,9 @@ def profile_interval(step, level=0.95):
         return None
     df = n + n_base - 3
     best = int(np.argmin(sse))
-    critical = sse[best] * (1 + stats.t.ppf(0.5 + level / 2, df) ** 2 / df)
+    critical = sse[best] * (1 + inflation * stats.t.ppf(0.5 + level / 2, df) ** 2 / df)       # inflation = n / n_eff (autocorrélation des résidus, protocole W9b)
     inside = np.flatnonzero((sse <= critical) | (np.arange(len(sse)) == best))              # le minimum appartient toujours à l'intervalle
     low, high = float(grid[inside[0]]), float(grid[inside[-1]])
     sigma2 = sse[best] / df
-    errors = [math.sqrt(sigma2 * a11 / det[i]) / abs(step.amplitude) for i in (best, int(inside[-1]))]       # (A^-1)[g, g] = a11 / det
+    errors = [math.sqrt(inflation * sigma2 * a11 / det[i]) / abs(step.amplitude) for i in (best, int(inside[-1]))]       # (A^-1)[g, g] = a11 / det
     return low, high, float(grid[best]), max(errors)

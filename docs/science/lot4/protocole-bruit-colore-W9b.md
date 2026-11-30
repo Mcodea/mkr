@@ -1,0 +1,14 @@
+# Protocole pré-enregistré — bruit coloré, itération 2 (W9b) : critère de résidus G1 + incertitude corrigée de l'autocorrélation — v1.0, 2026-11-30, AVANT toute exécution sur ces données
+
+Motif : W9 (`resultats-bruit-colore-W9.md`) a montré que G1 rend la porte utilisable sous bruit AR(1) (couverture 0 % → 100 %) mais que ses 19 recommandations inaptes (0,8 %, borne supérieure 1,2 %) proviennent d'une **incertitude trop étroite** : l'intervalle de profil de l'intégrateur et les erreurs-types locales supposent des résidus blancs (et celles-ci sont retenues quand les résidus sont corrélés : le réglage se fait alors sur le modèle nominal). Correction pré-enregistrée (politique « effective_dof », `fopdt.COLORED_NOISE_POLICY`) : (i) les erreurs-types locales sont **publiées malgré** l'avertissement `correlated_residuals`, multipliées par √(n/n_eff), n_eff = n(1 − ρ̂)/(1 + ρ̂), ρ̂ = corrélation de rang un des résidus d'estimation, bornée à 0,95, inflation = 1 si ρ̂ ≤ 0 (degrés de liberté effectifs d'un AR(1) : Bretherton, Widmann, Dymnikov, Wallace & Bladé 1999, J. Climate 12:1990-2009) ; (ii) l'intervalle de profil de l'intégrateur utilise la statistique SSE(θ) ≤ SSE_min (1 + (n/n_eff) t²/ddl) et l'erreur-type de pente inflatée de la même façon. Aucune autre règle ne change.
+## Bras (mêmes essais ; chaîne « aide » de F3 ; réglage guidé tel que dans l'application)
+**G0** porte actuelle, politique « white » ; **G1** porte avec profil de bruit (W9), politique « white » ; **G1E** porte avec profil de bruit **et** politique « effective_dof ».
+## Données : indices 18000–18029, grille de W9 (6 procédés × L ∈ {5, 8} × SNR ∈ {50, 200} × bruit {blanc, AR 0,5, AR 0,9} × palier {20, 100} points par essai × 30 tirages = 4 320 cas ; tolérance du banc 5 σ comme W9).
+## Critères (figés ; Clopper-Pearson 95 % ; différences appariées par bootstrap 95 %)
+- **K1′ sécurité** : inaptes parmi les recommandations de G1E : borne supérieure ≤ 1 % **sur tous les cas** et **sur les seuls cas AR(1)**.
+- **K2′ non-régression, bruit blanc, palier 100** : (inaptes G1E − G0) : borne supérieure ≤ +0,5 point ; (couverture G1E − G0) : borne inférieure ≥ −1 point.
+- **K3′ bénéfice sous bruit AR(1), palier 100** : (couverture G1E − G0) : borne inférieure ≥ +10 points.
+- **Information sans critère** : G1 contre G1E (effet isolé de la correction) ; couverture et inaptes par famille et par bruit ; refus par cause.
+**Décision** : si K1′–K3′ sont satisfaits, G1E est adopté : critère de résidus G1 (profil de bruit publié et utilisé par la porte) **et** politique « effective_dof » par défaut ; sinon rien n'est modifié par défaut et le résultat est publié. Aucun seuil n'est modifié après lecture ; une troisième itération exigerait un nouveau protocole et de nouveaux indices.
+## Limites
+Synthétique ; bruit gaussien AR(1) ; l'approximation du n_eff d'un AR(1) suppose que l'autocorrélation des résidus est celle du bruit ; aucune donnée réelle.

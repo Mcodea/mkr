@@ -9,6 +9,7 @@ import math
 import numpy as np
 from scipy.optimize import least_squares
 
+import fopdt
 from fopdt import delay_interval, delay_warnings, diagnostics, read_trials, residual_lag_bound
 
 VERSION = "1.0.0"
@@ -73,10 +74,11 @@ def identify(payload):
     if train_fit["residualLagOne"] is not None and abs(train_fit["residualLagOne"]) > residual_lag_bound(len(training.times)):
         warnings.append("correlated_residuals")
     errors = None
-    if set(warnings) - {"delay_onset_uncertainty"} == set() and train_fit["residualLagOne"] is not None:
+    if not fopdt.blocking_warnings(warnings) and train_fit["residualLagOne"] is not None:
         from model_drift import numerical_errors
         errors = numerical_errors(training, ("gain", "tauSeconds", "delaySeconds"), dict(gain=gain, tauSeconds=tau, delaySeconds=delay),
                                   lambda v: basis(training.times, v[1], v[2]))
+        errors = fopdt.inflate_errors(errors, train_fit["residualLagOne"])
     return dict(algorithmVersion=VERSION, gain=gain, tauSeconds=tau, standardErrors=errors, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
                 tauLowerSeconds=low, tauUpperSeconds=horizon, delayUpperSeconds=horizon / 2, warnings=warnings, training=train_fit,
                 validation=diagnostics(validation, gain, basis(validation.times, tau, delay)))
