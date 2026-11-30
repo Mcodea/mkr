@@ -120,10 +120,18 @@ def calculate(payload):
         notes.append("half_rule_lag_not_above_delay")
     elif tau > delay:
         notes.append("pid_lag_exceeds_delay")
+    performance = None
+    try:
+        controller = chosen["controller"]
+        performance = dict(recommended=rec.closed_loop_performance(gain, 1.0, None, effective, controller, integrating=True, inertia=tau))
+        performance["recommended"]["noiseToControlGain"] = rec.noise_to_control_gain(gain, 1.0, None, effective, controller, sample, integrating=True, inertia=tau)
+        notes.append("performance_is_nominal_without_actuator_limits")
+    except ValueError:
+        notes.append("performance_simulation_failed_recommended")
     return rec._plain(dict(algorithmVersion=VERSION, decision="recommended", objective=objective, maximumPeakSensitivity=limit, family=FAMILY,
                 structure=chosen["controller"]["structure"], recommendation=chosen, uncertaintyCoverageSigma=rec.COVERAGE if errors is not None else None,
                 uncertaintyQuantified=quantified, processVariationPercent=variation, effectiveDelaySeconds=effective, samplePeriodSeconds=sample,
-                modelReduction=reduction, optimized=None, optimizedPid=None, performance=None,
+                modelReduction=reduction, optimized=None, optimizedPid=None, performance=performance,
                 derivativeFilterRatio=ratio if chosen["controller"]["tdSeconds"] > 0 else None,
                 alternatives=rec._alternatives(evaluated, chosen), warnings=notes, qualification="model_based_unqualified",
                 references=["Skogestad 2003, doi:10.1016/S0959-1524(02)00062-8", "Astrom & Hagglund 2006, Advanced PID Control"]))

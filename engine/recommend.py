@@ -609,7 +609,7 @@ def _pid_peak(kp, ti, td, tf, process):
     return float((1 / np.abs(1 + loop)).max())
 
 
-def noise_to_control_gain(gain, tau1, tau2, delay, controller, sample, integrating=False):
+def noise_to_control_gain(gain, tau1, tau2, delay, controller, sample, integrating=False, inertia=None):
     """RMS gain from white measurement noise to the controller output, C S = C / (1 + C P) (Astrom and Hagglund 2006, noise sensitivity),
     over the band 0 .. pi / Ts of the sampled loop: for a measurement noise of standard deviation sigma the output standard deviation is
     about sigma times this gain (aliasing and the sample-and-hold are ignored). `delay` is the total (effective) dead time."""
@@ -617,20 +617,20 @@ def noise_to_control_gain(gain, tau1, tau2, delay, controller, sample, integrati
     w = np.linspace(math.pi / sample / 20000, math.pi / sample, 20000)
     s = 1j * w
     c = kp * (1 + 1 / (ti * s) + (td * s / (tf * s + 1) if td > 0 else 0))
-    p = gain / s if integrating else gain / (tau1 * s + 1)
+    p = (gain / (s * (inertia * s + 1)) if inertia else gain / s) if integrating else gain / (tau1 * s + 1)
     if tau2 and not integrating:
         p = p / (tau2 * s + 1)
     p = p * np.exp(-s * delay)
     return float(np.sqrt(np.mean(np.abs(c / (1 + c * p)) ** 2)))
 
 
-def closed_loop_performance(gain, tau1, tau2, delay, controller, horizon_multiple=40.0, resolution=400.0, integrating=False):
+def closed_loop_performance(gain, tau1, tau2, delay, controller, horizon_multiple=40.0, resolution=400.0, integrating=False, inertia=None):
     """Nominal closed-loop criteria from an explicit time simulation (Euler, delay buffer, no actuator limit):
     set-point step (unit, P and I on the error, D on the measurement) and load-disturbance step at the plant input (unit, set-point 0).
     Returns IAE, ISE, ITAE, overshoot (percent of the step), 2 % settling time, and the high-frequency controller gain Kp (1 + Td / Tf)."""
     kp, ti, td, tf = controller["kp"], controller["tiSeconds"], controller["tdSeconds"], controller["filterSeconds"]
-    lags = [] if integrating else [tau1] + ([tau2] if tau2 else [])
-    scale = max(ti, delay, 0.0 if integrating else tau1)
+    lags = [inertia] if integrating and inertia else ([] if integrating else [tau1] + ([tau2] if tau2 else []))      # `inertia` : intégrateur avec constante de temps K/(s(τs+1))
+    scale = max(ti, delay, 0.0 if integrating and not inertia else (inertia if integrating else tau1))
     dt = min(scale / resolution, (min(lags) / 10.0) if lags else scale, (delay / 20.0) if delay > 0 else scale, (tf / 5.0) if tf > 0 else scale)
     horizon = horizon_multiple * scale
     steps = int(min(horizon / dt, 1.5e6))
@@ -640,7 +640,7 @@ def closed_loop_performance(gain, tau1, tau2, delay, controller, horizon_multipl
         n_delay = int(round(delay / dt))
         buffer = [0.0] * (n_delay + 1)
         head = 0
-        states = [0.0] * max(len(lags), 1)
+        states = [0.0] * (2 if integrating and inertia else max(len(lags), 1))
         integral = yf = 0.0
         iae = ise = itae = peak = peak_mv = 0.0
         last_outside = 0.0
@@ -661,7 +661,10 @@ def closed_loop_performance(gain, tau1, tau2, delay, controller, horizon_multipl
             buffer[head] = u + load
             head = (head + 1) % len(buffer)
             delayed = buffer[head]                        # sample written n_delay steps ago (ring of length n_delay + 1)
-            if integrating:
+            if integrating and inertia:
+                states[0] += dt * (gain * delayed - states[0]) / inertia          # vitesse filtrée par l'inertie
+                states[1] += dt * states[0]                                        # puis intégrée
+            elif integrating:
                 states[0] += dt * gain * delayed
             else:
                 states[0] += dt * (gain * delayed - states[0]) / lags[0]

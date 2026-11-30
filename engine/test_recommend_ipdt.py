@@ -102,6 +102,27 @@ class RecommendIpdt(unittest.TestCase):
         declared = rec.calculate({**BASE, "standardErrors": None, "processVariationPercent": 10})          # une variation déclarée borne l'incertitude : le réglage redevient possible
         self.assertEqual(declared["decision"], "recommended")
 
+    def test_closed_loop_performance_matches_the_exact_linear_response(self):
+        # référence indépendante : boucle LTI sans retard, réponse indicielle exacte (scipy.signal) du PI en série avec K/(s(τs+1))
+        from scipy import signal
+        gain, tau = 0.02, 30.0
+        c = dict(kp=3.0, tiSeconds=120.0, tdSeconds=0.0, filterSeconds=0.0)
+        perf = rec.closed_loop_performance(gain, 1.0, None, 0.0, c, integrating=True, inertia=tau)
+        num_c, den_c = [c["kp"] * c["tiSeconds"], c["kp"]], [c["tiSeconds"], 0.0]                         # kp (1 + 1/(Ti s))
+        plant_num, plant_den = [gain], [tau, 1.0, 0.0]
+        open_num, open_den = np.polymul(num_c, plant_num), np.polymul(den_c, plant_den)
+        closed = signal.TransferFunction(open_num, np.polyadd(open_den, open_num))
+        t = np.linspace(0, perf["horizonSeconds"], 200001)
+        _, y = signal.step(closed, T=t)
+        iae = float(np.trapezoid(np.abs(1 - y), t))
+        self.assertAlmostEqual(perf["setpointStep"]["iae"] / iae, 1.0, delta=0.02)
+        self.assertGreater(perf["setpointStep"]["overshootPercent"], 0.0)
+
+    def test_recommendation_carries_a_simulated_performance(self):
+        out = rec.calculate(BASE)
+        self.assertIn("recommended", out["performance"])
+        self.assertTrue(out["performance"]["recommended"]["curves"]["setpoint"]["seconds"])
+
     def test_unsupported_second_pole_rejected(self):
         with self.assertRaises(ValueError):
             rec.calculate({**BASE, "secondTauSeconds": 3.0})
