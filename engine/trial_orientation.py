@@ -62,7 +62,7 @@ def _acquisition(declared, plateau_clean, step_found):
     return dict(mode="closed_loop", evidence="command_not_constant_after_step", proof="possible")
 
 
-def _dynamics(t, y, base, base_t, acquisition):
+def _dynamics(t, y, base, base_t, acquisition, policy="v2"):
     """Dynamique à preuve positive. base = valeurs de la ligne de base avant l'échelon ; t, y = après l'échelon."""
     n = len(y)
     s_base = float(np.std(base, ddof=1))
@@ -101,7 +101,13 @@ def _dynamics(t, y, base, base_t, acquisition):
     if drift <= SETTLING_BAND * response:
         out.update(category="self_regulating", reason="settled_tail")
         return out
-    if abs(s1) > crit * se1 and abs(s2) > crit * se2 and s1 * s2 > 0 and abs(s1 - s2) <= crit * math.hypot(se1, se2):
+    if policy == "v3":
+        # protocole F3 : preuve statistique d'une pente finale encore non nulle sans ralentissement démontré (erreur-type robuste à l'autocorrélation ; R3 adopté en W3 v2)
+        from tail_test import integrating_evidence
+        if integrating_evidence(np.asarray(t, float), np.asarray(y, float), 0.0, math.copysign(1.0, float(np.mean(y[q2])) - base_mean), True, "no_slowdown")["state"] == "admissible":
+            out.update(category="integrating", reason="constant_slope")
+            return out
+    elif abs(s1) > crit * se1 and abs(s2) > crit * se2 and s1 * s2 > 0 and abs(s1 - s2) <= crit * math.hypot(se1, se2):
         out.update(category="integrating", reason="constant_slope")
         return out
     out["reason"] = "noise_too_high_to_settle" if abs(s2) <= crit * se2 else "slope_not_constant_or_not_settled"
@@ -131,7 +137,7 @@ def _adequacy(times, inputs, outputs, i, delta, mv_tolerance, base, dyn):
                 baselineOutlierP=fopdt.grubbs_p_value(excursion / s_base, len(base)) if s_base > 0 else None)
 
 
-def _families(acquisition, dynamics):
+def _families(acquisition, dynamics, policy="v2"):
     """Table de règles : chaque ligne repose sur une précondition DÉJÀ codée dans le moteur. Aucune famille n'est imposée quand l'état est indéterminé."""
     mode, category = acquisition["mode"], dynamics["category"]
     if mode == "closed_loop":
@@ -140,10 +146,15 @@ def _families(acquisition, dynamics):
         return dict(plausible=[], advice=["apply_a_clean_command_step"], reason="no_clean_step")
     if category == "self_regulating":
         return dict(plausible=["FOPDT", "SOPDT"], advice=["compare_automatically_on_independent_validation"], reason="settled_tail")
+    if policy == "v3" and category == "integrating":
+        return dict(plausible=["Integrateur", "IntegrateurInertie", "FOPDT"], primary="Integrateur", advice=["extend_the_trial_to_confirm", "compare_automatically_on_independent_validation"], reason="constant_slope")
     if category == "integrating":
         # une pente constante sur un essai court n'exclut pas un procédé autorégulant très lent : FOPDT reste plausible, la comparaison sur l'essai indépendant et un essai plus long tranchent
         return dict(plausible=["Integrateur", "FOPDT"], primary="Integrateur", advice=["extend_the_trial_to_confirm", "compare_automatically_on_independent_validation"], reason="constant_slope")
     reason = dynamics["reason"]
+    if policy == "v3" and reason in ("noise_too_high_to_settle", "slope_not_constant_or_not_settled", "no_significant_response", "too_few_samples", "baseline_not_stationary"):
+        # AIDE, pas condition : dynamique indéterminée en boucle ouverte -> les quatre familles sont examinées par la porte de validation et la comparaison, sans qu'aucune soit imposée
+        return dict(plausible=["Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT"], advice=["compare_automatically_on_independent_validation", "extend_the_trial"], reason=reason, examinedBecauseUndetermined=True)
     advice = {"too_few_samples": ["extend_the_trial"], "no_significant_response": ["apply_a_larger_step_or_wait_longer", "reduce_measurement_noise"],
               "noise_too_high_to_settle": ["reduce_measurement_noise", "apply_a_larger_step"], "slope_not_constant_or_not_settled": ["extend_the_trial"],
               "baseline_not_stationary": ["wait_for_a_steady_baseline_before_the_step"]}.get(reason, ["extend_the_trial"])
@@ -152,7 +163,10 @@ def _families(acquisition, dynamics):
 
 def orient(payload):
     """Opération IPC `orient_trial` : {trial: source (mêmes champs que identify_fopdt), mvTolerance}."""
-    if not isinstance(payload, dict) or payload.keys() != {"trial", "mvTolerance"}:
+    if not isinstance(payload, dict) or not {"trial", "mvTolerance"} <= payload.keys() <= {"trial", "mvTolerance", "policy"}:
+        raise ValueError("fit_mapping")
+    policy = payload.get("policy", "v2")
+    if policy not in ("v2", "v3"):
         raise ValueError("fit_mapping")
     mv = payload["mvTolerance"]
     if type(mv) not in (float, int) or not 1e-100 <= mv <= 1e100:
@@ -165,11 +179,11 @@ def orient(payload):
             raise
         acquisition = _acquisition(declared, False, False)
         dyn = dict(category="undetermined", reason="no_clean_step", slopes=None, standardErrors=None, response=None, responseSignificant=None, confidence=CONFIDENCE)
-        return dict(algorithmVersion=VERSION, acquisition=acquisition, dynamics=dyn, adequacy=None, families=_families(acquisition, dyn))
+        return dict(algorithmVersion=VERSION, acquisition=acquisition, dynamics=dyn, adequacy=None, families=_families(acquisition, dyn, policy))
     plateau = inputs[i:]
     clean = bool(np.max(np.abs(plateau - float(np.mean(plateau)))) <= mv and abs(delta) > EXCITATION_MULTIPLE * mv)
     acquisition = _acquisition(declared, clean, True)
     base = outputs[:i]
     t, y = times[i:] - times[i], outputs[i:]
-    dyn = _dynamics(t, y, base, times[:i], acquisition) if len(base) >= 4 else dict(category="undetermined", reason="too_few_samples", slopes=None, standardErrors=None, response=None, responseSignificant=None, confidence=CONFIDENCE)
-    return dict(algorithmVersion=VERSION, acquisition=acquisition, dynamics=dyn, adequacy=_adequacy(times, inputs, outputs, i, delta, mv, base, dyn), families=_families(acquisition, dyn))
+    dyn = _dynamics(t, y, base, times[:i], acquisition, policy) if len(base) >= 4 else dict(category="undetermined", reason="too_few_samples", slopes=None, standardErrors=None, response=None, responseSignificant=None, confidence=CONFIDENCE)
+    return dict(algorithmVersion=VERSION, acquisition=acquisition, dynamics=dyn, adequacy=_adequacy(times, inputs, outputs, i, delta, mv, base, dyn), families=_families(acquisition, dyn, policy), policy=policy)

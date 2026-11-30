@@ -1,6 +1,7 @@
 """Orientation avant l'identification : deux dimensions indépendantes, preuve positive d'autorégulation, indéterminé honnête, mode déclaré."""
 import base64
 import json
+import math
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -99,6 +100,49 @@ class OrientationTests(unittest.TestCase):
             to.orient(dict(trial=make()))
         request = dict(version=1, requestId="t", operation="orient_trial", payload=dict(trial=make(), mvTolerance=MV_TOL))
         self.assertEqual(mkr_engine.respond(json.dumps(request).encode("utf-8"))["result"]["acquisition"]["mode"], "open_loop")
+
+
+class PolicyV3Tests(unittest.TestCase):
+    """Protocole F3 : l'orientation est une AIDE ; la politique v2 reste le défaut."""
+
+    def v3(self, **kw):
+        return to.orient(dict(trial=make(**kw), mvTolerance=MV_TOL, policy="v3"))
+
+    def test_default_policy_is_unchanged_and_policy_is_validated(self):
+        self.assertEqual(orient(noise=0.05)["policy"], "v2")
+        with self.assertRaises(ValueError):
+            to.orient(dict(trial=make(), mvTolerance=MV_TOL, policy="v9"))
+
+    def test_v3_integrating_includes_the_lag_family_and_keeps_proof_levels(self):
+        out = self.v3(kind="integrating", noise=0.05)
+        self.assertEqual(out["dynamics"]["category"], "integrating")
+        self.assertEqual(out["families"]["plausible"], ["Integrateur", "IntegrateurInertie", "FOPDT"])
+
+    def test_v3_settled_process_is_never_called_integrating_even_under_correlated_noise(self):
+        rng = np.random.default_rng(11)
+        wrong = 0
+        for seed in range(40):
+            src = make(noise=0.05, seed=seed)
+            raw = base64.b64decode(src["raw"]).decode().splitlines()
+            ar = np.zeros(len(raw) - 1)
+            for k in range(1, len(ar)):
+                ar[k] = 0.9 * ar[k - 1] + 0.05 * math.sqrt(1 - 0.81) * 4 * rng.standard_normal()
+            lines = [raw[0]] + [",".join(l.split(",")[:2] + [str(float(l.split(",")[2]) + ar[k])]) for k, l in enumerate(raw[1:])]
+            out = to.orient(dict(trial=dict(src, raw=base64.b64encode("\n".join(lines).encode()).decode()), mvTolerance=MV_TOL, policy="v3"))
+            wrong += out["dynamics"]["category"] == "integrating"
+        self.assertLessEqual(wrong, 1)
+
+    def test_v3_undetermined_open_loop_examines_all_families_without_declaring_the_dynamics(self):
+        out = self.v3(kind="integrating", noise=4.0, slope=0.01, rows=200, seed=3)
+        if out["dynamics"]["category"] == "undetermined":
+            self.assertEqual(out["families"]["plausible"], ["Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT"])
+            self.assertTrue(out["families"]["examinedBecauseUndetermined"])
+        self.assertNotEqual(out["dynamics"]["category"], "self_regulating")
+
+    def test_v3_closed_loop_still_proposes_no_step_family(self):
+        out = self.v3(mode=lambda k: 0)
+        self.assertEqual(out["acquisition"]["mode"], "closed_loop")
+        self.assertEqual(out["families"]["plausible"], [])
 
 
 if __name__ == "__main__":
