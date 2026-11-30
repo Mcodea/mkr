@@ -493,6 +493,10 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         // The integrator has no time constant: its error is zero by construction (the engine requires it).
         object? errors = model.StandardErrors is { } e
             ? new { gain = e.Gain, tauSeconds = family == ModelFamily.Integrateur ? 0.0 : e.TauSeconds, delaySeconds = e.DelaySeconds } : null;
+        // Integrator path (study W8 v2): the uncertainty box comes from the 99 % profile-likelihood interval, published for every accepted trial; local standard errors are
+        // often withheld (blocking warnings) and a nominal-only tuning was unsafe in 8 % of the cases (16 % at low SNR).
+        if (family == ModelFamily.Integrateur && model.Uncertainty is { EquivalentStandardErrors: { } u })
+            errors = new { gain = u.Gain, tauSeconds = 0.0, delaySeconds = u.DelaySeconds };
         var payload = new
         {
             family = family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), gain = model.Gain,

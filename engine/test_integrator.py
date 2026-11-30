@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import unittest
 
 import numpy as np
+from scipy import stats
 
 from integrator import identify, profile_delay
 
@@ -53,6 +54,19 @@ class IntegratorTests(unittest.TestCase):
             self.assertLessEqual(error, np.linalg.norm(y - fitted) + 1e-12)
 
 
+class UncertaintyPublicationTests(unittest.TestCase):
+    def test_identify_publishes_profile_uncertainty_with_equivalent_standard_errors(self):
+        def ramp(t):
+            return -0.12 * max(t - 2.5, 0)
+        out = identify(dict(training=source(1, 2, ramp, cadence=0.75), validation=source(2, -1.5, ramp), mvTolerance=0.01, pvTolerance=0.01))
+        u = out["uncertainty"]
+        self.assertEqual(u["basis"], "profile_likelihood_99")
+        low, high = u["delayIntervalSeconds"]
+        self.assertLessEqual(low, 2.5 + 1e-9); self.assertGreaterEqual(high, 2.5 - 1e-9)
+        self.assertAlmostEqual(u["equivalentStandardErrors"]["delaySeconds"], max((high - low) / 4, 1e-12), places=12)
+        self.assertEqual(u["equivalentStandardErrors"]["tauSeconds"], 0.0)
+
+
 class ProfileIntervalTests(unittest.TestCase):
     def step(self, noise, seed, delay=6.0, slope=0.1, rows=120, base=20):
         from fopdt import read_step
@@ -64,6 +78,28 @@ class ProfileIntervalTests(unittest.TestCase):
         lines = ["ts,mv,pv"] + [f"{(start + timedelta(seconds=float(s))).isoformat()},{a},{b}" for s, a, b in zip(t, u, pv)]
         src = dict(raw=base64.b64encode("\n".join(lines).encode()).decode(), delimiter=",", timeColumn="ts", mvColumn="mv", pvColumn="pv")
         return read_step(src, 0.01, max(4 * noise, 1e-3))
+
+    def test_closed_form_matches_direct_weighted_least_squares(self):
+        from integrator import profile_interval
+        for seed in range(5):
+            step = self.step(0.4, 700 + seed)
+            low, high, best, se = profile_interval(step, 0.99)
+            n_base, n = int(step.baseline_samples), len(step.times)
+            cadence = float(np.median(np.diff(step.times)))
+            grid = np.arange(0.0, float(step.times[-1]) / 2, max(cadence / 10, float(step.times[-1]) / 2 / 4000))
+            sse = []
+            for theta in grid:                                                 # référence indépendante : moindres carrés pondérés directs
+                x = np.maximum(step.times - theta, 0.0)
+                design = np.vstack(([1.0, 0.0], np.column_stack((np.ones(n), x))))
+                target = np.concatenate(([step.baseline], step.observations))
+                w = np.sqrt(np.concatenate(([float(n_base)], np.ones(n))))
+                beta = np.linalg.lstsq(design * w[:, None], target * w, rcond=None)[0]
+                sse.append(float(np.sum(((target - design @ beta) * w) ** 2)) + (n_base - 1) * step.baseline_noise ** 2)
+            sse = np.array(sse); df = n + n_base - 3
+            crit = sse.min() * (1 + stats.t.ppf(0.995, df) ** 2 / df)
+            inside = np.flatnonzero(sse <= crit)
+            self.assertAlmostEqual(low, grid[inside[0]], places=9); self.assertAlmostEqual(high, grid[inside[-1]], places=9)
+            self.assertAlmostEqual(best, grid[int(np.argmin(sse))], places=9)
 
     def test_noise_free_interval_is_tight_around_the_true_delay(self):
         from integrator import profile_interval

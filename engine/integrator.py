@@ -83,8 +83,15 @@ def identify(payload):
         from model_drift import numerical_errors
         errors = numerical_errors(training, ("gain", "delaySeconds"), dict(gain=gain, delaySeconds=delay),
                                   lambda v: np.maximum(training.times - v[1], 0))
-    return dict(algorithmVersion="1.2.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
-                standardErrors=errors, delayUpperSeconds=horizon / 2, warnings=warnings,
+    # Incertitude par profil de vraisemblance à 99 % (étude W8 v2, adoptée) : c'est elle, et non les erreurs-types locales (souvent non publiées), qui alimente la boîte d'incertitude du réglage.
+    profile = profile_interval(training, 0.99)
+    uncertainty = None
+    if profile is not None:
+        low, high, _, gain_error = profile
+        uncertainty = dict(basis="profile_likelihood_99", delayIntervalSeconds=[low, high], gainStandardError=gain_error,
+                           equivalentStandardErrors=dict(gain=gain_error, tauSeconds=0.0, delaySeconds=max((high - low) / 2 / 2.0, 1e-12)))
+    return dict(algorithmVersion="1.3.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
+                standardErrors=errors, uncertainty=uncertainty, delayUpperSeconds=horizon / 2, warnings=warnings,
                 training=train_fit, validation=diagnostics(validation, gain, np.maximum(validation.times - delay, 0)))
 
 
@@ -92,36 +99,44 @@ def profile_interval(step, level=0.95):
     """Intervalle de confiance de PROFIL (rapport de vraisemblance, résidus blancs) du retard d'un intégrateur pur, protocole `protocole-incertitude-integrateur.md`.
     Modèle y = b + g A (t - θ)+ avec b, g ajustés par moindres carrés conditionnellement à θ ; la ligne de base b est estimée avec les échantillons d'avant l'échelon (observation
     pondérée par leur nombre : l'incertitude de b déplace le début de la rampe). Retards admis : SSE(θ) <= SSE_min (1 + t²/ddl), t quantile de Student bilatéral, ddl = n + n_base - 3.
-    Retourne (borne basse, borne haute, retard estimé, erreur-type de la pente au retard le plus défavorable de l'intervalle) ; None si le calcul est impossible."""
+    Calcul en forme fermée (sommes cumulées, équations normales 2 x 2) : O(n + grille). Retourne (borne basse, borne haute, retard estimé, erreur-type de la pente au retard le plus
+    défavorable de l'intervalle) ; None si le calcul est impossible."""
     from scipy import stats
     n_base = int(step.baseline_samples)
     n = len(step.times)
     if n < 10 or n_base < 3:
         return None
-    t, y = step.times, step.observations
+    t, y = np.asarray(step.times, float), np.asarray(step.observations, float)
     cadence = float(np.median(np.diff(t)))
-    grid = np.arange(0.0, float(t[-1]) / 2, cadence / 10)
-    fixed = (n_base - 1) * step.baseline_noise ** 2                # dispersion des échantillons d'avant l'échelon, indépendante de θ
-    sse = np.empty(len(grid)); cond = []
-    for i, theta in enumerate(grid):
-        x = np.maximum(t - theta, 0.0)
-        design = np.column_stack((np.ones(n), x))
-        weights = np.concatenate(([float(n_base)], np.ones(n)))                           # pseudo-observation de la ligne de base (x = 0)
-        augmented = np.vstack((np.array([[1.0, 0.0]]), design))
-        target = np.concatenate(([step.baseline], y))
-        w = np.sqrt(weights)
-        beta, *_ = np.linalg.lstsq(augmented * w[:, None], target * w, rcond=None)
-        residual = (target - augmented @ beta) * w
-        sse[i] = float(np.dot(residual, residual)) + fixed
-        cond.append((beta, augmented * w[:, None]))
+    half = float(t[-1]) / 2
+    grid = np.arange(0.0, half, max(cadence / 10, half / 4000))
+    # sommes suffixes sur t > θ (t est croissant)
+    start = np.searchsorted(t, grid, side="right")
+    def suffix(values):
+        return np.concatenate((np.cumsum(values[::-1])[::-1], [0.0]))
+    count, s_t, s_y, s_ty = (n - start).astype(float), suffix(t)[start], suffix(y)[start], suffix(t * y)[start]
+    s_tt = suffix(t * t)[start]
+    sx = s_t - count * grid                                      # sum x
+    sxx = s_tt - 2 * grid * s_t + count * grid ** 2              # sum x^2
+    sxy = s_ty - grid * s_y                                      # sum x y
+    sy_all, syy_all = float(np.sum(y)), float(np.dot(y, y))
+    w = float(n_base)                                            # pseudo-observation (x = 0, y = baseline, poids n_base)
+    # équations normales du problème augmenté : [[w + n, sx], [sx, sxx]] [b, g] = [w y0 + sum y, sxy]
+    a11, a12, a22 = w + n, sx, sxx
+    r1, r2 = w * step.baseline + sy_all, sxy
+    det = a11 * a22 - a12 ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        b = (r1 * a22 - a12 * r2) / det
+        g = (a11 * r2 - a12 * r1) / det
+        sse = w * step.baseline ** 2 + syy_all - (b * r1 + g * r2) + (n_base - 1) * step.baseline_noise ** 2
+    sse = np.where(np.isfinite(sse) & (det > 0), sse, np.inf)
+    if not np.any(np.isfinite(sse)):
+        return None
     df = n + n_base - 3
     best = int(np.argmin(sse))
     critical = sse[best] * (1 + stats.t.ppf(0.5 + level / 2, df) ** 2 / df)
     inside = np.flatnonzero(sse <= critical)
     low, high = float(grid[inside[0]]), float(grid[inside[-1]])
     sigma2 = sse[best] / df
-    errors = []
-    for index in (best, int(inside[-1])):
-        covariance = sigma2 * np.linalg.inv(cond[index][1].T @ cond[index][1])
-        errors.append(math.sqrt(covariance[1, 1]) / abs(step.amplitude))
+    errors = [math.sqrt(sigma2 * a11 / det[i]) / abs(step.amplitude) for i in (best, int(inside[-1]))]       # (A^-1)[g, g] = a11 / det
     return low, high, float(grid[best]), max(errors)

@@ -19,10 +19,14 @@ public sealed record BroidaEvidence(double Crossing28Seconds, double Crossing40S
     // Added with Broïda 1.2.0 (levels for the chart markers). Optional: studies recorded before it deserialize with null and draw no level lines.
     double? BaselinePv = null, double? Crossing28Pv = null, double? Crossing40Pv = null);
 
+/// <summary>Incertitude par profil de vraisemblance (W8 v2) : intervalle de confiance à 99 % du retard et erreurs-types équivalentes pour la boîte d'incertitude du réglage.</summary>
+public sealed record IntegratorUncertainty(string Basis, double[] DelayIntervalSeconds, double GainStandardError, FitStandardErrors EquivalentStandardErrors);
+
 public sealed record IdentificationResult(string AlgorithmVersion, double Gain, double? TauSeconds, double DelaySeconds,
     double? TauLowerSeconds, double? TauUpperSeconds, double DelayUpperSeconds, string[] Warnings,
     FitDiagnostics Training, FitDiagnostics Validation, FitStandardErrors? StandardErrors = null,
-    double? SecondTauSeconds = null, BroidaEvidence? BroidaEvidence = null, double[]? DelayIntervalSeconds = null)
+    double? SecondTauSeconds = null, BroidaEvidence? BroidaEvidence = null, double[]? DelayIntervalSeconds = null,
+    IntegratorUncertainty? Uncertainty = null)
 {
     /// <summary>
     /// Conservative delay for tuning: the MV step happened between the last unchanged sample and the first
