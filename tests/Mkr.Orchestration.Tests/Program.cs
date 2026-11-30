@@ -421,6 +421,16 @@ Check("orientation: acquisition mode and dynamics are two separate lines; an und
     return lines[0].Contains("boucle ouverte") && lines[1].Contains("indéterminée") && text.Contains("Aucune famille de modèle n'est imposée") && text.Contains("bruit") && text.Contains("échelon plus ample");
 });
 
+Check("orientation: an undetermined open-loop trial may EXAMINE several families (aid, not a condition) without declaring the dynamics or imposing one", () =>
+{
+    var examined = new TrialOrientation(new AcquisitionOrientation("open_loop", "clean_command_step", "probable"), new DynamicsOrientation("undetermined", "noise_too_high_to_settle"),
+        new AdequacyOrientation(true, 300, 8.0, 0.1), new FamilyOrientation(new[] { "Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT" }, null,
+            new[] { "compare_automatically_on_independent_validation", "extend_the_trial" }, "noise_too_high_to_settle", true));
+    var text = OrientationText.Describe(examined);
+    var lines = text.Split('\n');
+    return lines[1].Contains("indéterminée") && text.Contains("aucune famille n'est imposée") && text.Contains("Intégrateur avec inertie") && !text.Contains("IntegrateurInertie") && !text.Contains("core.");
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

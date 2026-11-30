@@ -77,7 +77,7 @@ def case(family, length, snr, noise, disturbance, index):
     r1n = tail_test.integrating_evidence(step.times, step.observations, delay, sign, False)
     r3 = tail_test.integrating_evidence(step.times, step.observations, delay, sign, True, rule="no_slowdown")        # candidate du protocole v2
     row.update(r1=r1["state"], r1n=r1n["state"], r1_reason=r1["reason"], r3=r3["state"], r3_reason=r3["reason"])
-    row["r2"] = trial_orientation.orient(dict(trial=source, mvTolerance=ro.MV_TOL))["dynamics"]["category"]
+    row["r2"] = trial_orientation.orient(dict(trial=source, mvTolerance=ro.MV_TOL, policy="v2"))["dynamics"]["category"]
     return row
 
 

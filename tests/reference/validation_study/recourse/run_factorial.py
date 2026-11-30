@@ -112,7 +112,7 @@ def run_case(family, length, snr, index):
     row["A1"] = conclude("Integrateur" if "Integrateur" in reports and not rejections["Integrateur"] else None)
     # Orientation (une seule fois)
     try:
-        orient = trial_orientation.orient(dict(trial=source_t, mvTolerance=MV_TOL))
+        orient = trial_orientation.orient(dict(trial=source_t, mvTolerance=MV_TOL, policy="v2"))
         plausible = list(orient["families"]["plausible"])
         row["orientation"] = dict(mode=orient["acquisition"]["mode"], category=orient["dynamics"]["category"], reason=orient["dynamics"]["reason"], plausible=plausible)
     except ValueError as error:

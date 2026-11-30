@@ -10,7 +10,7 @@ public sealed record DynamicsOrientation(string Category, string Reason);
 
 public sealed record AdequacyOrientation(bool ExcitationSufficient, int SamplesAfterStep, double? ResponseOverNoise, double? DeadTimeOverDuration);
 
-public sealed record FamilyOrientation(IReadOnlyList<string> Plausible, string? Primary, IReadOnlyList<string> Advice, string Reason);
+public sealed record FamilyOrientation(IReadOnlyList<string> Plausible, string? Primary, IReadOnlyList<string> Advice, string Reason, bool ExaminedBecauseUndetermined = false);
 
 /// <summary>What the engine says about a trial BEFORE the identification (`orient_trial`, protocol protocole-orientation-identification). An aid: nothing is imposed, nothing is a safety authorisation.</summary>
 public sealed record TrialOrientation(AcquisitionOrientation Acquisition, DynamicsOrientation Dynamics, AdequacyOrientation? Adequacy, FamilyOrientation Families);
@@ -34,11 +34,17 @@ public static class OrientationText
             lines.Add(Loc.T("core.orient_adequation", a.SamplesAfterStep, string.Join(" ", warnings)).TrimEnd());
         }
         var advice = string.Join(" ", o.Families.Advice.Select(code => Loc.T("core.orient_conseil_" + code)));
+        var names = string.Join(", ", o.Families.Plausible.Select(FamilyName));
         lines.Add(o.Families.Plausible.Count == 0
             ? Loc.T("core.orient_aucune_famille", advice)
-            : Loc.T("core.orient_familles", string.Join(", ", o.Families.Plausible), advice));
+            : o.Families.ExaminedBecauseUndetermined
+                ? Loc.T("core.orient_familles_examinees", names, advice)
+                : Loc.T("core.orient_familles", names, advice));
         return string.Join(Environment.NewLine, lines);
     }
+
+    /// <summary>Readable family name for the user (the engine uses technical identifiers).</summary>
+    public static string FamilyName(string family) => family == "IntegrateurInertie" ? Loc.T("core.famille_integrateur_inertie") : family;
 
     public static readonly string[] Modes = ["open_loop", "closed_loop", "undetermined"];
     public static readonly string[] Proofs = ["declared", "probable", "possible", "none"];

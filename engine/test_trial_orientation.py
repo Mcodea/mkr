@@ -28,7 +28,8 @@ def make(kind="self", noise=0.05, seed=1, rows=400, ts=1.0, base_rows=20, step=5
 
 
 def orient(**kw):
-    return to.orient(dict(trial=make(**kw), mvTolerance=MV_TOL))
+    # politique v2 (bloquante) : le comportement d'origine reste testé tel quel ; la politique v3 adoptée (défaut) a ses propres tests ci-dessous
+    return to.orient(dict(trial=make(**kw), mvTolerance=MV_TOL, policy="v2"))
 
 
 class OrientationTests(unittest.TestCase):
@@ -108,7 +109,8 @@ class PolicyV3Tests(unittest.TestCase):
     def v3(self, **kw):
         return to.orient(dict(trial=make(**kw), mvTolerance=MV_TOL, policy="v3"))
 
-    def test_default_policy_is_unchanged_and_policy_is_validated(self):
+    def test_default_policy_is_v3_and_policy_is_validated(self):
+        self.assertEqual(to.orient(dict(trial=make(noise=0.05), mvTolerance=MV_TOL))["policy"], "v3")
         self.assertEqual(orient(noise=0.05)["policy"], "v2")
         with self.assertRaises(ValueError):
             to.orient(dict(trial=make(), mvTolerance=MV_TOL, policy="v9"))

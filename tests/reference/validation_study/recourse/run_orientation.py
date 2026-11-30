@@ -68,7 +68,7 @@ def e1_case(family, length, snr, index):
     pv = 50.0 + clean + sigma * rng.standard_normal(n)
     source = csv_source(0, ts, u, pv)
     v1 = response_class.classify(dict(trial=source, mvTolerance=MV_TOL))
-    v2 = trial_orientation.orient(dict(trial=source, mvTolerance=MV_TOL))
+    v2 = trial_orientation.orient(dict(trial=source, mvTolerance=MV_TOL, policy="v2"))
     truth = "integrating" if family in INTEGRATING else "self_regulating"
     settled = None if asymptote is None else bool(abs(float(clean[-1]) - asymptote) <= 0.05 * abs(asymptote))
     return dict(exp="E1", family=family, length=length, snr=snr, index=index, truth=truth, settled=settled, v1=v1["category"], v1_reason=v1["reason"], v2=v2["dynamics"]["category"],
@@ -122,7 +122,7 @@ def e2_case(family, variant, index):
             if not math.isfinite(y) or abs(y) > 1e6:
                 return dict(exp="E2", family=family, variant=variant, index=index, skipped="loop_diverged")
     manual = {"open_manual": 1, "closed_auto": 0}.get(variant)
-    out = trial_orientation.orient(dict(trial=csv_source(0, ts, u, pv, manual), mvTolerance=MV_TOL))
+    out = trial_orientation.orient(dict(trial=csv_source(0, ts, u, pv, manual), mvTolerance=MV_TOL, policy="v2"))
     return dict(exp="E2", family=family, variant=variant, index=index, mode=out["acquisition"]["mode"], proof=out["acquisition"]["proof"], evidence=out["acquisition"]["evidence"])
 
 

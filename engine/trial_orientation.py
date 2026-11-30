@@ -62,7 +62,7 @@ def _acquisition(declared, plateau_clean, step_found):
     return dict(mode="closed_loop", evidence="command_not_constant_after_step", proof="possible")
 
 
-def _dynamics(t, y, base, base_t, acquisition, policy="v2"):
+def _dynamics(t, y, base, base_t, acquisition, policy="v3"):
     """Dynamique à preuve positive. base = valeurs de la ligne de base avant l'échelon ; t, y = après l'échelon."""
     n = len(y)
     s_base = float(np.std(base, ddof=1))
@@ -137,7 +137,7 @@ def _adequacy(times, inputs, outputs, i, delta, mv_tolerance, base, dyn):
                 baselineOutlierP=fopdt.grubbs_p_value(excursion / s_base, len(base)) if s_base > 0 else None)
 
 
-def _families(acquisition, dynamics, policy="v2"):
+def _families(acquisition, dynamics, policy="v3"):
     """Table de règles : chaque ligne repose sur une précondition DÉJÀ codée dans le moteur. Aucune famille n'est imposée quand l'état est indéterminé."""
     mode, category = acquisition["mode"], dynamics["category"]
     if mode == "closed_loop":
@@ -165,7 +165,7 @@ def orient(payload):
     """Opération IPC `orient_trial` : {trial: source (mêmes champs que identify_fopdt), mvTolerance}."""
     if not isinstance(payload, dict) or not {"trial", "mvTolerance"} <= payload.keys() <= {"trial", "mvTolerance", "policy"}:
         raise ValueError("fit_mapping")
-    policy = payload.get("policy", "v2")
+    policy = payload.get("policy", "v3")        # v3 adoptée (étude F3 + confirmation) ; v2 (bloquante) reste disponible pour la reproductibilité
     if policy not in ("v2", "v3"):
         raise ValueError("fit_mapping")
     mv = payload["mvTolerance"]

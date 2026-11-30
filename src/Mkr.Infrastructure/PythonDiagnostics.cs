@@ -311,7 +311,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         var plausible = fam.GetProperty("plausible").EnumerateArray().Select(x => x.GetString()!).ToArray();
         var advice = fam.GetProperty("advice").EnumerateArray().Select(x => x.GetString()!).ToArray();
         var primary = fam.TryGetProperty("primary", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() : null;
-        var orientation = new TrialOrientation(acquisition, dynamics, adequacy, new FamilyOrientation(plausible, primary, advice, Text(fam, "reason")));
+        var orientation = new TrialOrientation(acquisition, dynamics, adequacy, new FamilyOrientation(plausible, primary, advice, Text(fam, "reason"), fam.TryGetProperty("examinedBecauseUndetermined", out var ex) && ex.ValueKind == JsonValueKind.True));
         if (!OrientationText.Modes.Contains(acquisition.Mode) || !OrientationText.Proofs.Contains(acquisition.Proof) || !OrientationText.Evidences.Contains(acquisition.Evidence) ||
             !OrientationText.Categories.Contains(dynamics.Category) || !OrientationText.Reasons.Contains(dynamics.Reason) || advice.Any(code => !OrientationText.AdviceCodes.Contains(code)) ||
             (dynamics.Category != "undetermined" && acquisition.Mode != "open_loop"))

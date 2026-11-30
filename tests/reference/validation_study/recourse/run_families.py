@@ -106,7 +106,7 @@ def run_case(family, length, snr, index):
         row["B0"] = dict(selected=None, controller=None, error=str(error))
     # B1 : orientation -> comparaison des familles plausibles -> réglage
     try:
-        orient = trial_orientation.orient(dict(trial=source_t, mvTolerance=MV_TOL))
+        orient = trial_orientation.orient(dict(trial=source_t, mvTolerance=MV_TOL, policy="v2"))
         plausible = orient["families"]["plausible"]
         row["orientation"] = dict(mode=orient["acquisition"]["mode"], category=orient["dynamics"]["category"], reason=orient["dynamics"]["reason"], plausible=plausible)
         if len(plausible) >= 2:
