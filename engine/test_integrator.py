@@ -53,5 +53,34 @@ class IntegratorTests(unittest.TestCase):
             self.assertLessEqual(error, np.linalg.norm(y - fitted) + 1e-12)
 
 
+class ProfileIntervalTests(unittest.TestCase):
+    def step(self, noise, seed, delay=6.0, slope=0.1, rows=120, base=20):
+        from fopdt import read_step
+        rng = np.random.default_rng(seed)
+        t = np.arange(rows) * 1.0
+        u = np.zeros(rows); u[base:] = 2.0
+        pv = 5 + slope * 2.0 * np.maximum(t - base - delay, 0) + noise * rng.standard_normal(rows)
+        start = datetime(2026, 4, 1, tzinfo=timezone.utc)
+        lines = ["ts,mv,pv"] + [f"{(start + timedelta(seconds=float(s))).isoformat()},{a},{b}" for s, a, b in zip(t, u, pv)]
+        src = dict(raw=base64.b64encode("\n".join(lines).encode()).decode(), delimiter=",", timeColumn="ts", mvColumn="mv", pvColumn="pv")
+        return read_step(src, 0.01, max(4 * noise, 1e-3))
+
+    def test_noise_free_interval_is_tight_around_the_true_delay(self):
+        from integrator import profile_interval
+        low, high, best, se = profile_interval(self.step(0.0, 1))
+        self.assertLessEqual(low, 6.0 + 1e-9); self.assertGreaterEqual(high, 6.0 - 1e-9); self.assertLess(high - low, 0.3)
+
+    def test_interval_widens_with_noise_and_covers_the_truth_about_95_percent(self):
+        from integrator import profile_interval
+        small = np.mean([np.subtract(*profile_interval(self.step(0.05, s))[1::-1]) for s in range(8)])
+        large = np.mean([np.subtract(*profile_interval(self.step(0.8, s))[1::-1]) for s in range(8)])
+        self.assertGreater(large, small)
+        hits = 0
+        for s in range(200):
+            lo, hi, *_ = profile_interval(self.step(0.5, 100 + s))
+            hits += lo <= 6.0 <= hi
+        self.assertGreaterEqual(hits / 200, 0.88)               # nominal 95 % : tolérance d'une simulation de 200 essais et de l'approximation du profil
+
+
 if __name__ == "__main__":
     unittest.main()

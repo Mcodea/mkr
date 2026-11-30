@@ -19,3 +19,6 @@ Durée L ∈ {3, 5, 8} ; SNR ∈ {20, 50, 200} ; bruit blanc ; essais d'estimati
 
 ## 4. Limites
 Synthétique ; bruit blanc (le profil suppose des résidus blancs) ; SNR défini sur la réponse finale (un essai long dilue la dynamique initiale : cas défavorable pour le retard) ; l'IPDT et les autres familles sont hors périmètre ; aucune donnée réelle.
+
+## Addendum 1 (2026-11-30, AVANT toute exécution de l'étude) — la ligne de base entre dans le profil
+Le test unitaire du profil (écrit avant l'étude, hors critères) a montré qu'un profil **conditionnel à la ligne de base mesurée** couvre 78,5 % (au lieu de 95 %) le retard vrai : l'incertitude de la ligne de base déplace le début de la rampe. Correction de la politique U2 avant exécution : la ligne de base est ajustée avec les échantillons d'avant l'échelon (observation pondérée par leur nombre) ; le critère devient SSE(θ) ≤ SSE_min (1 + t²/ddl), ddl = n + n_base − 3 ; l'erreur-type de la pente est celle de la régression conjointe (ligne de base, pente) au retard le plus défavorable de l'intervalle. Critères V1–V3 et décision inchangés.

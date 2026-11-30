@@ -86,3 +86,42 @@ def identify(payload):
     return dict(algorithmVersion="1.2.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
                 standardErrors=errors, delayUpperSeconds=horizon / 2, warnings=warnings,
                 training=train_fit, validation=diagnostics(validation, gain, np.maximum(validation.times - delay, 0)))
+
+
+def profile_interval(step, level=0.95):
+    """Intervalle de confiance de PROFIL (rapport de vraisemblance, résidus blancs) du retard d'un intégrateur pur, protocole `protocole-incertitude-integrateur.md`.
+    Modèle y = b + g A (t - θ)+ avec b, g ajustés par moindres carrés conditionnellement à θ ; la ligne de base b est estimée avec les échantillons d'avant l'échelon (observation
+    pondérée par leur nombre : l'incertitude de b déplace le début de la rampe). Retards admis : SSE(θ) <= SSE_min (1 + t²/ddl), t quantile de Student bilatéral, ddl = n + n_base - 3.
+    Retourne (borne basse, borne haute, retard estimé, erreur-type de la pente au retard le plus défavorable de l'intervalle) ; None si le calcul est impossible."""
+    from scipy import stats
+    n_base = int(step.baseline_samples)
+    n = len(step.times)
+    if n < 10 or n_base < 3:
+        return None
+    t, y = step.times, step.observations
+    cadence = float(np.median(np.diff(t)))
+    grid = np.arange(0.0, float(t[-1]) / 2, cadence / 10)
+    fixed = (n_base - 1) * step.baseline_noise ** 2                # dispersion des échantillons d'avant l'échelon, indépendante de θ
+    sse = np.empty(len(grid)); cond = []
+    for i, theta in enumerate(grid):
+        x = np.maximum(t - theta, 0.0)
+        design = np.column_stack((np.ones(n), x))
+        weights = np.concatenate(([float(n_base)], np.ones(n)))                           # pseudo-observation de la ligne de base (x = 0)
+        augmented = np.vstack((np.array([[1.0, 0.0]]), design))
+        target = np.concatenate(([step.baseline], y))
+        w = np.sqrt(weights)
+        beta, *_ = np.linalg.lstsq(augmented * w[:, None], target * w, rcond=None)
+        residual = (target - augmented @ beta) * w
+        sse[i] = float(np.dot(residual, residual)) + fixed
+        cond.append((beta, augmented * w[:, None]))
+    df = n + n_base - 3
+    best = int(np.argmin(sse))
+    critical = sse[best] * (1 + stats.t.ppf(0.5 + level / 2, df) ** 2 / df)
+    inside = np.flatnonzero(sse <= critical)
+    low, high = float(grid[inside[0]]), float(grid[inside[-1]])
+    sigma2 = sse[best] / df
+    errors = []
+    for index in (best, int(inside[-1])):
+        covariance = sigma2 * np.linalg.inv(cond[index][1].T @ cond[index][1])
+        errors.append(math.sqrt(covariance[1, 1]) / abs(step.amplitude))
+    return low, high, float(grid[best]), max(errors)
