@@ -78,6 +78,10 @@ def calculate(payload):
     if period is not None:
         sample = float(period)
     notes += ["integrating_with_lag_simc", "sampled_loop_exact_stability_both_integral_schemes", "robustness_judged_on_the_full_model"]
+    if errors is None and variation is None:                      # étude W8-IPDT (protocole figé, politique P1 adoptée) : jamais de réglage sur le seul modèle nominal
+        return rec._plain(rec._refusal(FAMILY, objective, limit, ["uncertainty_not_quantified"],
+                          ["Refaire l'identification avec un essai plus long ou moins bruité pour que l'incertitude des paramètres soit quantifiée.",
+                           "Ou déclarer la variation du procédé (en pourcentage) pour borner l'incertitude."], notes))
     plants, quantified = _plants(gain, tau, delay, errors, variation)
     if plants is None:
         return rec._plain(rec._refusal(FAMILY, objective, limit, ["parameter_uncertainty_excludes_the_model"],

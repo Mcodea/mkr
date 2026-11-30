@@ -67,6 +67,18 @@ class UncertaintyPublicationTests(unittest.TestCase):
         self.assertEqual(u["equivalentStandardErrors"]["tauSeconds"], 0.0)
 
 
+class NoiseFreeRegression(unittest.TestCase):
+    def test_noise_free_ramp_never_makes_identification_fail(self):
+        # régression CI 18d9 : sans bruit SSE_min = 0, l'intervalle de profil était vide (IndexError -> engine_failure)
+        def ramp(t):
+            return -0.3 * max(t - 2.5, 0)
+        for cadence in (1, 0.75, 0.5):
+            out = identify(dict(training=source(5, 2, ramp, cadence), validation=source(6, -1.5, ramp, cadence), mvTolerance=0.01, pvTolerance=0.01))
+            low, high = out["uncertainty"]["delayIntervalSeconds"]
+            self.assertLessEqual(low, high)
+            self.assertLess(abs(low - 2.5), cadence / 2 + 1e-9)
+
+
 class ProfileIntervalTests(unittest.TestCase):
     def step(self, noise, seed, delay=6.0, slope=0.1, rows=120, base=20):
         from fopdt import read_step

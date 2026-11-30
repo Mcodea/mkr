@@ -90,10 +90,17 @@ class RecommendIpdt(unittest.TestCase):
         self.assertEqual(out["decision"], "refused")
 
     def test_recommendation_stable_in_independent_time_domain_simulation(self):
-        out = rec.calculate({**BASE, "standardErrors": None})
+        out = rec.calculate({**BASE, "standardErrors": dict(gain=0.0005, tauSeconds=1.0, delaySeconds=0.2)})
         c = out["recommendation"]["controller"]
         for scheme in ss.SCHEMES:
             self.assertTrue(time_domain_stable(0.02, 30.0, 5.0, 1.0, c, scheme), scheme)
+
+    def test_no_tuning_on_the_nominal_model_alone(self):
+        out = rec.calculate({**BASE, "standardErrors": None})
+        self.assertEqual((out["decision"], out["reasons"]), ("refused", ["uncertainty_not_quantified"]))
+        self.assertTrue(out["actions"])
+        declared = rec.calculate({**BASE, "standardErrors": None, "processVariationPercent": 10})          # une variation déclarée borne l'incertitude : le réglage redevient possible
+        self.assertEqual(declared["decision"], "recommended")
 
     def test_unsupported_second_pole_rejected(self):
         with self.assertRaises(ValueError):

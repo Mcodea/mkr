@@ -84,7 +84,11 @@ def identify(payload):
         errors = numerical_errors(training, ("gain", "delaySeconds"), dict(gain=gain, delaySeconds=delay),
                                   lambda v: np.maximum(training.times - v[1], 0))
     # Incertitude par profil de vraisemblance à 99 % (étude W8 v2, adoptée) : c'est elle, et non les erreurs-types locales (souvent non publiées), qui alimente la boîte d'incertitude du réglage.
-    profile = profile_interval(training, 0.99)
+    try:
+        profile = profile_interval(training, 0.99)
+    except (ValueError, ArithmeticError, np.linalg.LinAlgError, IndexError):             # champ auxiliaire : son échec ne doit jamais faire échouer l'identification
+        profile = None
+        warnings.append("uncertainty_profile_unavailable")
     uncertainty = None
     if profile is not None:
         low, high, _, gain_error = profile
@@ -129,13 +133,13 @@ def profile_interval(step, level=0.95):
         b = (r1 * a22 - a12 * r2) / det
         g = (a11 * r2 - a12 * r1) / det
         sse = w * step.baseline ** 2 + syy_all - (b * r1 + g * r2) + (n_base - 1) * step.baseline_noise ** 2
-    sse = np.where(np.isfinite(sse) & (det > 0), sse, np.inf)
+    sse = np.where(np.isfinite(sse) & (det > 0), np.maximum(sse, 0.0), np.inf)       # arrondis : jamais négatif (données sans bruit)
     if not np.any(np.isfinite(sse)):
         return None
     df = n + n_base - 3
     best = int(np.argmin(sse))
     critical = sse[best] * (1 + stats.t.ppf(0.5 + level / 2, df) ** 2 / df)
-    inside = np.flatnonzero(sse <= critical)
+    inside = np.flatnonzero((sse <= critical) | (np.arange(len(sse)) == best))              # le minimum appartient toujours à l'intervalle
     low, high = float(grid[inside[0]]), float(grid[inside[-1]])
     sigma2 = sse[best] / df
     errors = [math.sqrt(sigma2 * a11 / det[i]) / abs(step.amplitude) for i in (best, int(inside[-1]))]       # (A^-1)[g, g] = a11 / det

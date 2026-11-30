@@ -48,7 +48,15 @@ def main():
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
     todo = [(L, s, i) for i in range(START, START + COUNT) for L in LENGTHS for s in SNRS]
-    with mp.Pool(4) as pool, open(options.out, "w", encoding="utf-8") as handle:
+    done = set()
+    if Path(options.out).exists():                                  # reprise : cas déjà calculés ignorés
+        for line in Path(options.out).read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line); done.add((r["length"], r["snr"], r["index"]))
+            except (ValueError, KeyError):
+                pass
+    todo = [t for t in todo if t not in done]
+    with mp.Pool(4) as pool, open(options.out, "a", encoding="utf-8") as handle:
         for row in pool.imap_unordered(job, todo, chunksize=4):
             handle.write(json.dumps(row, default=float) + "\n")
 

@@ -364,6 +364,7 @@ public partial class GuidedTuningView : UserControl, IStepView
     {
         "parameter_uncertainty_excludes_the_model" => Loc.T("cs.l_incertitude_des_parametres_est"),
         "no_tuning_meets_the_objective_on_the_uncertainty_set" => Loc.T("cs.aucun_reglage_ne_respecte_l"),
+        "uncertainty_not_quantified" => Loc.T("cs.incertitude_non_quantifiee_refus"),
         _ => code
     };
 

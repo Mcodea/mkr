@@ -359,6 +359,7 @@
  "cs.l_analyse_de_robustesse_exige": "The robustness analysis requires the FOPDT model associated with the PI tuning.",
  "cs.l_essai_pid_exige_un": "The PID test requires a FOPDT model and the associated PI tuning.",
  "cs.l_incertitude_des_parametres_est": "the parameter uncertainty is too large: the sign of the gain or a positive time constant is no longer established.",
+ "cs.incertitude_non_quantifiee_refus": "the parameter uncertainty is not quantified (standard errors not published): no tuning is proposed on the nominal model alone.",
  "cs.l_incertitude_du_second_pole": "the uncertainty of the second pole is not propagated (gain, slow constant and delay are).",
  "cs.la_boucle_fermee_visee_est": "the target closed loop is slower than the process itself: the uncertainty requires a lot of margin.",
  "cs.la_cible_demandee_est_plus": "\nThe requested target is shorter than the process delay.",

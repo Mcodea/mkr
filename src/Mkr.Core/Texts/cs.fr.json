@@ -359,6 +359,7 @@
  "cs.l_analyse_de_robustesse_exige": "L'analyse de robustesse exige le modèle FOPDT associé au réglage PI.",
  "cs.l_essai_pid_exige_un": "L'essai PID exige un modèle FOPDT et le réglage PI associés.",
  "cs.l_incertitude_des_parametres_est": "l'incertitude des paramètres est trop grande : le signe du gain ou une constante de temps positive n'est plus établi.",
+ "cs.incertitude_non_quantifiee_refus": "l'incertitude des paramètres n'est pas quantifiée (erreurs types non publiées) : aucun réglage n'est proposé sur le seul modèle nominal.",
  "cs.l_incertitude_du_second_pole": "l'incertitude du second pôle n'est pas propagée (gain, constante lente et retard le sont).",
  "cs.la_boucle_fermee_visee_est": "la boucle fermée visée est plus lente que le procédé lui-même : l'incertitude impose beaucoup de marge.",
  "cs.la_cible_demandee_est_plus": "\nLa cible demandée est plus courte que le retard du procédé.",
