@@ -49,13 +49,14 @@ def case(family, length, snr, index):
     row["U0"] = run("U0", report["standardErrors"])
     row["U1"] = run("U1", report["standardErrors"]) if report["standardErrors"] is not None else dict(outcome="refused", reason="uncertainty_not_quantified")
     step = fopdt.read_step(source_t, MV_TOL, 3 * sigma)
-    profile = integrator.profile_interval(step)
-    if profile is None:
-        row["U2"] = dict(outcome="refused", reason="profile_unavailable")
-    else:
+    for name, level, key in (("U2", 0.95, "profile"), ("U2b", 0.99, "profile99")):          # U2b : niveau 99 % (protocole v2)
+        profile = integrator.profile_interval(step, level)
+        if profile is None:
+            row[name] = dict(outcome="refused", reason="profile_unavailable")
+            continue
         low, high, best, gain_se = profile
-        row["profile"] = dict(low=low, high=high, best=best, contains_truth=bool(low <= info["theta"] <= high))
-        row["U2"] = run("U2", dict(gain=gain_se, tauSeconds=0.0, delaySeconds=max((high - low) / 2 / COVERAGE, 1e-12)))
+        row[key] = dict(low=low, high=high, best=best, contains_truth=bool(low <= info["theta"] <= high))
+        row[name] = run(name, dict(gain=gain_se, tauSeconds=0.0, delaySeconds=max((high - low) / 2 / COVERAGE, 1e-12)))
     return row
 
 
@@ -69,7 +70,9 @@ def job(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
+    parser.add_argument("--v2", action="store_true", help="protocole v2 : indices 13000-13099")
     options = parser.parse_args()
+    start = 13000 if options.v2 else START
     out = Path(options.out)
     done = set()
     if out.exists():
@@ -78,7 +81,7 @@ def main():
                 r = json.loads(line); done.add((r["family"], r["length"], r["snr"], r["index"]))
             except (ValueError, KeyError):
                 pass
-    todo = [(f, L, s, i) for i in range(START, START + COUNT) for f in FAMILIES for L in LENGTHS for s in SNRS if (f, L, s, i) not in done]
+    todo = [(f, L, s, i) for i in range(start, start + COUNT) for f in FAMILIES for L in LENGTHS for s in SNRS if (f, L, s, i) not in done]
     print(len(todo), "cas restants", flush=True)
     with mp.Pool(4) as pool, out.open("a", encoding="utf-8") as handle:
         for n, row in enumerate(pool.imap_unordered(job, todo, chunksize=4), 1):
