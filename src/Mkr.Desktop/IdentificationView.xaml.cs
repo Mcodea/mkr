@@ -515,7 +515,8 @@ public partial class IdentificationView : UserControl, IStepView
             _ => code
         });
         var uncertainty = result.StandardErrors is { } errors
-            ? Loc.T("cs.erreurs_types_locales_conditionnelles_k", errors.Gain, study.PvUnit, study.MvUnit, errors.TauSeconds, errors.DelaySeconds)
+            ? Loc.T("cs.erreurs_types_locales_conditionnelles_k", errors.Gain, study.PvUnit, study.MvUnit, errors.TauSeconds, errors.DelaySeconds) +
+              (result.Warnings.Contains("correlated_residuals") ? " " + Loc.T("cs.erreurs_types_majorees_autocorrelation") : "")
             : Loc.T("cs.erreurs_types_locales_indisponibles");
         var gainUnit = study.Family is ModelFamily.Integrateur or ModelFamily.IntegrateurInertie
             ? $"{study.PvUnit}/({study.MvUnit}·s)" : $"{study.PvUnit}/{study.MvUnit}";

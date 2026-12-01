@@ -222,6 +222,7 @@
  "cs.erreur_voir_le_message_en": "Erreur : voir le message en bas de l’écran",
  "cs.erreurs_types_locales_conditionnelles_k": "Erreurs-types locales conditionnelles (K, τ, θ) : {0:G4} {1}/{2}, {3:G4} s, {4:G4} s.",
  "cs.erreurs_types_locales_indisponibles": "Erreurs-types locales indisponibles.",
+ "cs.erreurs_types_majorees_autocorrelation": "Elles sont majorées pour tenir compte de l'autocorrélation des résidus (degrés de liberté effectifs).",
  "cs.erreurs_types_sur_le_gain": "±{0:G2} erreurs-types sur le gain, la constante de temps et le retard",
  "cs.essai_complet": "essai complet",
  "cs.essai_de_validation": "Essai de validation : {0}",

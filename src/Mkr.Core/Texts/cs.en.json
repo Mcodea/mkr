@@ -222,6 +222,7 @@
  "cs.erreur_voir_le_message_en": "Error: see the message at the bottom of the screen",
  "cs.erreurs_types_locales_conditionnelles_k": "Conditional local standard errors (K, τ, θ): {0:G4} {1}/{2}, {3:G4} s, {4:G4} s.",
  "cs.erreurs_types_locales_indisponibles": "Local standard errors unavailable.",
+ "cs.erreurs_types_majorees_autocorrelation": "They are inflated to account for the autocorrelation of the residuals (effective degrees of freedom).",
  "cs.erreurs_types_sur_le_gain": "±{0:G2} standard errors on the gain, the time constant and the delay",
  "cs.essai_complet": "whole test",
  "cs.essai_de_validation": "Validation test: {0}",
