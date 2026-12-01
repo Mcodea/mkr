@@ -756,7 +756,7 @@
  "cs.valide_sur_lessai_independant_le": "Validé sur l’essai indépendant : le réglage et la simulation sont disponibles.",
  "cs.valide_sur_un_essai_independant": "Validé sur un essai indépendant. Les réglages restent à qualifier sur banc.",
  "cs.variation_de_sensibilite_invalide_indiquez": "Variation de sensibilité invalide : indiquez 0–50 %, avec un modèle FOPDT valide.",
- "cs.variation_du_procede_declaree": " ; variation du procédé déclarée ±{0:G3} %.",
+ "cs.variation_du_procede_declaree": " ; variation du procédé prise en compte ±{0:G3} %.",
  "cs.variation_individuelle_de_k_ou": "Variation individuelle de K, τ ou θ (7 procédés)",
  "cs.verification_annulee": "Vérification annulée.",
  "cs.verification_du_moteur_python": "Vérification du moteur Python…",
@@ -782,5 +782,6 @@
  "cs.moteur_python_incompatible_avec_le_contrat": "Moteur Python incompatible avec le contrat de l'application : {0}",
  "cs.orient_choisissez": "Choisissez l'import d'estimation, ses trois colonnes, les unités et la tolérance de la commande, puis cliquez sur « Orienter avant l'identification ».",
  "cs.orient_en_cours": "Analyse de l'essai d'estimation…",
- "cs.orient_indisponible": "Orientation indisponible : l'essai ne présente pas d'échelon exploitable ou le moteur n'a pas pu l'analyser. Rien n'est imposé."
+ "cs.orient_indisponible": "Orientation indisponible : l'essai ne présente pas d'échelon exploitable ou le moteur n'a pas pu l'analyser. Rien n'est imposé.",
+ "cs.etude_apte_a_la_regulation": "Étude enregistrée : qualité d'identification insuffisante pour la porte de validation mais APTE À LA RÉGULATION : un réglage robuste existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (±{0} %). Le réglage guidé l'utilise (aucune saisie requise). Motifs de la porte : "
 }

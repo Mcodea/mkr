@@ -50,7 +50,7 @@ public sealed record IdentificationStudy(Guid Id, Guid TrainingId, Guid Validati
     ResultDependencies? Dependencies = null)
 {
     public string Label => $"{Family} · {CalculatedAt.ToLocalTime():g} · {Id.ToString()[..8]}" +
-        (IsAcceptedForTuning ? "" : " · refusée");
+        (Assessment is { Accepted: false, Fitness.IsFitForControl: true } ? " · apte à la régulation (variation estimée)" : IsAcceptedForTuning ? "" : " · refusée");
 
     /// <summary>
     /// True only when the independent validation trial satisfied declared criteria:
@@ -59,7 +59,7 @@ public sealed record IdentificationStudy(Guid Id, Guid TrainingId, Guid Validati
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsAcceptedForTuning => Assessment is { } assessment
-        ? assessment.Accepted
+        ? assessment.Accepted || assessment.Fitness is { IsFitForControl: true }
         : Comparison?.Selected == Family.ToString();
 
     public void RequireAcceptedForTuning()
@@ -74,7 +74,17 @@ public sealed record IdentificationStudy(Guid Id, Guid TrainingId, Guid Validati
 public sealed class ModelNotAcceptedException(string message) : InvalidOperationException(message);
 
 /// <summary>Decision of the validation gate (engine/validation_gate.py) for one identified model.</summary>
-public sealed record ValidationAssessment(string AlgorithmVersion, bool Accepted, string[] Reasons, ComparisonCriteria Criteria);
+public sealed record ValidationAssessment(string AlgorithmVersion, bool Accepted, string[] Reasons, ComparisonCriteria Criteria, FitnessAssessment? Fitness = null);
+
+/// <summary>Fitness for control estimated AUTOMATICALLY from the two independent trials (study F9b, engine `fitness`): recorded with the study when the historical gate refuses only for a MEASURED model error
+/// but a robust tuning exists for the estimated variation. `EstimatedVariation` is a fraction (never typed). Identification quality (the gate) and fitness for control are distinct notions.</summary>
+public sealed record FitnessAssessment(string AlgorithmVersion, string State, double EstimatedVariation, double? RelativeError)
+{
+    public bool IsFitForControl => State == "fit_for_control" && EstimatedVariation > 0 && EstimatedVariation <= 0.5;
+
+    /// <summary>Process variation (percent) handed to the guided tuning: the estimated one, never lowered by a smaller value typed by an expert (safety criteria are not bypassed).</summary>
+    public double EffectiveVariationPercent(double? expertPercent) => Math.Max(100 * EstimatedVariation, expertPercent ?? 0);
+}
 
 public sealed record ModelCandidate(double ValidationRmse, double? ValidationResidualLagOne, string[] RejectionReasons);
 public sealed record ComparisonCriteria(double MaximumRmse, double MaximumResidualLagOne);

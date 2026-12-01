@@ -407,7 +407,10 @@ public partial class IdentificationView : UserControl, IStepView
             var studies = _workspace.Studies();
             StudyList.ItemsSource = studies;
             StudyList.SelectedItem = studies.First(item => item.Id == study.Id);
-            Message.Text = study.IsAcceptedForTuning
+            Message.Text = study.Assessment is { Accepted: false, Fitness: { IsFitForControl: true } fitness }
+                ? Loc.T("cs.etude_apte_a_la_regulation", (100 * fitness.EstimatedVariation).ToString("G3", CultureInfo.CurrentCulture)) +
+                  string.Join(", ", study.Assessment.Reasons.Select(ReasonText))
+                : study.IsAcceptedForTuning
                 ? Loc.T("cs.etude_exploratoire_enregistree")
                 : Loc.T("cs.etude_enregistree_mais_refusee_a") +
                   string.Join(", ", study.Assessment!.Reasons.Select(ReasonText)) +

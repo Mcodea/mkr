@@ -462,6 +462,18 @@ Check("family comparison: fitness for control is shown apart from identification
     return a.Contains("Aptitude à la régulation") && a.Contains("12") && a.Contains("deux notions distinctes") && !a.Contains("saisi") && b.Contains("données insuffisantes") && b.Contains("essais indépendants") && !(a + b).Contains("core.");
 });
 
+Check("fitness for control: a gate-refused study fit for control may be tuned with the ESTIMATED variation, never lowered by an expert's value; no fitness, no tuning", () =>
+{
+    var criteria = new ComparisonCriteria(0.2, 0.5);
+    var fit = new FitnessAssessment("1.2.0", "fit_for_control", 0.12, 0.08);
+    var refused = new ValidationAssessment("1.0", false, new[] { "validation_rmse" }, criteria);
+    var fitted = refused with { Fitness = fit };
+    var unfit = refused with { Fitness = new FitnessAssessment("1.2.0", "unfit", 0.6, 0.6) };
+    var tooWide = refused with { Fitness = new FitnessAssessment("1.2.0", "fit_for_control", 0.7, 0.6) };
+    return fit.IsFitForControl && Math.Abs(fit.EffectiveVariationPercent(null) - 12) < 1e-9 && Math.Abs(fit.EffectiveVariationPercent(5) - 12) < 1e-9 && Math.Abs(fit.EffectiveVariationPercent(20) - 20) < 1e-9 &&
+           !unfit.Fitness!.IsFitForControl && !tooWide.Fitness!.IsFitForControl && fitted.Fitness!.IsFitForControl && !refused.Accepted;
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

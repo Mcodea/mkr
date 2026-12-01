@@ -103,7 +103,7 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     {
         if (model.Family is not (ModelFamily.FOPDT or ModelFamily.SOPDT or ModelFamily.Integrateur))
             throw new InvalidOperationException(Loc.T("cs.le_controle_de_derive_couvre"));
-        if (!model.IsAcceptedForTuning || model.Assessment is not { } assessment)
+        if (model.Assessment is not { Accepted: true } assessment)
             throw new ModelNotAcceptedException(Loc.T("cs.seul_un_modele_accepte_a"));
         var recorded = imports.ReadImport(project.Id, trial.Id);
         if (recorded.Summary.Sha256 != trial.Sha256) throw new CsvInputException("preview_provenance");
@@ -173,6 +173,7 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         // Every study carries the validation decision; a refused study is kept for traceability but cannot be tuned.
         var (result, assessment, version) = await engine.AssessAsync(family, train, check, mvTolerance, pvTolerance, criteria, token);
         token.ThrowIfCancellationRequested();
+        assessment = await WithFitnessAsync(family, assessment, train, check, mvTolerance, pvTolerance, criteria, token);
         var libraries = await engine.GetEngineLibrariesAsync(token);
         var study = new IdentificationStudy(Guid.NewGuid(), training.Id, validation.Id, trainColumns, valColumns,
             mvUnit, pvUnit, mvTolerance, pvTolerance, DateTimeOffset.UtcNow, version, result,
@@ -182,6 +183,23 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         Audit("identification.saved", Short(study.Id),
             $"{family} sur {training.FileName} / {validation.FileName} : " + (assessment.Accepted ? Loc.T("cs.accepte") : Loc.T("cs.refuse_2") + string.Join(", ", assessment.Reasons) + ")"));
         return study;
+    }
+
+    /// <summary>Fitness for control (F9b): only when the gate refused for a measured model error (never for missing data). Estimated by the engine from the two independent trials; null when not established
+    /// (never throws: an estimate must not hide the refusal it complements).</summary>
+    private async Task<ValidationAssessment> WithFitnessAsync(ModelFamily family, ValidationAssessment assessment, StepImport train, StepImport check, double mvTolerance, double pvTolerance,
+        ComparisonCriteria criteria, CancellationToken token)
+    {
+        if (assessment.Accepted || assessment.Reasons.Length == 0 || assessment.Reasons.Any(r => r is not ("validation_rmse" or "validation_residuals"))) return assessment;
+        try
+        {
+            var partner = family switch { ModelFamily.FOPDT => "SOPDT", ModelFamily.SOPDT => "FOPDT", ModelFamily.Integrateur => "FOPDT", _ => "Integrateur" };
+            var comparison = await engine.CompareFamiliesAsync(train, check, mvTolerance, pvTolerance, criteria.MaximumRmse, criteria.MaximumResidualLagOne, [family.ToString(), partner], token);
+            if (comparison?.Fitness is { } fitness && fitness.GetValueOrDefault(family.ToString()) is { State: "fit_for_control", EstimatedVariation: { } variation } own)
+                return assessment with { Fitness = new FitnessAssessment(comparison.AlgorithmVersion, own.State, variation, own.RelativeError) };
+        }
+        catch (Exception error) when (error is not OperationCanceledException) { }
+        return assessment;
     }
 
     /// <summary>
@@ -248,6 +266,8 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy model, string objective, double? processVariationPercent, CancellationToken token)
     {
         model.RequireAcceptedForTuning();
+        if (model.Assessment is { Fitness: { IsFitForControl: true } fit })
+            processVariationPercent = fit.EffectiveVariationPercent(processVariationPercent);          // automatic (F9b), never lowered by an expert's value
         return Traced(piEngine.RecommendTuningAsync(model.Family, model.Result, model.IsAcceptedForTuning, objective, processVariationPercent, token), "tuning.guided", Short(model.Id),
             r => r.IsRecommended ? Loc.T("cs.c_s_ms_pire_cas", objective, r.Recommendation!.ResponseSeconds, r.Recommendation.WorstPeakSensitivity)
                                  : $"{objective} : refusé ({string.Join(", ", r.Reasons ?? [])})");

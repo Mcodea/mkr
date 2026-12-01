@@ -756,7 +756,7 @@
  "cs.valide_sur_lessai_independant_le": "Validated on the independent test: tuning and simulation are available.",
  "cs.valide_sur_un_essai_independant": "Validated on an independent test. The tunings remain to be qualified on a bench.",
  "cs.variation_de_sensibilite_invalide_indiquez": "Invalid sensitivity variation: give 0–50 %, with a valid FOPDT model.",
- "cs.variation_du_procede_declaree": "; declared process variation ±{0:G3} %.",
+ "cs.variation_du_procede_declaree": "; process variation taken into account ±{0:G3} %.",
  "cs.variation_individuelle_de_k_ou": "Individual variation of K, τ or θ (7 processes)",
  "cs.verification_annulee": "Check cancelled.",
  "cs.verification_du_moteur_python": "Checking the Python engine…",
@@ -782,5 +782,6 @@
  "cs.moteur_python_incompatible_avec_le_contrat": "Python engine incompatible with the application contract: {0}",
  "cs.orient_choisissez": "Choose the estimation import, its three columns, the units and the command tolerance, then click 'Orient before identification'.",
  "cs.orient_en_cours": "Analysing the estimation trial…",
- "cs.orient_indisponible": "Orientation unavailable: the trial has no usable step or the engine could not analyse it. Nothing is imposed."
+ "cs.orient_indisponible": "Orientation unavailable: the trial has no usable step or the engine could not analyse it. Nothing is imposed.",
+ "cs.etude_apte_a_la_regulation": "Study recorded: identification quality is insufficient for the validation gate but FIT FOR CONTROL: a robust tuning exists for the process variation estimated automatically from the two independent trials (±{0} %). The guided tuning uses it (no input needed). Gate reasons: "
 }
