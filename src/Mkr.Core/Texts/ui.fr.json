@@ -77,7 +77,7 @@
  "ui.comparaison_des_reglages_nominal_echelon": "Comparaison des réglages (nominal, échelon unitaire)",
  "ui.comparaison_des_reponses_simulees_des": "Comparaison des réponses simulées des deux réglages, en fonction du temps",
  "ui.comparaison_temporelle_consigne_mesure_pi": "Comparaison temporelle : consigne, mesure PI et PID, sortie de commande appliquée, action dérivée, en fonction du temps",
- "ui.comparer_fopdt_et_sopdt": "Comparer FOPDT et SOPDT",
+ "ui.comparer_les_modeles": "Comparer les modèles",
  "ui.comparer_la_robustesse": "_Comparer la robustesse",
  "ui.comparer_lambda_et_simc": "_Comparer Lambda et SIMC",
  "ui.comparer_pid_pi": "_Comparer PID / PI",

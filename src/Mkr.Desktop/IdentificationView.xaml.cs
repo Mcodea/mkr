@@ -371,6 +371,7 @@ public partial class IdentificationView : UserControl, IStepView
                         MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
                     family = Enum.Parse<ModelFamily>(chosen);
                     FamilyChoice.SelectedItem = family;
+                    accepted = familyComparison.ToModelComparison();          // saved with the study (traceability), like the historical comparison
                 }
                 else
                 {

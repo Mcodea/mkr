@@ -233,7 +233,7 @@
                         <TextBox x:Name="MaximumLag" Width="76"/>
                         <Button x:Name="SuggestCriteria" Content="{local:Loc ui.proposer_les_criteres}" Click="ProposeCriteria" Margin="0,0,8,0"
                                 ToolTip="{local:Loc ui.calcules_a_partir_du_bruit}"/>
-                        <Button x:Name="CompareModels" Content="{local:Loc ui.comparer_fopdt_et_sopdt}" Click="Calculate"/>
+                        <Button x:Name="CompareModels" Content="{local:Loc ui.comparer_les_modeles}" Click="Calculate"/>
                         <Button x:Name="ArxButton" Content="{local:Loc ui.identifier_par_arx_oe}" Click="IdentifyArx" Margin="8,0,0,0"
                                 ToolTip="{local:Loc ui.excitation_quelconque_sans_regime_permanent}"/>
                         <Button x:Name="ArxTuneButton" Content="{local:Loc ui.reglage_guide_depuis_l_arx}" Click="TuneFromArx" Margin="8,0,0,0" IsEnabled="False"

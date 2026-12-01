@@ -37,7 +37,7 @@ Dans *Identification*, choisissez l'enregistrement et ses colonnes, renseignez l
 ## 4. Identifier et valider
 
 1. **Critères** : cliquez « Proposer les critères ». Ils sont calculés à partir du bruit mesuré avant l'échelon, avant tout ajustement. Vous pouvez les durcir, pas les choisir après avoir vu le résultat.
-2. **Comparer FOPDT et SOPDT** : MKR garde le premier ordre sauf si le second ordre prédit l'essai de validation nettement mieux.
+2. **Comparer les modèles** : MKR examine les familles de modèles que l'orientation juge pertinentes (premier et deuxième ordre ; intégrateur pur ou avec inertie quand la réponse est une rampe), les compare sur l'essai de validation indépendant et garde la plus simple compatible, sauf si une famille d'ordre supérieur prédit nettement mieux. Chaque famille est annoncée « compatible », « incompatibilité démontrée » ou « données insuffisantes pour conclure » : ces trois états ne sont jamais confondus.
 3. **Décision** : si le modèle est refusé, l'étude est conservée mais aucun réglage ne peut en être déduit. La raison est affichée (erreur de validation, corrélation des résidus, essai trop court, paramètre en borne).
 4. **Lire le retard comme un intervalle** : θ est compris entre la valeur estimée et la valeur estimée augmentée de l'intervalle d'échantillonnage.
 

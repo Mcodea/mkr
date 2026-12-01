@@ -77,7 +77,7 @@
  "ui.comparaison_des_reglages_nominal_echelon": "Tuning comparison (nominal, unit step)",
  "ui.comparaison_des_reponses_simulees_des": "Comparison of the simulated responses of the two tunings, over time",
  "ui.comparaison_temporelle_consigne_mesure_pi": "Time comparison: setpoint, PI and PID measurement, applied control output, derivative action, over time",
- "ui.comparer_fopdt_et_sopdt": "Compare FOPDT and SOPDT",
+ "ui.comparer_les_modeles": "Compare models",
  "ui.comparer_la_robustesse": "_Compare the robustness",
  "ui.comparer_lambda_et_simc": "_Compare Lambda and SIMC",
  "ui.comparer_pid_pi": "_Compare PID / PI",

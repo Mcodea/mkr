@@ -433,7 +433,7 @@
  "cs.les_tolerances_de_la_sortie": "Les tolérances de la sortie de commande et de la mesure doivent être des nombres strictement positifs.",
  "cs.lessai_destimation_ne_montre_pas": "L’essai d’estimation ne montre pas une dérive suffisante en fin d’échelon.",
  "cs.integrateur_incompatible_ralentissement": "La fin de l’essai d’estimation ralentit ou s’inverse : incompatibilité démontrée avec un intégrateur (le procédé se règle ou régule). Ce n’est pas un manque de données.",
- "cs.erreur_de_validation_relative": "L’erreur de validation représente {0} % de la réponse : elle dépasse le critère, fondé sur le bruit mesuré, parce que le modèle ne représente pas toute la dynamique (ordre supérieur, non-linéarité). Si une erreur de cet ordre est acceptable pour votre procédé, vous pouvez relever le critère « RMSE maximal » : vous en portez alors la responsabilité et la variation attendue du procédé devra être déclarée au réglage.",
+ "cs.erreur_de_validation_relative": "Qualité de l’identification : l’erreur de validation représente {0} % de la réponse, plus que le niveau du bruit : le modèle n’explique pas toute la dynamique (ordre supérieur, non-linéarité ou perturbation). Aptitude à la régulation : non démontrée avec ce modèle. Essais complémentaires conseillés : un essai de validation de même sens et d’amplitude plus faible (sépare une non-linéarité d’un ordre supérieur), un essai plus long ou moins bruité, un essai sans perturbation de charge.",
  "cs.lestimateur_na_pas_converge_dans": "L’estimateur n’a pas convergé dans les limites prévues.",
  "cs.liaison_perdue_au_dela_de": "Liaison perdue au-delà de la coupure tolérée : {0}",
  "cs.liaison_perdue_reconnexion": "Liaison perdue · reconnexion…",

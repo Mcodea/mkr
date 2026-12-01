@@ -147,7 +147,7 @@ try {
     }
     $confirm = Find $ident $id 'Confirmed'
     $confirm.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-    Press $ident 'Comparer FOPDT et SOPDT'
+    Press $ident 'Comparer les modèles'
     $dialog = Find $root $name 'Comparaison sur essai indépendant'
     # WPF MessageBox is a native Win32 dialog. Activate its IDYES button.
     Add-Type -Namespace MkrUiTest -Name NativeDialog -MemberDefinition @'
@@ -188,7 +188,7 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     Select-Option $ident 'ValidationMv' 'mv'
     Select-Option $ident 'ValidationPv' 'pv'
     $confirm.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-    Press $ident 'Comparer FOPDT et SOPDT'
+    Press $ident 'Comparer les modèles'
     $status = Find $ident $id 'Message'
     $until = [DateTime]::UtcNow.AddSeconds(25)
     do {

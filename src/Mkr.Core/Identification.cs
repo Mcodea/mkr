@@ -134,7 +134,13 @@ public sealed record FamilyCandidate(string Name, double? ValidationRmse, double
 
 /// <summary>Automatic comparison of the plausible families on the independent validation trial (`compare_families`, protocol protocole-comparaison-familles). The conclusion has three states:
 /// `supported` (a family is retained), `insufficient_data` (at least one family could not be judged: absence of proof, not proof of incompatibility), `all_incompatible` (every family judged and measured inadequate).</summary>
-public sealed record FamilyComparison(string AlgorithmVersion, string Conclusion, string? Selected, string Decision, IReadOnlyList<FamilyCandidate> Candidates, ComparisonCriteria Criteria, HoldoutTest? Test);
+public sealed record FamilyComparison(string AlgorithmVersion, string Conclusion, string? Selected, string Decision, IReadOnlyList<FamilyCandidate> Candidates, ComparisonCriteria Criteria, HoldoutTest? Test)
+{
+    /// <summary>The persisted form (traceability: the comparison is saved with the study it led to). Families that do not apply to the trial carry no figures and are left out.</summary>
+    public ModelComparison ToModelComparison() => new(Selected,
+        Candidates.Where(c => c.ValidationRmse is not null).ToDictionary(c => c.Name, c => new ModelCandidate(c.ValidationRmse!.Value, c.ValidationResidualLagOne, c.RejectionReasons)),
+        Decision, AlgorithmVersion, Criteria, Test);
+}
 
 /// <summary>Criteria proposed from the measured pre-step noise only, before any fit is seen.</summary>
 public sealed record CriteriaSuggestion(string AlgorithmVersion, double BaselineNoise, double MaximumRmse,
