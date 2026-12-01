@@ -1,0 +1,491 @@
+{
+ "rows": [
+  {
+   "tauOverTheta": 0.05,
+   "structures": {
+    "A": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.42979372380231295,
+      "tiSeconds": 9.306790161132813,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6470810032664307,
+     "iaeLoad": 21.654085775837977,
+     "iaeSetpoint": 4.446885715467431,
+     "overshootPercent": 25.417617644758383,
+     "noiseGain": 0.4402232735367546
+    },
+    "B": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4368214140952103,
+      "tiSeconds": 9.256790161132812,
+      "tdSeconds": 0.049729927981894094,
+      "filterSeconds": 0.004972992798189409
+     },
+     "ms": 1.6155748393371785,
+     "iaeLoad": 21.191246267775835,
+     "iaeSetpoint": 4.431502901112021,
+     "overshootPercent": 24.72728424846975,
+     "noiseGain": 0.6178838645338431
+    },
+    "C": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.42979372380231295,
+      "tiSeconds": 9.306790161132813,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6470810032664307,
+     "iaeLoad": 21.654085775837977,
+     "iaeSetpoint": 4.446885715467431,
+     "overshootPercent": 25.417617644758383,
+     "noiseGain": 0.4402232735367546
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 0.1,
+   "structures": {
+    "A": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.4252247505772256,
+      "tiSeconds": 9.406790161132813,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6793832451519235,
+     "iaeLoad": 22.121925283895372,
+     "iaeSetpoint": 4.548154859002341,
+     "overshootPercent": 26.646440818165317,
+     "noiseGain": 0.43552621172171
+    },
+    "B": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4391808789123416,
+      "tiSeconds": 9.306790161132811,
+      "tdSeconds": 0.09892551569049422,
+      "filterSeconds": 0.009892551569049422
+     },
+     "ms": 1.6180625313755252,
+     "iaeLoad": 21.191246267779153,
+     "iaeSetpoint": 4.514864173748818,
+     "overshootPercent": 25.163273076722103,
+     "noiseGain": 0.9507680235399015
+    },
+    "C": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.4252247505772256,
+      "tiSeconds": 9.406790161132813,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6793832451519235,
+     "iaeLoad": 22.121925283895372,
+     "iaeSetpoint": 4.548154859002341,
+     "overshootPercent": 26.646440818165317,
+     "noiseGain": 0.43552621172171
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 0.2,
+   "structures": {
+    "A": {
+     "multiple": 1.4901161193847656,
+     "tauc": 1.564621925354004,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.36837542298623904,
+      "tiSeconds": 10.858487701416017,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6115852203576673,
+     "iaeLoad": 29.476688790450236,
+     "iaeSetpoint": 5.091008211243838,
+     "overshootPercent": 24.156370714742614,
+     "noiseGain": 0.3756586542701151
+    },
+    "B": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4438998085466044,
+      "tiSeconds": 9.406790161132811,
+      "tdSeconds": 0.19574775249422777,
+      "filterSeconds": 0.019574775249422777
+     },
+     "ms": 1.6248483700025138,
+     "iaeLoad": 21.191246267781246,
+     "iaeSetpoint": 4.673709282886432,
+     "overshootPercent": 25.921542695574516,
+     "noiseGain": 1.6277151696930632
+    },
+    "C": {
+     "multiple": 1.4901161193847656,
+     "tauc": 1.564621925354004,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.36837542298623904,
+      "tiSeconds": 10.858487701416017,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6115852203576673,
+     "iaeLoad": 29.476688790450236,
+     "iaeSetpoint": 5.091008211243838,
+     "overshootPercent": 24.156370714742614,
+     "noiseGain": 0.3756586542701151
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 0.5,
+   "structures": {
+    "A": {
+     "multiple": 1.862645149230957,
+     "tauc": 1.9557774066925049,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.307146304886944,
+      "tiSeconds": 13.023109626770019,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6091253603748956,
+     "iaeLoad": 42.40034608771704,
+     "iaeSetpoint": 6.167838542510795,
+     "overshootPercent": 25.466031368263288,
+     "noiseGain": 0.31200456744060784
+    },
+    "B": {
+     "multiple": 1.1920928955078125,
+     "tauc": 1.2516975402832031,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4580565974493925,
+      "tiSeconds": 9.706790161132812,
+      "tdSeconds": 0.4742448331683288,
+      "filterSeconds": 0.04742448331683288
+     },
+     "ms": 1.6577031857543971,
+     "iaeLoad": 21.191246267782155,
+     "iaeSetpoint": 5.119597549120077,
+     "overshootPercent": 27.968734148096107,
+     "noiseGain": 2.9736067476378207
+    },
+    "C": {
+     "multiple": 1.862645149230957,
+     "tauc": 1.9557774066925049,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.307146304886944,
+      "tiSeconds": 13.023109626770019,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6091253603748956,
+     "iaeLoad": 42.40034608771704,
+     "iaeSetpoint": 6.167838542510795,
+     "overshootPercent": 25.466031368263288,
+     "noiseGain": 0.31200456744060784
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 1.0,
+   "structures": {
+    "A": {
+     "multiple": 2.3283064365386963,
+     "tauc": 2.444721758365631,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.25033032598724275,
+      "tiSeconds": 15.978887033462524,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.620896549210585,
+     "iaeLoad": 63.83120770703834,
+     "iaeSetpoint": 7.752653184075176,
+     "overshootPercent": 28.148452676599224,
+     "noiseGain": 0.25344100026499833
+    },
+    "B": {
+     "multiple": 1.4901161193847656,
+     "tauc": 1.564621925354004,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.41903424274622214,
+      "tiSeconds": 11.458487701416015,
+      "tdSeconds": 0.9127284484604,
+      "filterSeconds": 0.09127284484604001
+     },
+     "ms": 1.5951877581293854,
+     "iaeLoad": 27.344991250167286,
+     "iaeSetpoint": 6.14466741423451,
+     "overshootPercent": 26.428565351853074,
+     "noiseGain": 3.489688920776358
+    },
+    "C": {
+     "multiple": 2.3283064365386963,
+     "tauc": 2.444721758365631,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.25033032598724275,
+      "tiSeconds": 15.978887033462524,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.620896549210585,
+     "iaeLoad": 63.83120770703834,
+     "iaeSetpoint": 7.752653184075176,
+     "overshootPercent": 28.148452676599224,
+     "noiseGain": 0.25344100026499833
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 2.0,
+   "structures": {
+    "A": {
+     "multiple": 1.4901161193847656,
+     "tauc": 1.564621925354004,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.45560401125890637,
+      "tiSeconds": 12.458487701416015,
+      "tdSeconds": 1.6789337441377121,
+      "filterSeconds": 0.16789337441377122
+     },
+     "ms": 1.68534399152537,
+     "iaeLoad": 27.34499125016724,
+     "iaeSetpoint": 7.100564981508779,
+     "overshootPercent": 27.360341318573056,
+     "noiseGain": 4.3131650812693625
+    },
+    "B": {
+     "multiple": 1.4901161193847656,
+     "tauc": 1.564621925354004,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.45560401125890637,
+      "tiSeconds": 12.458487701416015,
+      "tdSeconds": 1.6789337441377121,
+      "filterSeconds": 0.16789337441377122
+     },
+     "ms": 1.68534399152537,
+     "iaeLoad": 27.34499125016724,
+     "iaeSetpoint": 7.100564981508779,
+     "overshootPercent": 27.360341318573056,
+     "noiseGain": 4.3131650812693625
+    },
+    "C": {
+     "multiple": 2.9103830456733704,
+     "tauc": 3.055902197957039,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.19585177334577963,
+      "tiSeconds": 20.423608791828155,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6775459711565894,
+     "iaeLoad": 104.28094902040782,
+     "iaeSetpoint": 10.45036582328329,
+     "overshootPercent": 33.78219906843207,
+     "noiseGain": 0.19771802711072856
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 5.0,
+   "structures": {
+    "A": {
+     "multiple": 1.862645149230957,
+     "tauc": 1.9557774066925049,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.47104811828226967,
+      "tiSeconds": 17.02310962677002,
+      "tdSeconds": 3.531408153497069,
+      "filterSeconds": 0.3531408153497069
+     },
+     "ms": 1.6847787399845864,
+     "iaeLoad": 36.13884513372933,
+     "iaeSetpoint": 9.743802736045126,
+     "overshootPercent": 24.940064596869483,
+     "noiseGain": 4.833140925737568
+    },
+    "B": {
+     "multiple": 1.862645149230957,
+     "tauc": 1.9557774066925049,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.47104811828226967,
+      "tiSeconds": 17.02310962677002,
+      "tdSeconds": 3.531408153497069,
+      "filterSeconds": 0.3531408153497069
+     },
+     "ms": 1.6847787399845864,
+     "iaeLoad": 36.13884513372933,
+     "iaeSetpoint": 9.743802736045126,
+     "overshootPercent": 24.940064596869483,
+     "noiseGain": 4.833140925737568
+    },
+    "C": {
+     "multiple": 5.6843418860808015,
+     "tauc": 5.968558980384842,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.1050579191725058,
+      "tiSeconds": 38.07423592153937,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6232491998380036,
+     "iaeLoad": 362.41186025224914,
+     "iaeSetpoint": 19.611282825451756,
+     "overshootPercent": 34.15509494084099,
+     "noiseGain": 0.10555305770403597
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 10.0,
+   "structures": {
+    "A": {
+     "multiple": 2.3283064365386963,
+     "tauc": 2.444721758365631,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4908443796086082,
+      "tiSeconds": 23.978887033462524,
+      "tdSeconds": 5.829664660396872,
+      "filterSeconds": 0.5829664660396872
+     },
+     "ms": 1.6552476559310052,
+     "iaeLoad": 48.856418853728606,
+     "iaeSetpoint": 12.98692419364424,
+     "overshootPercent": 22.481760709692477,
+     "noiseGain": 5.185877543828971
+    },
+    "B": {
+     "multiple": 2.3283064365386963,
+     "tauc": 2.444721758365631,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.4908443796086082,
+      "tiSeconds": 23.978887033462524,
+      "tdSeconds": 5.829664660396872,
+      "filterSeconds": 0.5829664660396872
+     },
+     "ms": 1.6552476559310052,
+     "iaeLoad": 48.856418853728606,
+     "iaeSetpoint": 12.98692419364424,
+     "overshootPercent": 22.481760709692477,
+     "noiseGain": 5.185877543828971
+    },
+    "C": {
+     "multiple": 8.881784197001252,
+     "tauc": 9.325873406851315,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.0650369558554255,
+      "tiSeconds": 61.50349362740526,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.660894981274643,
+     "iaeLoad": 945.6699320940378,
+     "iaeSetpoint": 32.78788214338416,
+     "overshootPercent": 37.25163345603668,
+     "noiseGain": 0.06522496475726325
+    }
+   },
+   "dominatesA": []
+  },
+  {
+   "tauOverTheta": 20.0,
+   "structures": {
+    "A": {
+     "multiple": 2.9103830456733704,
+     "tauc": 3.055902197957039,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.5401393044071711,
+      "tiSeconds": 36.42360879182816,
+      "tdSeconds": 9.018111788809287,
+      "filterSeconds": 0.9018111788809288
+     },
+     "ms": 1.6296967226370245,
+     "iaeLoad": 67.43373146013519,
+     "iaeSetpoint": 17.524042644954278,
+     "overshootPercent": 19.455024829067447,
+     "noiseGain": 5.799425473141833
+    },
+    "B": {
+     "multiple": 2.9103830456733704,
+     "tauc": 3.055902197957039,
+     "controller": {
+      "structure": "PID",
+      "kp": 0.5401393044071711,
+      "tiSeconds": 36.42360879182816,
+      "tdSeconds": 9.018111788809287,
+      "filterSeconds": 0.9018111788809288
+     },
+     "ms": 1.6296967226370245,
+     "iaeLoad": 67.43373146013519,
+     "iaeSetpoint": 17.524042644954278,
+     "overshootPercent": 19.455024829067447,
+     "noiseGain": 5.799425473141833
+    },
+    "C": {
+     "multiple": 17.34723475976807,
+     "tauc": 18.214596497756474,
+     "controller": {
+      "structure": "PI",
+      "kp": 0.0341709819944609,
+      "tiSeconds": 117.0583859910259,
+      "tdSeconds": 0.0,
+      "filterSeconds": 0.0
+     },
+     "ms": 1.6338245306306487,
+     "iaeLoad": 3425.6664327057006,
+     "iaeSetpoint": 62.11684803450195,
+     "overshootPercent": 36.59716302422768,
+     "noiseGain": 0.03422144414003264
+    }
+   },
+   "dominatesA": []
+  }
+ ],
+ "aKeptEverywhere": true
+}
