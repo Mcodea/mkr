@@ -6,7 +6,7 @@ réponse ; la limite haute émerge de la faisabilité d'un réglage robuste (sta
 import recommend
 from validation_gate import significantly_better
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"          # 1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
 MODEL_ERROR_REASONS = {"validation_rmse", "validation_residuals"}
 MAXIMUM_VARIATION = 0.5          # domaine du réglage guidé (`recommend`: 0 < variation <= 50 %)
 MINIMUM_VARIATION = 0.001        # plancher numérique (le réglage exige une variation > 0)
@@ -18,6 +18,18 @@ def relative_error(report):
     validation = report["validation"]
     response = max(abs(point["observed"] - validation["baseline"]) for point in validation["points"])
     return None if not response > 0 else float(validation["rmse"]) / response
+
+
+def inter_trial_variation(report, swapped):
+    """Variation relative ENTRE les deux essais indépendants (protocole F9b) : paramètres ajustés sur l'essai d'identification (`report`) et séparément sur celui de validation (`swapped`,
+    essais échangés) ; max des écarts relatifs symétriques du gain et de la constante de temps (lorsque la famille en a une). Le retard n'entre pas (écart relatif instable à retard faible)."""
+    values = []
+    for key in ("gain", "tauSeconds"):
+        if key in report and key in swapped and report[key] is not None and swapped[key] is not None:
+            a, b = abs(float(report[key])), abs(float(swapped[key]))
+            if a + b > 0:
+                values.append(abs(a - b) / ((a + b) / 2))
+    return max(values) if values else None
 
 
 def guided_payload(family, report, sample, variation, objective="balanced"):
@@ -34,7 +46,7 @@ def guided_payload(family, report, sample, variation, objective="balanced"):
                 processVariationPercent=None if variation is None else 100.0 * variation, optimise=False)
 
 
-def assess(family, report, rejection, sample, objective="balanced"):
+def assess(family, report, rejection, sample, objective="balanced", swapped=None):
     """État d'une famille : `compatible` (aucun motif de rejet), `insufficient_data` (avertissement d'estimation bloquant : pas d'erreur de modèle, un manque de données),
     `fit_for_control` (erreur de modèle mesurée, mais un réglage robuste existe pour la variation estimée), `unfit` (erreur trop grande ou aucun réglage robuste)."""
     if not rejection:
@@ -44,9 +56,16 @@ def assess(family, report, rejection, sample, objective="balanced"):
     epsilon = relative_error(report)
     if epsilon is None:
         return dict(state="insufficient_data", relativeError=None, estimatedVariation=None, reason="no_validation_response")
-    if epsilon > MAXIMUM_VARIATION:
-        return dict(state="unfit", relativeError=epsilon, estimatedVariation=epsilon, reason="model_error_too_large")
-    variation = max(epsilon, MINIMUM_VARIATION)
+    if swapped is not None:                                 # F9b : le gain et la constante de temps ajustés séparément sur chaque essai bornent la variation entre points de fonctionnement
+        between = inter_trial_variation(report, swapped) if swapped else None
+        if between is None:
+            return dict(state="insufficient_data", relativeError=epsilon, estimatedVariation=None, reason="inter_trial_variation_unavailable")
+        epsilon_total = max(epsilon, between)
+    else:
+        epsilon_total = epsilon
+    if epsilon_total > MAXIMUM_VARIATION:
+        return dict(state="unfit", relativeError=epsilon, estimatedVariation=epsilon_total, reason="model_error_too_large")
+    variation = max(epsilon_total, MINIMUM_VARIATION)
     try:
         plan = recommend.calculate(guided_payload(family, report, sample, variation, objective))
     except (ValueError, KeyError, TypeError):

@@ -33,6 +33,16 @@ class Fitness(unittest.TestCase):
         self.assertTrue(all(a or not b for a, b in zip(feasible, feasible[1:])))
         self.assertFalse(fitness.assess("FOPDT", report(10.0 * 0.51), ["validation_rmse"], 1.0)["state"] == "fit_for_control")      # au-delà du domaine : jamais apte
 
+    def test_variation_between_independent_trials_raises_the_estimate_and_missing_swap_is_insufficient_data(self):
+        base = report(0.3)                                                    # ε = 3 %
+        steady = fitness.assess("FOPDT", base, ["validation_rmse"], 1.0, swapped=report(0.3, gain=2.02, tau=20.2))
+        self.assertAlmostEqual(steady["estimatedVariation"], 0.03, places=2)                      # écarts de 1 % : l'erreur de validation domine
+        drift = fitness.assess("FOPDT", base, ["validation_rmse"], 1.0, swapped=report(0.3, gain=1.0))                 # gain divisé par deux entre les essais
+        self.assertAlmostEqual(drift["estimatedVariation"], 2 / 3, places=12)
+        self.assertEqual((drift["state"], drift["reason"]), ("unfit", "model_error_too_large"))
+        self.assertEqual(fitness.assess("FOPDT", base, ["validation_rmse"], 1.0, swapped={})["reason"], "inter_trial_variation_unavailable")
+        self.assertAlmostEqual(fitness.inter_trial_variation(dict(gain=3.0), dict(gain=1.0)), 1.0, places=12)               # intégrateur : gain seul
+
     def test_select_keeps_the_simplest_usable_family(self):
         reports = dict(FOPDT=report(0.5), SOPDT=report(0.4))
         out = fitness.select(["FOPDT", "SOPDT"], reports, dict(FOPDT=dict(state="fit_for_control"), SOPDT=dict(state="insufficient_data")))

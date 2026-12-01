@@ -13,3 +13,9 @@ Bras : **D0** (chaîne par défaut actuelle) ; **E2**.
 **Décision** : si S1–S3 sont satisfaits (et indépendamment de V0, qui peut rouvrir d'autres décisions), E2 devient le critère automatique d'aptitude de la chaîne ; sinon rien n'est modifié et le résultat est publié. Aucun seuil modifié après lecture.
 ## Limites
 Celles de F9 ; la variation inter-essais est estimée sur deux essais seulement ; un seul type de non-linéarité ; aucune donnée réelle.
+
+## Addendum 1 (2026-12-01, avant toute exécution) — précisions de mise en œuvre, aucun critère modifié
+- Si l'ajustement sur essais échangés échoue (`ValueError`) ou ne fournit ni gain ni constante de temps comparables, la variation inter-essais n'est pas estimable : famille « données insuffisantes » (`inter_trial_variation_unavailable`), jamais « apte ».
+- Intégrateur : seul le gain entre dans v_inter (pas de constante de temps). Les familles « compatibles » (aucun motif de rejet) ne sont pas concernées par l'estimation (réglage sans variation, comme D0 et F9).
+- Les plantages d'exécution restants sont consignés comme tels et comptés (jamais supprimés) ; indices 25000–25099 ; graine et construction des cas inchangées (`run_declared.build`).
+- Calcul de V0 « SOPDT » : recommandations de D0 dont `selected == "SOPDT"`.
