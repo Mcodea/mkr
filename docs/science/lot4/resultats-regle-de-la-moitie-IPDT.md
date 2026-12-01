@@ -17,7 +17,7 @@ Exécution du protocole figé (déterministe, θ = 1 s, h = 0,1 s, objectif « b
 
 ## Lecture
 1. **Critère figé satisfait** : pour chaque τ/θ, ni B ni C n'ont à la fois une IAE de charge plus faible **et** un gain de bruit inférieur ou égal ; la règle de la moitié n'est dominée nulle part (domination : aucune).
-2. **Pour τ > θ la réduction est fortement pénalisante** (C : IAE de charge ×3,8 à τ/θ = 2, ×100 à τ/θ = 20) : le PID série à τ_D = τ est justifié par la mesure.
-3. **Pour τ ≤ θ, la règle choisit le PI plus lent et peu bruité ; ce n'est pas la seule solution raisonnable** : le PID (B) obtient une IAE de charge jusqu'à 3 fois plus faible (τ/θ = 0,5 à 1) mais avec un gain de bruit jusqu'à 10 fois plus élevé (3,0–3,5 contre 0,3). C'est un **compromis** (front de Pareto), pas une domination : la règle de Skogestad (simplicité, peu de bruit sur la commande) est conservée par défaut ; **à proposer comme alternative** dans la liste du réglage guidé lorsque la commande peut absorber le bruit (piste, sans changement d'interface par défaut).
+2. **Pour τ > θ la réduction est fortement pénalisante** (C : IAE de charge ×3,8 à τ/θ = 2, ×51 à τ/θ = 20) : le PID série à τ_D = τ est justifié par la mesure.
+3. **Pour τ ≤ θ, la règle choisit le PI plus lent et peu bruité ; ce n'est pas la seule solution raisonnable** : le PID (B) obtient une IAE de charge jusqu'à 2,3 fois plus faible (τ/θ = 1 : 27,3 contre 63,8) mais avec un gain de bruit jusqu'à 14 fois plus élevé (τ/θ = 1 : 3,49 contre 0,25). C'est un **compromis** (front de Pareto), pas une domination : la règle de Skogestad (simplicité, peu de bruit sur la commande) est conservée par défaut ; **à proposer comme alternative** dans la liste du réglage guidé lorsque la commande peut absorber le bruit (piste, sans changement d'interface par défaut).
 ## Limites
 Modèle exact (aucune incertitude d'identification) ; sans saturation ; deux grandeurs seulement ; aucune donnée réelle.
