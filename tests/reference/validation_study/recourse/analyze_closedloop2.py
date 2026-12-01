@@ -17,7 +17,7 @@ def prop(k, n):
 
 def agree(r):
     e, i, b = r["estimate"], r["independent"], r["bootstrap"]
-    return all(abs(e[k] - i[k]) <= Z * math.sqrt(2) * b[sd] for k, sd in (("gain", "gain"), ("tau", "tauSeconds"), ("delay", "delaySeconds")))
+    return all(abs(e[k] - i[sd]) <= Z * math.sqrt(2) * b[sd] for k, sd in (("gain", "gain"), ("tau", "tauSeconds"), ("delay", "delaySeconds")))
 
 
 rows = [json.loads(l) for l in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()]
