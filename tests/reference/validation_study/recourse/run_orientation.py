@@ -39,7 +39,7 @@ def draw(family, length, rng):
         info["theta"] = 2 * info["tau"]
         ts = max(round(info["tau"] / 50, 3), 0.04)
         return plant, info, ts, max(int(math.ceil(length * (info["tau"] + info["theta"]) / ts)), 40), info["gain"] * AMPLITUDE
-    if family in ("P1", "P2", "P3", "P6"):
+    if family in ("P1", "P2", "P3", "P5", "P6"):
         plant, info = study.draw_plant(family, rng)
         ts = max(round(info["tau"] / 50, 3), 0.04)
         return plant, info, ts, max(int(math.ceil(length * (info["tau"] + info["theta"]) / ts)), 40), info["gain"] * AMPLITUDE
