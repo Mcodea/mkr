@@ -190,6 +190,7 @@ def identify(payload):
     if len(estimates) < BOOTSTRAP // 2:
         raise ValueError("cl_fit")
     spread = np.std(np.array(estimates), axis=0, ddof=1)
+    bootstrap_spread = spread.copy()                       # dispersion de bootstrap seule (avant fusion avec l'écart entre fenêtres) : publiée pour le test de reproductibilité (F7)
 
     # Second, independent estimate: the same two stages run on the validation window alone. The two windows come from different
     # excitations and disturbances, so their difference measures the real run-to-run dispersion, which the residual bootstrap
@@ -232,6 +233,7 @@ def identify(payload):
     return dict(algorithmVersion=VERSION, method="two_stage_fir", gain=gain, tauSeconds=tau, delaySeconds=delay,
                 independentEstimate=dict(gain=float(params_valid[0]), tauSeconds=float(params_valid[1]), delaySeconds=float(params_valid[2])),
                 standardErrors=dict(gain=float(spread[0]), tauSeconds=float(spread[1]), delaySeconds=float(spread[2])),
+                bootstrapSpread=dict(gain=float(bootstrap_spread[0]), tauSeconds=float(bootstrap_spread[1]), delaySeconds=float(bootstrap_spread[2])),
                 noiseSigma=sigma, taps=int(taps), warnings=warnings,
                 validation=dict(rmse=rmse, residualLagOne=lag_one, maximumRmse=maximum_rmse),
                 assessment=dict(accepted=not reasons, reasons=reasons))

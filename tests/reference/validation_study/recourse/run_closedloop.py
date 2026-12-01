@@ -85,7 +85,7 @@ def run_case(family, snr, index):
         return row
     accepted = bool(result["assessment"]["accepted"])
     row.update(accepted=accepted, reasons=result["assessment"]["reasons"], estimate=dict(gain=result["gain"], tau=result["tauSeconds"], delay=result["delaySeconds"]),
-               dispersion=result["standardErrors"], outcome="accepted" if accepted else "rejected_by_gate")
+               dispersion=result["standardErrors"], independent=result["independentEstimate"], bootstrap=result["bootstrapSpread"], outcome="accepted" if accepted else "rejected_by_gate")
     if not accepted:
         return row
     horizon = max(60 * (info["tau"] + info["theta"]), 1.0)
@@ -114,7 +114,9 @@ def job(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
+    parser.add_argument("--f7", action="store_true", help="protocole F7 : indices 23000-23149")
     options = parser.parse_args()
+    start, count = (23000, 150) if options.f7 else (START, COUNT)
     out = Path(options.out)
     done = set()
     if out.exists():
@@ -123,7 +125,7 @@ def main():
                 r = json.loads(line); done.add((r["family"], r["snr"], r["index"]))
             except (ValueError, KeyError):
                 pass
-    todo = [(f, s, i) for i in range(START, START + COUNT) for f in FAMILIES for s in SNRS if (f, s, i) not in done]
+    todo = [(f, s, i) for i in range(start, start + count) for f in FAMILIES for s in SNRS if (f, s, i) not in done]
     print(len(todo), "cas restants", flush=True)
     with mp.Pool(4) as pool, out.open("a", encoding="utf-8") as handle:
         for row in pool.imap_unordered(job, todo, chunksize=2):
