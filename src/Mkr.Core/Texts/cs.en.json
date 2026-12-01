@@ -433,6 +433,7 @@
  "cs.les_tolerances_de_la_sortie": "The tolerances of the control output and of the measurement must be strictly positive numbers.",
  "cs.lessai_destimation_ne_montre_pas": "The estimation test does not show enough drift at the end of the step.",
  "cs.integrateur_incompatible_ralentissement": "The end of the estimation trial slows down or reverses: demonstrated incompatibility with an integrator (the process settles or self-regulates). This is not a lack of data.",
+ "cs.erreur_de_validation_relative": "The validation error is {0} % of the response: it exceeds the noise-based criterion because the model does not represent the whole dynamics (higher order, non-linearity). If an error of this size is acceptable for your process, you may raise the “maximum RMSE” criterion: you then take responsibility for it and the expected process variation must be declared at tuning.",
  "cs.lestimateur_na_pas_converge_dans": "The estimator did not converge within the expected limits.",
  "cs.liaison_perdue_au_dela_de": "Link lost beyond the tolerated gap: {0}",
  "cs.liaison_perdue_reconnexion": "Link lost · reconnecting…",

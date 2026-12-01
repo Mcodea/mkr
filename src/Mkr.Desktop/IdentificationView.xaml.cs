@@ -411,6 +411,10 @@ public partial class IdentificationView : UserControl, IStepView
                 : Loc.T("cs.etude_enregistree_mais_refusee_a") +
                   string.Join(", ", study.Assessment!.Reasons.Select(ReasonText)) +
                   Loc.T("cs.aucun_reglage_ne_peut_en");
+            if (!study.IsAcceptedForTuning && study.Assessment is { } refusal && refusal.Reasons.Contains("validation_rmse") &&
+                study.Result.Validation.Points is { Length: > 1 } points && study.Result.Validation.Baseline is var baseline &&
+                points.Max(point => Math.Abs(point.Observed - baseline)) is > 0 and var response)
+                Message.Text += Environment.NewLine + Loc.T("cs.erreur_de_validation_relative", (100 * study.Result.Validation.Rmse / response).ToString("0.#", CultureInfo.CurrentCulture));
             if (!study.IsAcceptedForTuning && await _workspace.FamilyHintAsync(family, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
                     _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, token) is { } familyHint)
                 Message.Text += Environment.NewLine + familyHint;
