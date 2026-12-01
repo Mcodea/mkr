@@ -2,9 +2,11 @@
 
 Généralise la règle de `model_comparison.compare` (« ordre le plus bas acceptable, sauf amélioration significative sur l'essai de validation ») à Intégrateur / FOPDT / SOPDT, sans
 aucun seuil nouveau : porte de validation inchangée, test F de `validation_gate.significantly_better` inchangé. Aucune famille n'est imposée : la liste vient de l'orientation."""
+import fitness
 from validation_gate import automatic_noise, read_criteria, reasons, significantly_better
 
-VERSION = "1.1.0"          # 1.1.0 : état de preuve par famille et conclusion à trois états (compatible, incompatibilité démontrée, données insuffisantes) ; sélection inchangée
+VERSION = "1.2.0"          # 1.2.0 : aptitude à la régulation estimée automatiquement (`fitness` 1.1.0, étude F9b adoptée) publiée À CÔTÉ de la sélection historique, qui reste inchangée ;
+# 1.1.0 : état de preuve par famille et conclusion à trois états (compatible, incompatibilité démontrée, données insuffisantes) ; sélection inchangée
 # Causes qui signifient « les données ne permettent pas de conclure » (et non « le modèle est mauvais ») : aucune n'est un seuil nouveau, elles reprennent les avertissements bloquants de la porte de validation.
 INSUFFICIENT_CAUSES = {"parameter_bound", "short_horizon", "fast_pole_resolution", "ill_conditioned"}
 ORDER = ("Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT")           # nombre de paramètres croissant : 2, 3, 3, 4 (à nombre égal, FOPDT d'abord : on ne monte que sur amélioration significative)
@@ -85,5 +87,27 @@ def compare(payload):
         conclusion = "insufficient_data"                      # au moins une famille n'a pas pu être jugée : on n'affirme pas qu'aucune ne convient
     else:
         conclusion = "all_incompatible"                       # toutes ont été jugées et sont démontrées inadéquates sur l'essai de validation
+    fit = _fitness(payload["trials"], families, reports, candidates)
+    chosen = fitness.select([f for f in families if f in reports], reports, fit) if fit else None
+    fit_conclusion = "supported" if chosen else ("insufficient_data" if any(a["state"] == "insufficient_data" for a in fit.values()) or conclusion == "insufficient_data" else "no_fit_family")
     return dict(algorithmVersion=VERSION, conclusion=conclusion, selected=selected, decision=decision, families=families, candidates=candidates, criteria=criteria, holdoutTests=tests,
-                report=reports.get(selected) if selected else None)
+                report=reports.get(selected) if selected else None, fitness=fit, fitSelected=chosen, fitConclusion=fit_conclusion)
+
+
+def _fitness(trials, families, reports, candidates):
+    """Aptitude à la régulation par famille (qualité d'identification ≠ aptitude) : variation estimée = max(erreur de validation relative, variation entre les deux essais, ajustés séparément). Sans pas d'échantillonnage lisible : {}."""
+    out = {}
+    for name in families:
+        report = reports.get(name)
+        if report is None:
+            continue
+        times = [p["seconds"] for p in report["validation"]["points"][:3]]
+        sample = times[1] - times[0] if len(times) > 1 and times[1] > times[0] else None
+        if sample is None:
+            return {}
+        try:
+            swapped = _fit(name)(dict(trials, training=trials["validation"], validation=trials["training"]))
+        except ValueError:
+            swapped = {}
+        out[name] = fitness.assess(name, report, candidates[name]["rejectionReasons"], sample, swapped=swapped)
+    return out

@@ -213,6 +213,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         IReadOnlyList<string> families, CancellationToken token) =>
         Guard(() => CompareFamiliesAsyncCore(training, validation, mvTolerance, pvTolerance, maximumRmse, maximumResidualLagOne, families, token));
 
+    private static readonly HashSet<string> FitnessStates = ["compatible", "fit_for_control", "insufficient_data", "unfit"];
+
     private async Task<FamilyComparison?> CompareFamiliesAsyncCore(StepImport training, StepImport validation, double mvTolerance, double pvTolerance, double maximumRmse,
         double maximumResidualLagOne, IReadOnlyList<string> families, CancellationToken token)
     {
@@ -245,7 +247,26 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             (conclusion == "insufficient_data" && !candidates.Any(c => c.EvidenceState == "insufficient_data")) ||
             criteria != new ComparisonCriteria(maximumRmse, maximumResidualLagOne) || string.IsNullOrWhiteSpace(Str(json, "algorithmVersion")))
             throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
-        return new FamilyComparison(Str(json, "algorithmVersion"), conclusion, selected, Str(json, "decision"), candidates, criteria, test);
+        Dictionary<string, FamilyFitness>? fitness = null;
+        string? fitSelected = null, fitConclusion = null;
+        if (json.TryGetProperty("fitness", out var fit) && fit.ValueKind == JsonValueKind.Object)
+        {
+            fitness = new Dictionary<string, FamilyFitness>();
+            foreach (var property in fit.EnumerateObject())
+            {
+                var state = Str(property.Value, "state");
+                if (!FitnessStates.Contains(state) || !families.Contains(property.Name))
+                    throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
+                fitness[property.Name] = new FamilyFitness(state, Num(property.Value, "relativeError"), Num(property.Value, "estimatedVariation"),
+                    property.Value.GetProperty("reason").ValueKind == JsonValueKind.Null ? null : property.Value.GetProperty("reason").GetString());
+            }
+            fitSelected = json.GetProperty("fitSelected").ValueKind == JsonValueKind.Null ? null : json.GetProperty("fitSelected").GetString();
+            fitConclusion = Str(json, "fitConclusion");
+            if (fitConclusion is not ("supported" or "insufficient_data" or "no_fit_family") || (fitConclusion == "supported") != (fitSelected is not null) ||
+                (fitSelected is not null && fitness.GetValueOrDefault(fitSelected)?.State is not ("compatible" or "fit_for_control")))
+                throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
+        }
+        return new FamilyComparison(Str(json, "algorithmVersion"), conclusion, selected, Str(json, "decision"), candidates, criteria, test, fitness, fitSelected, fitConclusion);
     }
 
     public Task<ArxIdentification> IdentifyArxAsync(StepImport training, StepImport validation, double mvTolerance, double maximumRmse, CancellationToken token) =>

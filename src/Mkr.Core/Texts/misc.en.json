@@ -176,5 +176,14 @@
  "core.orient_conseil_reduce_measurement_noise": "reduce the measurement noise (filtering, sensor).",
  "core.orient_conseil_apply_a_larger_step": "apply a larger step (within the permitted operating limits).",
  "core.orient_conseil_wait_for_a_steady_baseline_before_the_step": "wait for a steady state before applying the step.",
- "core.orient_aide_boucle_fermee": "Hint: the trial looks like a closed loop (the command varies after its change): the open-loop step families do not fit; repeat the trial in open loop or use closed-loop identification (experimental)."
+ "core.orient_aide_boucle_fermee": "Hint: the trial looks like a closed loop (the command varies after its change): the open-loop step families do not fit; repeat the trial in open loop or use closed-loop identification (experimental).",
+ "core.cmp_aptitude": "Fitness for control",
+ "core.cmp_aptitude_compatible": "model compatible with the validation trial",
+ "core.cmp_aptitude_fit_for_control": "fit: a robust tuning exists for the estimated variation",
+ "core.cmp_aptitude_insufficient_data": "insufficient data to conclude",
+ "core.cmp_aptitude_unfit": "unfit: model error too large or no robust tuning",
+ "core.cmp_variation_estimee": "variation estimated automatically {0} % (validation error and gap between the two trials)",
+ "core.cmp_aptitude_retenue": "Model best suited to control: {0}. Identification quality and fitness for control are two distinct notions.",
+ "core.cmp_aptitude_donnees": "Fitness for control not established: insufficient data. Add other independent trials (longer step, larger amplitude, repetitions).",
+ "core.cmp_aptitude_aucune": "No family is shown fit for control on these trials."
 }

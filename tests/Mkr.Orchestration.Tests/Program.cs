@@ -450,6 +450,18 @@ Check("family comparison: the three states of the conclusion are said in plain w
            b.Contains("incompatibilité démontrée") && !a.Contains("Données insuffisantes") && !c.Contains("Données insuffisantes");
 });
 
+Check("family comparison: fitness for control is shown apart from identification quality, with an automatically estimated variation, and says what to do when data are insufficient", () =>
+{
+    ComparisonCriteria criteria = new(0.2, 0.5);
+    FamilyCandidate Candidate(string name, double? rmse, string state, params string[] reasons) => new(name, rmse, 0.1, reasons, state, reasons);
+    var fit = new FamilyComparison("1.2.0", "all_incompatible", null, "insufficient_evidence", new[] { Candidate("FOPDT", 0.5, "incompatible", "validation_rmse") }, criteria, null,
+        new Dictionary<string, FamilyFitness> { ["FOPDT"] = new("fit_for_control", 0.05, 0.12, null) }, "FOPDT", "supported");
+    var poor = fit with { Fitness = new Dictionary<string, FamilyFitness> { ["FOPDT"] = new("insufficient_data", 0.05, null, "x") }, FitSelected = null, FitConclusion = "insufficient_data" };
+    var a = string.Join("\n", FamilyComparisonText.Describe(fit, "bar", c => c));
+    var b = string.Join("\n", FamilyComparisonText.Describe(poor, "bar", c => c));
+    return a.Contains("Aptitude à la régulation") && a.Contains("12") && a.Contains("deux notions distinctes") && !a.Contains("saisi") && b.Contains("données insuffisantes") && b.Contains("essais indépendants") && !(a + b).Contains("core.");
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

@@ -78,6 +78,12 @@ class FamilyComparisonTests(unittest.TestCase):
         self.assertEqual(fc.evidence(rep(0.1), ["short_horizon", "validation_rmse"])["state"], "incompatible")   # une inadéquation mesurée prime
         self.assertEqual(fc.evidence(None, ["not_applicable:fit_integrator_tail"], "insufficient_data")["state"], "insufficient_data")
 
+    def test_fitness_is_published_beside_the_unchanged_selection(self):
+        result = fc.compare(payload("self", ["FOPDT", "SOPDT"]))
+        self.assertEqual(result["selected"], "FOPDT")
+        self.assertEqual(result["fitness"]["FOPDT"]["state"], "compatible")
+        self.assertEqual((result["fitSelected"], result["fitConclusion"]), ("FOPDT", "supported"))
+
     def test_inputs_are_validated_and_the_operation_is_served(self):
         for bad in (dict(payload("self", ["FOPDT"])), dict(payload("self", ["FOPDT", "FOPDT"])), dict(payload("self", ["FOPDT", "Broida"])), {"trials": {}}):
             with self.assertRaises(ValueError):

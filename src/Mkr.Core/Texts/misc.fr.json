@@ -176,5 +176,14 @@
  "core.orient_conseil_reduce_measurement_noise": "réduisez le bruit de mesure (filtrage, capteur).",
  "core.orient_conseil_apply_a_larger_step": "appliquez un échelon plus ample (dans les limites d'exploitation autorisées).",
  "core.orient_conseil_wait_for_a_steady_baseline_before_the_step": "attendez un régime établi avant d'appliquer l'échelon.",
- "core.orient_aide_boucle_fermee": "Aide : l'essai ressemble à une boucle fermée (la commande varie après son changement) : la famille d'échelon en boucle ouverte ne convient pas ; refaites l'essai en boucle ouverte ou utilisez l'identification en boucle fermée (expérimentale)."
+ "core.orient_aide_boucle_fermee": "Aide : l'essai ressemble à une boucle fermée (la commande varie après son changement) : la famille d'échelon en boucle ouverte ne convient pas ; refaites l'essai en boucle ouverte ou utilisez l'identification en boucle fermée (expérimentale).",
+ "core.cmp_aptitude": "Aptitude à la régulation",
+ "core.cmp_aptitude_compatible": "modèle compatible avec l'essai de validation",
+ "core.cmp_aptitude_fit_for_control": "apte : un réglage robuste existe pour la variation estimée",
+ "core.cmp_aptitude_insufficient_data": "données insuffisantes pour conclure",
+ "core.cmp_aptitude_unfit": "inapte : erreur de modèle trop grande ou aucun réglage robuste",
+ "core.cmp_variation_estimee": "variation estimée automatiquement {0} % (erreur de validation et écart entre les deux essais)",
+ "core.cmp_aptitude_retenue": "Modèle le mieux adapté à la régulation : {0}. La qualité d'identification et l'aptitude à la régulation sont deux notions distinctes.",
+ "core.cmp_aptitude_donnees": "Aptitude à la régulation non établie : données insuffisantes. Complétez avec d'autres essais indépendants (palier plus long, amplitude plus grande, répétitions).",
+ "core.cmp_aptitude_aucune": "Aucune famille n'est démontrée apte à la régulation sur ces essais."
 }

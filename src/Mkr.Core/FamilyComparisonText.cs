@@ -29,6 +29,22 @@ public static class FamilyComparisonText
             "insufficient_data" => Loc.T("core.cmp_insufficient"),
             _ => Loc.T("core.cmp_all_incompatible")
         });
+        if (comparison.Fitness is { } fitness)
+        {
+            // Aptitude à la régulation (étude F9b) : notion distincte de la qualité d'identification ci-dessus ; la variation est ESTIMÉE sur les essais indépendants, jamais saisie.
+            foreach (var c in comparison.Candidates.Where(c => fitness.ContainsKey(c.Name)))
+            {
+                var f = fitness[c.Name];
+                var variation = f.EstimatedVariation is { } v ? " · " + Loc.T("core.cmp_variation_estimee", (100 * v).ToString("G3", CultureInfo.CurrentCulture)) : "";
+                lines.Add($"{Loc.T("core.cmp_aptitude")} · {OrientationText.FamilyName(c.Name)} : {Loc.T("core.cmp_aptitude_" + f.State)}{variation}");
+            }
+            lines.Add(comparison.FitConclusion switch
+            {
+                "supported" => Loc.T("core.cmp_aptitude_retenue", OrientationText.FamilyName(comparison.FitSelected!)),
+                "insufficient_data" => Loc.T("core.cmp_aptitude_donnees"),
+                _ => Loc.T("core.cmp_aptitude_aucune")
+            });
+        }
         return lines;
     }
 }

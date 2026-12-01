@@ -132,9 +132,14 @@ public sealed record HoldoutTest(double MseRatio, double Critical, double Level)
 /// (`adequate`, `incompatible` = measured misfit on the independent trial, `insufficient_data` = the data do not allow a conclusion).</summary>
 public sealed record FamilyCandidate(string Name, double? ValidationRmse, double? ValidationResidualLagOne, string[] RejectionReasons, string EvidenceState, string[] EvidenceCauses);
 
+/// <summary>Estimated aptitude of one family for control (study F9b), distinct from the identification quality: `compatible` (no rejection reason), `fit_for_control` (a measured model error, but a robust tuning exists for the
+/// variation estimated from the independent trials), `insufficient_data` (the data do not allow a conclusion), `unfit` (model error too large or no robust tuning). `EstimatedVariation` is a fraction, never typed by the user.</summary>
+public sealed record FamilyFitness(string State, double? RelativeError, double? EstimatedVariation, string? Reason);
+
 /// <summary>Automatic comparison of the plausible families on the independent validation trial (`compare_families`, protocol protocole-comparaison-familles). The conclusion has three states:
 /// `supported` (a family is retained), `insufficient_data` (at least one family could not be judged: absence of proof, not proof of incompatibility), `all_incompatible` (every family judged and measured inadequate).</summary>
-public sealed record FamilyComparison(string AlgorithmVersion, string Conclusion, string? Selected, string Decision, IReadOnlyList<FamilyCandidate> Candidates, ComparisonCriteria Criteria, HoldoutTest? Test)
+public sealed record FamilyComparison(string AlgorithmVersion, string Conclusion, string? Selected, string Decision, IReadOnlyList<FamilyCandidate> Candidates, ComparisonCriteria Criteria, HoldoutTest? Test,
+    IReadOnlyDictionary<string, FamilyFitness>? Fitness = null, string? FitSelected = null, string? FitConclusion = null)
 {
     /// <summary>The persisted form (traceability: the comparison is saved with the study it led to). Families that do not apply to the trial carry no figures and are left out.</summary>
     public ModelComparison ToModelComparison() => new(Selected,
