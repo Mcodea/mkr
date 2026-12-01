@@ -431,6 +431,25 @@ Check("orientation: an undetermined open-loop trial may EXAMINE several families
     return lines[1].Contains("indéterminée") && text.Contains("aucune famille n'est imposée") && text.Contains("Intégrateur avec inertie") && !text.Contains("IntegrateurInertie") && !text.Contains("core.");
 });
 
+Check("family comparison: the three states of the conclusion are said in plain words, never merged, and no code leaks", () =>
+{
+    ComparisonCriteria criteria = new(0.2, 0.5);
+    FamilyCandidate Candidate(string name, double? rmse, string state, params string[] reasons) => new(name, rmse, rmse is null ? null : 0.1, reasons, state, reasons);
+    string Reason(string code) => code;
+    var supported = new FamilyComparison("1.1.0", "supported", "IntegrateurInertie", "significantly_better_higher_order",
+        new[] { Candidate("Integrateur", 0.05, "adequate"), Candidate("IntegrateurInertie", 0.01, "adequate") }, criteria, new HoldoutTest(9.5, 2.1, 0.99));
+    var insufficient = new FamilyComparison("1.1.0", "insufficient_data", null, "insufficient_evidence",
+        new[] { Candidate("FOPDT", 0.5, "incompatible", "validation_rmse"), Candidate("SOPDT", null, "insufficient_data", "not_applicable:fit_integrator_tail") }, criteria, null);
+    var incompatible = new FamilyComparison("1.1.0", "all_incompatible", null, "insufficient_evidence",
+        new[] { Candidate("FOPDT", 0.5, "incompatible", "validation_rmse"), Candidate("SOPDT", 0.4, "incompatible", "validation_residuals") }, criteria, null);
+    var a = string.Join("\n", FamilyComparisonText.Describe(supported, "bar", Reason));
+    var b = string.Join("\n", FamilyComparisonText.Describe(insufficient, "bar", Reason));
+    var c = string.Join("\n", FamilyComparisonText.Describe(incompatible, "bar", Reason));
+    return a.Contains("Famille proposée : Intégrateur avec inertie") && a.Contains("significative") && b.Contains("Données insuffisantes") && b.Contains("Ce n'est pas la preuve") &&
+           b.Contains("non applicable") && c.Contains("Aucune famille examinée n'est compatible") && !(a + b + c).Contains("core.") && !(a + b + c).Contains("IntegrateurInertie") &&
+           b.Contains("incompatibilité démontrée") && !a.Contains("Données insuffisantes") && !c.Contains("Données insuffisantes");
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

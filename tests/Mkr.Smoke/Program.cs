@@ -335,6 +335,10 @@ try
     Require(Math.Abs(third.Gain + 0.3) < 1e-7 && Math.Abs(third.DelaySeconds - 2.5) < 1e-7 &&
         third.TauSeconds is null && third.Validation.Rmse < 1e-8,
         "Integrating model has the expected slope and delay through the process boundary.");
+    var families = await engine.CompareFamiliesAsync(new StepImport(trainingThird, columns), new StepImport(validationThird, columns), 0.01, 0.01, 0.05, 0.9, new[] { "Integrateur", "FOPDT" }, default);
+    Require(families is { Conclusion: "supported", Selected: "Integrateur" } && families.Candidates.Count == 2 &&
+            families.Candidates.Single(c => c.Name == "Integrateur").EvidenceState == "adequate" && families.Candidates.Single(c => c.Name == "FOPDT").EvidenceState == "incompatible",
+        "The automatic family comparison retains the integrator on an integrating trial and demonstrates the first-order model incompatible, through the process boundary.");
     var thirdStudy = study with
     {
         Id = Guid.NewGuid(), TrainingId = trainingThird.Summary.Id, ValidationId = validationThird.Summary.Id,

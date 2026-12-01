@@ -137,6 +137,13 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         return engine.CompareAsync(train, check, mvTolerance, pvTolerance, maximumRmse, maximumLag, token);
     }
 
+    public Task<FamilyComparison?> CompareFamiliesAsync(ImportSummary training, StepColumns trainColumns, ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
+        double mvTolerance, double pvTolerance, double maximumRmse, double maximumLag, IReadOnlyList<string> families, CancellationToken token, StepWindow? trainingWindow, StepWindow? validationWindow)
+    {
+        var (train, check) = ReadTrials(training, trainColumns, validation, valColumns, mvUnit, pvUnit, trainingWindow, validationWindow);
+        return engine.CompareFamiliesAsync(train, check, mvTolerance, pvTolerance, maximumRmse, maximumLag, families, token);
+    }
+
     /// <summary>Runs the ARX / OE identification and saves the run, refusals included (ADR 0007). The saved study is never a tuning.</summary>
     public async Task<ArxStudy> IdentifyArxAsync(ImportSummary training, StepColumns trainColumns,
         ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,

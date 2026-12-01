@@ -27,7 +27,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
     /// <summary>Operations the application calls: an engine that does not serve all of them is refused at start-up instead of failing later in a screen.</summary>
     private static readonly string[] RequiredOperations =
     [
-        "analyze_csv", "assess_model", "calculate_integrator_pi", "calculate_pi", "calculate_simc_pid", "check_model_drift", "compare_models",
+        "analyze_csv", "assess_model", "calculate_integrator_pi", "calculate_pi", "compare_families", "calculate_simc_pid", "check_model_drift", "compare_models",
         "convert_block_settings", "find_steps", "identify_arx", "identify_broida", "identify_fopdt", "identify_integrator", "identify_ipdt", "identify_sopdt", "inspect_csv",
         "ping", "preview_trial", "recommend_tuning", "simulate_open_loop", "simulate_pi", "simulate_pi_combined", "simulate_pi_robustness",
         "simulate_pi_transition", "simulate_pid_experimental", "suggest_criteria"
@@ -204,6 +204,48 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             (!higherOrder && report.Decision != (expected is null ? "insufficient_evidence" : "lowest_acceptable_order")))
             throw new InvalidDataException("Décision de comparaison incohérente.");
         return report;
+    }
+
+    private static readonly string[] FamilyNames = ["Integrateur", "FOPDT", "IntegrateurInertie", "SOPDT"];
+    private static readonly string[] EvidenceStates = ["adequate", "incompatible", "insufficient_data"];
+
+    public Task<FamilyComparison?> CompareFamiliesAsync(StepImport training, StepImport validation, double mvTolerance, double pvTolerance, double maximumRmse, double maximumResidualLagOne,
+        IReadOnlyList<string> families, CancellationToken token) =>
+        Guard(() => CompareFamiliesAsyncCore(training, validation, mvTolerance, pvTolerance, maximumRmse, maximumResidualLagOne, families, token));
+
+    private async Task<FamilyComparison?> CompareFamiliesAsyncCore(StepImport training, StepImport validation, double mvTolerance, double pvTolerance, double maximumRmse,
+        double maximumResidualLagOne, IReadOnlyList<string> families, CancellationToken token)
+    {
+        if (families.Count < 2 || families.Distinct().Count() != families.Count || families.Any(f => !FamilyNames.Contains(f)))
+            throw new InvalidDataException("Familles à comparer incompatibles avec le contrat.");
+        var trials = new { training = Source(training), validation = Source(validation), mvTolerance, pvTolerance };
+        var (json, _) = await CallAsync("compare_families", new { trials, families, maximumRmse, maximumResidualLagOne }, token).ConfigureAwait(false);
+        string Str(JsonElement e, string key) => e.GetProperty(key).GetString() ?? throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
+        double? Num(JsonElement e, string key) => e.GetProperty(key).ValueKind == JsonValueKind.Null ? null : e.GetProperty(key).GetDouble();
+        var conclusion = Str(json, "conclusion");
+        var selected = json.GetProperty("selected").ValueKind == JsonValueKind.Null ? null : json.GetProperty("selected").GetString();
+        var candidates = new List<FamilyCandidate>();
+        foreach (var property in json.GetProperty("candidates").EnumerateObject())
+        {
+            var evidence = property.Value.GetProperty("evidence");
+            candidates.Add(new FamilyCandidate(property.Name, Num(property.Value, "validationRmse"), Num(property.Value, "validationResidualLagOne"),
+                property.Value.GetProperty("rejectionReasons").EnumerateArray().Select(x => x.GetString()!).ToArray(), Str(evidence, "state"),
+                evidence.GetProperty("causes").EnumerateArray().Select(x => x.GetString()!).ToArray()));
+        }
+        var criteria = json.GetProperty("criteria").Deserialize<ComparisonCriteria>(JsonOptions);
+        HoldoutTest? test = null;
+        if (selected is not null)
+            foreach (var pair in json.GetProperty("holdoutTests").EnumerateObject())
+                if (pair.Name.EndsWith("->" + selected, StringComparison.Ordinal) && pair.Value.ValueKind == JsonValueKind.Object)
+                    test = pair.Value.Deserialize<HoldoutTest>(JsonOptions);
+        if (conclusion is not ("supported" or "insufficient_data" or "all_incompatible") || (conclusion == "supported") != (selected is not null) ||
+            (selected is not null && !candidates.Any(c => c.Name == selected && c.EvidenceState == "adequate")) ||
+            candidates.Count != families.Count || candidates.Any(c => !families.Contains(c.Name) || !EvidenceStates.Contains(c.EvidenceState)) ||
+            (conclusion == "all_incompatible" && candidates.Any(c => c.EvidenceState != "incompatible")) ||
+            (conclusion == "insufficient_data" && !candidates.Any(c => c.EvidenceState == "insufficient_data")) ||
+            criteria != new ComparisonCriteria(maximumRmse, maximumResidualLagOne) || string.IsNullOrWhiteSpace(Str(json, "algorithmVersion")))
+            throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
+        return new FamilyComparison(Str(json, "algorithmVersion"), conclusion, selected, Str(json, "decision"), candidates, criteria, test);
     }
 
     public Task<ArxIdentification> IdentifyArxAsync(StepImport training, StepImport validation, double mvTolerance, double maximumRmse, CancellationToken token) =>

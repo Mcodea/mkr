@@ -128,6 +128,14 @@ public sealed record ArxStudy(Guid Id, Guid TrainingId, Guid ValidationId, StepC
 /// <summary>Holdout F-test of the validation mean square errors, FOPDT over SOPDT (audit NC-04).</summary>
 public sealed record HoldoutTest(double MseRatio, double Critical, double Level);
 
+/// <summary>One family examined by the automatic comparison: measured validation figures (null when the family does not apply to the trial) and its state of evidence
+/// (`adequate`, `incompatible` = measured misfit on the independent trial, `insufficient_data` = the data do not allow a conclusion).</summary>
+public sealed record FamilyCandidate(string Name, double? ValidationRmse, double? ValidationResidualLagOne, string[] RejectionReasons, string EvidenceState, string[] EvidenceCauses);
+
+/// <summary>Automatic comparison of the plausible families on the independent validation trial (`compare_families`, protocol protocole-comparaison-familles). The conclusion has three states:
+/// `supported` (a family is retained), `insufficient_data` (at least one family could not be judged: absence of proof, not proof of incompatibility), `all_incompatible` (every family judged and measured inadequate).</summary>
+public sealed record FamilyComparison(string AlgorithmVersion, string Conclusion, string? Selected, string Decision, IReadOnlyList<FamilyCandidate> Candidates, ComparisonCriteria Criteria, HoldoutTest? Test);
+
 /// <summary>Criteria proposed from the measured pre-step noise only, before any fit is seen.</summary>
 public sealed record CriteriaSuggestion(string AlgorithmVersion, double BaselineNoise, double MaximumRmse,
     double MaximumResidualLagOne, string Basis, double NoiseMultiple);
@@ -204,6 +212,10 @@ public interface IIdentificationEngine
 
     Task<ModelComparison> CompareAsync(StepImport training, StepImport validation, double mvTolerance,
         double pvTolerance, double maximumRmse, double maximumResidualLagOne, CancellationToken token);
+
+    /// <summary>Automatic comparison of at least two plausible families (Integrateur, FOPDT, IntegrateurInertie, SOPDT) on the independent validation trial. Null when the engine cannot do it.</summary>
+    Task<FamilyComparison?> CompareFamiliesAsync(StepImport training, StepImport validation, double mvTolerance, double pvTolerance, double maximumRmse, double maximumResidualLagOne,
+        IReadOnlyList<string> families, CancellationToken token) => Task.FromResult<FamilyComparison?>(null);
 
     /// <summary>ARX / output-error identification of open-loop data with any excitation; refuses closed-loop, constant-input and irregularly sampled data.</summary>
     Task<ArxIdentification> IdentifyArxAsync(StepImport training, StepImport validation, double mvTolerance, double maximumRmse, CancellationToken token);

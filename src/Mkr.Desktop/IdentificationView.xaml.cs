@@ -347,8 +347,32 @@ public partial class IdentificationView : UserControl, IStepView
         try
         {
             ModelComparison? accepted = null;
+            // Orientation helps (never imposes): when it proposes at least two families, the same button compares them all on the independent trial; otherwise the historical FOPDT / SOPDT comparison.
             if (sender == CompareModels)
             {
+                var orientation = await _workspace.OrientAsync(training, trainColumns, mvUnit, pvUnit, _trainingSelection?.Window, mvTolerance, token);
+                token.ThrowIfCancellationRequested();
+                if (orientation?.Families.Plausible is { Count: >= 2 } plausible &&
+                    await _workspace.CompareFamiliesAsync(training, trainColumns, validation, valColumns, mvUnit, pvUnit, mvTolerance, pvTolerance, rmse, lag, plausible, token,
+                        _trainingSelection?.Window, _validationSelection?.Window) is { } familyComparison)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var familyLines = new List<string> { Loc.T("cs.essai_de_validation", validation.FileName), Loc.T("cs.seuils_rmse_r1", rmse, pvUnit, lag),
+                        Loc.T("core.cmp_titre_familles", string.Join(", ", plausible.Select(OrientationText.FamilyName))) };
+                    familyLines.AddRange(FamilyComparisonText.Describe(familyComparison, pvUnit, ReasonText));
+                    if (familyComparison.Selected is not { } chosen)
+                    {
+                        Message.Text = string.Join(Environment.NewLine, familyLines);
+                        return;
+                    }
+                    familyLines.Add(Loc.T("cs.estimer_et_enregistrer_ce_modele"));
+                    if (MessageBox.Show(Window.GetWindow(this), string.Join(Environment.NewLine, familyLines), Loc.T("cs.comparaison_sur_essai_independant"),
+                        MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                    family = Enum.Parse<ModelFamily>(chosen);
+                    FamilyChoice.SelectedItem = family;
+                }
+                else
+                {
                 var comparison = await _workspace.CompareAsync(training, trainColumns, validation, valColumns, mvUnit, pvUnit,
                     mvTolerance, pvTolerance, rmse, lag, token, _trainingSelection?.Window, _validationSelection?.Window);
                 token.ThrowIfCancellationRequested();
@@ -373,6 +397,7 @@ public partial class IdentificationView : UserControl, IStepView
                 family = Enum.Parse<ModelFamily>(comparison.Selected);
                 FamilyChoice.SelectedItem = family;
                 accepted = comparison;
+                }
             }
             var study = await _workspace.CalculateAsync(family, training, trainColumns, validation, valColumns,
                 mvUnit, pvUnit, mvTolerance, pvTolerance, criteria, token,
