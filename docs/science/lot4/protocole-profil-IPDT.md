@@ -12,3 +12,6 @@ Durée L ∈ {3, 5, 8} ; SNR ∈ {20, 50, 200} ; bruit blanc ; 900 cas ; porte d
 **Décision** : P2 est adoptée (région de profil publiée par `ipdt.identify`, utilisée par le réglage guidé) si R1–R3 sont satisfaits ; sinon P1 reste en vigueur. Aucun seuil modifié après lecture.
 ## Limites
 Synthétique ; bruit blanc ; IPDT exact ; la région est un rapport de vraisemblance asymptotique (ddl fini, deux paramètres non linéaires) ; aucune donnée réelle.
+
+## Addendum 1 (2026-12-01, AVANT toute exécution de l'étude) — discrétisation
+Un premier essai unitaire sur données **sans bruit** a montré qu'une région d'une seule cellule de grille peut manquer la vérité. Précision de la méthode, avant exécution : chaque borne de τ et de θ est **élargie d'une maille de grille** (voisin géométrique pour τ ; un pas pour θ), et le pas de θ est max(cadence/4, horizon/1000). Critères R1–R3 inchangés.
