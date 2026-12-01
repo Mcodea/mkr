@@ -51,7 +51,7 @@ def build(family, length, snr, index):
 def tune(report, family, ts):
     """Réglage guidé tel que l'application l'appelle (objectif « balanced », retard prudent, erreurs types publiées). Retourne (contrôleur | None, raison)."""
     errors = report.get("standardErrors")
-    floats = {k: float(v) for k, v in errors.items()} if errors else None
+    floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
     if family == "Integrateur" and floats is not None:
         floats = dict(gain=floats.get("gain", 0.0), tauSeconds=0, delaySeconds=floats.get("delaySeconds", 0.0))
     payload = dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),

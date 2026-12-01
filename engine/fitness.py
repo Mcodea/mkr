@@ -25,7 +25,7 @@ def guided_payload(family, report, sample, variation, objective="balanced"):
     errors = report.get("standardErrors")
     if family == "Integrateur" and report.get("uncertainty"):
         errors = report["uncertainty"]["equivalentStandardErrors"]
-    floats = {k: float(v) for k, v in errors.items()} if errors else None
+    floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
     if family == "Integrateur" and floats is not None:
         floats = dict(gain=floats.get("gain", 0.0), tauSeconds=0, delaySeconds=floats.get("delaySeconds", 0.0))
     return dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),
