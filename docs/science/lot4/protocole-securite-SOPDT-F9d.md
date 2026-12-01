@@ -1,0 +1,4 @@
+# Protocole pré-enregistré — sécurité SOPDT, complément (F9d) — v1.0, 2026-12-01, AVANT l'exécution
+
+Suite de F9c (`resultats-securite-SOPDT-F9c.md`) : 0/365 inaptes, borne bilatérale 1,006 % (effectif minimal erroné dans F9c : 367 requis pour 0 échec avec Clopper-Pearson bilatéral 95 %). Banc `run_fitness3.py` inchangé ; indices **27000–27099** (P2, P3, P6 × SNR 20/50/200 = 900 cas), indépendants de F9b et F9c.
+**Critère D1 (figé)** : sur les recommandations SOPDT de D0 des **nouvelles données F9d seules** : 0 inapte attendu ; sur le jeu **indépendant cumulé F9c + F9d** : borne supérieure bilatérale de Clopper-Pearson ≤ 1 % (effectif minimal pour 0 échec : 367, déjà atteint par F9c seul ; l'ajout vise la marge). Un inapte parmi les recommandations SOPDT n'invalide pas à lui seul si la borne cumulée reste ≤ 1 % ; sinon W9b et F3 sont réexaminés. Aucun seuil modifié. Limites : celles de F9c.
