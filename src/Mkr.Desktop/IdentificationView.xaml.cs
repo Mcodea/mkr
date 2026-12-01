@@ -425,7 +425,7 @@ public partial class IdentificationView : UserControl, IStepView
                 await _workspace.ExplainRefusalAsync(refused.Code, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
                     _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, pvTolerance, token) is { } detail)
                 Message.Text += Environment.NewLine + detail;
-            if (error is CsvInputException { Code: "fit_integrator_tail" } && !token.IsCancellationRequested &&
+            if (error is CsvInputException { Code: "fit_integrator_tail" or "fit_integrator_tail_incompatible" } && !token.IsCancellationRequested &&
                 await _workspace.FamilyHintAsync(family, training, trainColumns, validation, valColumns, mvUnit, pvUnit,
                     _trainingSelection?.Window, _validationSelection?.Window, mvTolerance, token) is { } hint)
                 Message.Text += Environment.NewLine + hint;
@@ -1184,6 +1184,7 @@ public partial class IdentificationView : UserControl, IStepView
             "fit_time" => Loc.T("cs.les_horodatages_doivent_etre_valides_2"),
             "fit_recorded_mapping" => Loc.T("cs.le_role_ou_lunite_declare"),
             "fit_integrator_tail" => Loc.T("cs.lessai_destimation_ne_montre_pas"),
+            "fit_integrator_tail_incompatible" => Loc.T("cs.integrateur_incompatible_ralentissement"),
             "pi_domain" => Loc.T("cs.le_modele_et_le_temps"),
             "pi_range" => Loc.T("cs.la_combinaison_demandee_depasse_la"),
             "fit_dependency" => Loc.T("cs.installez_les_dependances_python_du"),

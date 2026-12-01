@@ -67,6 +67,24 @@ class UncertaintyPublicationTests(unittest.TestCase):
         self.assertEqual(u["equivalentStandardErrors"]["tauSeconds"], 0.0)
 
 
+class TailStatesAreDistinguished(unittest.TestCase):
+    def test_settling_is_demonstrated_incompatibility_with_its_own_code(self):
+        import numpy as np
+        rng = np.random.default_rng(3)
+
+        def trial(day, response):
+            t = np.arange(400.0)
+            start = datetime(2026, 4, day, tzinfo=timezone.utc)
+            u = np.where(t >= 20, 2.0, 0.0)
+            pv = 5 + response(t) + 0.3 * rng.standard_normal(400)
+            lines = ["ts,mv,pv"] + [f"{(start + timedelta(seconds=float(a))).isoformat()},{b},{c}" for a, b, c in zip(t, u, pv)]
+            return dict(raw=base64.b64encode("\n".join(lines).encode()).decode(), delimiter=",", timeColumn="ts", mvColumn="mv", pvColumn="pv")
+        settling = lambda t: 12 * (1 - np.exp(-np.maximum(t - 20, 0) / 40))
+        # réponse qui se règle : incompatibilité DÉMONTRÉE (ralentissement) ; le message d'erreur le dit
+        with self.assertRaisesRegex(ValueError, "fit_integrator_tail_incompatible"):
+            identify(dict(training=trial(1, settling), validation=trial(2, settling), mvTolerance=0.01, pvTolerance=1.5))
+
+
 class NoiseFreeRegression(unittest.TestCase):
     def test_noise_free_ramp_never_makes_identification_fail(self):
         # régression CI 18d9 : sans bruit SSE_min = 0, l'intervalle de profil était vide (IndexError -> engine_failure)

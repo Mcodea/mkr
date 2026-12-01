@@ -35,7 +35,8 @@ class FamilyComparisonTests(unittest.TestCase):
 
     def test_a_settled_process_rejects_the_integrator_as_not_applicable_and_keeps_the_others(self):
         out = fc.compare(payload("self", ["Integrateur", "FOPDT", "SOPDT"]))
-        self.assertEqual(out["candidates"]["Integrateur"]["rejectionReasons"], ["not_applicable:fit_integrator_tail"])
+        self.assertEqual(out["candidates"]["Integrateur"]["rejectionReasons"], ["not_applicable:fit_integrator_tail_incompatible"])      # démontré : la réponse ralentit, incompatible avec un intégrateur
+        self.assertEqual(out["candidates"]["Integrateur"]["evidence"]["state"], "incompatible")
         self.assertEqual(out["selected"], "FOPDT")
         self.assertIn(out["decision"], ("lowest_parameter_count", "single_acceptable"))
 

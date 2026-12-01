@@ -11,7 +11,8 @@ class TailRefusal(ValueError):
     """Refus de la règle de queue : `state` distingue l'incompatibilité démontrée (`incompatible`) de l'absence de preuve (`insufficient_data`)."""
 
     def __init__(self, state):
-        super().__init__("fit_integrator_tail")
+        # `fit_integrator_tail` : absence de preuve d'une pente finale (données insuffisantes) ; `fit_integrator_tail_incompatible` : ralentissement ou inversion DÉMONTRÉS (incompatibilité)
+        super().__init__("fit_integrator_tail_incompatible" if state == "incompatible" else "fit_integrator_tail")
         self.state = state
 
 

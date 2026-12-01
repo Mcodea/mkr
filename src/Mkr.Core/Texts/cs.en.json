@@ -432,6 +432,7 @@
  "cs.les_periodes_des_deux_essais": "The periods of the two tests overlap in UTC. Check the timestamps and the selected ranges, then choose two disjoint tests. Two consecutive segments of a history overlap on purpose: shorten the end of the first range so that it precedes the start of the second.",
  "cs.les_tolerances_de_la_sortie": "The tolerances of the control output and of the measurement must be strictly positive numbers.",
  "cs.lessai_destimation_ne_montre_pas": "The estimation test does not show enough drift at the end of the step.",
+ "cs.integrateur_incompatible_ralentissement": "The end of the estimation trial slows down or reverses: demonstrated incompatibility with an integrator (the process settles or self-regulates). This is not a lack of data.",
  "cs.lestimateur_na_pas_converge_dans": "The estimator did not converge within the expected limits.",
  "cs.liaison_perdue_au_dela_de": "Link lost beyond the tolerated gap: {0}",
  "cs.liaison_perdue_reconnexion": "Link lost · reconnecting…",
