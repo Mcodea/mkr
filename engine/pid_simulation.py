@@ -6,7 +6,7 @@ Output clamps and rate constraints follow the existing MKR PI simulation convent
 """
 import math
 
-from fopdt_simulation import grid_index, mv_increment, number, plant_step, second_order_step
+from fopdt_simulation import grid_index, integrating_lag_step, mv_increment, number, plant_step, second_order_step
 from pi_simulation import additional_metrics, response_metrics
 
 
@@ -16,7 +16,7 @@ def calculate(payload):
         "durationSeconds", "setpoint", "minimumMv", "maximumMv",
         "disturbance", "disturbanceAtSeconds",
     }
-    if not isinstance(payload, dict) or payload.keys() - {"maximumMvRate", "measurementNoise", "secondTauSeconds"} != required:
+    if not isinstance(payload, dict) or payload.keys() - {"maximumMvRate", "measurementNoise", "secondTauSeconds", "processKind"} != required:
         raise ValueError("pid_input")
     gain, tau, delay, h, duration, sp, lower, upper, disturbance, event = (
         number(payload[key]) for key in (
@@ -49,7 +49,12 @@ def calculate(payload):
     n, event_index = grid_index(duration, h), grid_index(event, h)
     if not 2 <= n <= 5000:
         raise ValueError("pid_grid")
-    if "secondTauSeconds" in payload:
+    kind = payload.get("processKind")
+    if kind not in (None, "integrating_lag") or (kind is not None and "secondTauSeconds" in payload):
+        raise ValueError("pid_input")
+    if kind == "integrating_lag":                      # IPDT (W2) : `gain` = pente K, `tauSeconds` = inertie
+        advance = integrating_lag_step(gain, tau, delay, h, duration)
+    elif "secondTauSeconds" in payload:
         fast = number(payload["secondTauSeconds"])
         advance = second_order_step(gain, tau, fast, delay, h, duration)
     else:

@@ -47,6 +47,37 @@ def plant_step(gain, tau, delay, h, duration):
     return advance
 
 
+def integrating_lag_step(gain, tau, delay, h, duration):
+    """Intégrateur avec inertie K e^{-theta s} / (s (tau s + 1)), entrée maintenue sur chaque période, retard fractionnaire exact ; état de vitesse conservé par la fermeture.
+    Sur un intervalle dt à entrée constante u : v' = K u + (v - K u) e^{-dt/tau} ; y' = y + K u dt + (v - K u) tau (1 - e^{-dt/tau})."""
+    if tau <= 0:
+        raise ValueError("sim_second_pole")
+    delay_steps = min(delay, duration) / h
+    full = math.floor(delay_steps)
+    fraction = h * (delay_steps - full)
+    if math.isclose(fraction, h, rel_tol=1e-12):
+        full, fraction = full + 1, 0
+    velocity = [0.0]
+
+    def move(position, command, dt):
+        if dt == 0:
+            return position
+        target = gain * command
+        decay = math.exp(-dt / tau)
+        position += target * dt + (velocity[0] - target) * tau * (1 - decay)
+        velocity[0] = target + (velocity[0] - target) * decay
+        return position
+
+    def advance(pv, inputs):
+        delayed = len(inputs) - 1 - full
+        previous = inputs[delayed - 1] if delayed > 0 else 0.0
+        current = inputs[delayed] if delayed >= 0 else 0.0
+        pv = move(pv, previous, fraction)
+        return move(pv, current, h - fraction)
+
+    return advance
+
+
 def second_order_step(gain, slow, fast, delay, h, duration):
     """Cascade of two lags, initially steady at zero deviation; held input."""
     if not 0 < fast <= slow:
