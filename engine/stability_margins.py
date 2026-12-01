@@ -19,6 +19,7 @@ LOW_PHASE_MARGIN_DEGREES = 30.0
 LOW_GAIN_MARGIN = 2.0
 HIGH_SENSITIVITY = 2.0
 GRID_POINTS = 24000
+MAX_PHASE_CROSSOVERS = 40     # croisements de phase affinés (les plus grands modules)
 MAXIMUM_TIME_RATIO = 1e8      # largest / smallest time scale of the loop that the frequency grid resolves
 
 
@@ -86,14 +87,23 @@ def analyze(gain, taus, delay, kp, ti, td, tf=0.0):
         warnings.append("no_gain_crossover")
 
     # Phase crossovers: phase = -pi (mod 2 pi); gain margin is the smallest 1/|L| there.
-    shifted = phase + math.pi
+    # Croisements de phase = -pi - 2 pi k (k >= 0) : indices k atteints par chaque intervalle de la grille. L'énumération par k (une passe sur la grille par valeur de k) était
+    # quadratique : avec un retard long devant la constante de temps la plus rapide d'un coin d'incertitude (rapport admis jusqu'à 1e8), elle durait des minutes.
+    # Le gain minimal est celui du croisement de PLUS GRAND module ; le module varie lentement devant l'espacement des croisements : seuls les MAX_PHASE_CROSSOVERS croisements
+    # de plus grand module (évalué sur la grille) sont affinés.
+    level_index = (-phase - math.pi) / (2 * math.pi)                         # croisement de la phase -pi - 2 pi k  <=>  level_index = k
+    floors = np.floor(level_index)
+    candidates = []
+    for i in np.flatnonzero(floors[:-1] != floors[1:]):
+        low_k, high_k = int(min(floors[i], floors[i + 1])) + 1, int(max(floors[i], floors[i + 1]))
+        for k in range(max(low_k, 0), high_k + 1):
+            candidates.append((float(magnitude[i]), int(i), k))
+    candidates.sort(reverse=True)
     levels = []
-    for k in range(0, int(math.ceil(-float(phase.min()) / (2 * math.pi))) + 2):
-        wrapped = shifted + 2 * math.pi * k
-        for i in np.flatnonzero(wrapped[:-1] * wrapped[1:] < 0):
-            level = -math.pi - 2 * math.pi * k
-            freq = brentq(lambda f: phase_at(f) - level, w[i], w[i + 1], xtol=1e-14, rtol=1e-12)
-            levels.append((1 / abs(loop(freq)), freq))
+    for _, i, k in candidates[:MAX_PHASE_CROSSOVERS]:
+        level = -math.pi - 2 * math.pi * k
+        freq = brentq(lambda f: phase_at(f) - level, w[i], w[i + 1], xtol=1e-14, rtol=1e-12)
+        levels.append((1 / abs(loop(freq)), freq))
     gain_margin = omega_180 = None
     if levels:
         gain_margin, omega_180 = min(levels)
