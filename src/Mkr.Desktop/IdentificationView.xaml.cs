@@ -347,12 +347,13 @@ public partial class IdentificationView : UserControl, IStepView
         try
         {
             ModelComparison? accepted = null;
-            // Orientation helps (never imposes): when it proposes at least two families, the same button compares them all on the independent trial; otherwise the historical FOPDT / SOPDT comparison.
+            // Orientation helps (never imposes): when it proposes at least two families including an integrating one, the same button compares them all on the independent trial; for self-regulating processes
+            // the validated FOPDT / SOPDT comparison (saved with the study) is unchanged (UI automation test transfer.ps1 depends on it).
             if (sender == CompareModels)
             {
                 var orientation = await _workspace.OrientAsync(training, trainColumns, mvUnit, pvUnit, _trainingSelection?.Window, mvTolerance, token);
                 token.ThrowIfCancellationRequested();
-                if (orientation?.Families.Plausible is { Count: >= 2 } plausible &&
+                if (orientation?.Families.Plausible is { Count: >= 2 } plausible && plausible.Any(f => f is not ("FOPDT" or "SOPDT")) &&
                     await _workspace.CompareFamiliesAsync(training, trainColumns, validation, valColumns, mvUnit, pvUnit, mvTolerance, pvTolerance, rmse, lag, plausible, token,
                         _trainingSelection?.Window, _validationSelection?.Window) is { } familyComparison)
                 {
