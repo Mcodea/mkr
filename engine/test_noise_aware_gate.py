@@ -59,5 +59,28 @@ class NoiseAwareGate(unittest.TestCase):
                 self.assertAlmostEqual(out["lagOne"], manual, places=9)
 
 
+class DeclaredTolerance(unittest.TestCase):
+    def report(self, rmse, lag, peak=10.0):
+        return dict(validation=dict(rmse=rmse, residualLagOne=lag, samples=300, baseline=0.0, points=[dict(observed=peak), dict(observed=-peak / 2)]), warnings=[])
+
+    def test_without_declaration_nothing_changes(self):
+        self.assertEqual(vg.reasons(self.report(1.5, 0.6), CRITERIA), ["validation_rmse", "validation_residuals"])
+        self.assertIsNone(vg.declared_tolerance(self.report(1.5, 0.6), None))
+
+    def test_error_within_the_declared_variation_is_accepted_even_if_structured(self):
+        # variation 20 % de l'amplitude 10 -> tolérance 2,0 : une RMSE de 1,5 et des résidus corrélés (erreur de structure) sont couverts par la déclaration
+        self.assertEqual(vg.reasons(self.report(1.5, 0.6), CRITERIA, None, 0.20), [])
+        self.assertAlmostEqual(vg.declared_tolerance(self.report(1.5, 0.6), 0.20), 2.0, places=12)
+
+    def test_error_above_the_declared_variation_is_still_refused_and_blocking_warnings_remain(self):
+        self.assertEqual(vg.reasons(self.report(2.5, 0.6), CRITERIA, None, 0.20), ["validation_rmse", "validation_residuals"])
+        bad = self.report(1.5, 0.6); bad["warnings"] = ["parameter_bound"]
+        self.assertEqual(vg.reasons(bad, CRITERIA, None, 0.20), ["parameter_bound"])
+
+    def test_declaration_never_waives_the_noise_floor_rule(self):
+        self.assertEqual(vg.reasons(self.report(0.5, 0.05), CRITERIA, None, 0.05), [])             # déjà acceptable sans déclaration
+        self.assertEqual(vg.reasons(self.report(0.5, 0.6), CRITERIA, None, 0.01), ["validation_residuals"])    # tolérance 0,1 < RMSE : règle des résidus inchangée
+
+
 if __name__ == "__main__":
     unittest.main()

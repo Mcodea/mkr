@@ -36,11 +36,14 @@ def evidence(report, rejection, error_state=None):
 
 def compare(payload):
     limits = ("maximumRmse", "maximumResidualLagOne")
-    if not isinstance(payload, dict) or not {"trials", "families", *limits} <= payload.keys() <= {"trials", "families", "noise", *limits}:
+    if not isinstance(payload, dict) or not {"trials", "families", *limits} <= payload.keys() <= {"trials", "families", "noise", "variation", *limits}:
         raise ValueError("fit_comparison_mapping")
     # profil du bruit de palier (W9b adopté) : absent = calculé automatiquement sur les paliers des deux essais ; None = critère historique ; sinon {lagOne, samples}
     noise = payload["noise"] if "noise" in payload else automatic_noise(payload["trials"]) if isinstance(payload["trials"], dict) else None
     if noise is not None and not (isinstance(noise, dict) and noise.keys() == {"lagOne", "samples"}):
+        raise ValueError("fit_comparison_mapping")
+    variation = payload.get("variation")      # variation attendue du procédé (fraction, protocole F5) : tolérance d'adéquation dérivée de cette seule préférence ; absent = aucune
+    if variation is not None and (type(variation) not in (float, int) or not 0 < variation <= 0.5):
         raise ValueError("fit_comparison_mapping")
     families = payload["families"]
     if (not isinstance(payload["trials"], dict) or not isinstance(families, list) or not 2 <= len(families) <= len(ORDER) or len(set(families)) != len(families) or
@@ -61,7 +64,7 @@ def compare(payload):
             continue
         validation = report["validation"]
         candidates[name] = dict(validationRmse=validation["rmse"], validationResidualLagOne=validation["residualLagOne"], samples=validation["samples"],
-                                warnings=report["warnings"], rejectionReasons=reasons(report, criteria, noise), fitVersion=report["algorithmVersion"])
+                                warnings=report["warnings"], rejectionReasons=reasons(report, criteria, noise, variation), fitVersion=report["algorithmVersion"])
         candidates[name]["evidence"] = evidence(report, candidates[name]["rejectionReasons"])
     accepted = [name for name in families if not candidates[name]["rejectionReasons"]]
     tests = {}

@@ -68,16 +68,26 @@ def residuals_exceed_noise(lag, samples, noise):
     return math.atanh(r) - math.atanh(rho) > Z_ONE_SIDED_99 * math.sqrt(1.0 / (samples - 3) + 1.0 / (noise["samples"] - 3))
 
 
-def reasons(report, criteria, noise=None):
+def declared_tolerance(report, variation):
+    """Erreur de prédiction compatible avec une variation déclarée du procédé (fraction) : variation x amplitude de la réponse de validation (protocole F5) ; None sans déclaration."""
+    if variation is None:
+        return None
+    validation = report["validation"]
+    return float(variation) * max(abs(point["observed"] - validation["baseline"]) for point in validation["points"])
+
+
+def reasons(report, criteria, noise=None, variation=None):
     validation = report["validation"]
     rmse = validation["rmse"]
     lag = validation["residualLagOne"]
     found = []
-    if not math.isfinite(rmse) or rmse > criteria["maximumRmse"]:
+    tolerance = declared_tolerance(report, variation)
+    if not math.isfinite(rmse) or rmse > max(criteria["maximumRmse"], tolerance or 0.0):
         found.append("validation_rmse")
     # Residual correlation at floating-point precision is uninterpretable.
     scale = max(abs(point["observed"]) for point in validation["points"])
-    if not is_round_off(rmse, scale) and (lag is None or abs(lag) > criteria["maximumResidualLagOne"]):
+    declared_ok = tolerance is not None and math.isfinite(rmse) and rmse <= tolerance        # erreur de structure de l'ordre de la variation déclarée : couverte par les coins du réglage
+    if not is_round_off(rmse, scale) and not declared_ok and (lag is None or abs(lag) > criteria["maximumResidualLagOne"]):
         # W9 (candidat G1, protocole `protocole-bruit-colore-W9.md`) : avec un palier d'au moins 40 points, seule une corrélation des résidus SUPÉRIEURE à celle du bruit mesuré est une erreur de structure
         if noise is None or lag is None or lag < -criteria["maximumResidualLagOne"] or residuals_exceed_noise(lag, validation["samples"], noise):
             found.append("validation_residuals")
