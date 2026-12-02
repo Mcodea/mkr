@@ -23,8 +23,9 @@ import math
 
 from pi_tuning_integrator import loop_margins
 from stability_margins import analyze
+from sampled_loop import worst_peak_sensitivity
 
-VERSION = "1.2.2"
+VERSION = "1.3.0"
 # Design objectives = maximum sensitivity peak Ms accepted on every corner (Astrom & Hagglund 2006: 1.2 - 2.0 usual range).
 OBJECTIVES = {"robust": 1.4, "balanced": 1.7, "performance": 2.0}
 # Derivative filter Tf = Td / N: N between 2 and 20 is the usual range (Astrom & Hagglund 2006); 10 is the default when the user gives none.
@@ -95,6 +96,18 @@ def _evaluate(controller, plants, sampling_delay, stop_above=None):
         if stop_above is not None and margins["peakSensitivity"] > stop_above:
             break
     return rows, worst
+
+
+def _sampled_peak(controller, plants, period):
+    """Worst sampled sensitivity on the identified plant and its uncertainty corners."""
+    worst = 0.0
+    for _, gain, tau, delay, second in plants:
+        lags = (tau,) if second is None else (tau, second)
+        peak, _ = worst_peak_sensitivity(gain, lags, delay, period, controller)
+        if not math.isfinite(peak):
+            return math.inf
+        worst = max(worst, peak)
+    return worst
 
 
 def _is_stable(rows):
@@ -180,6 +193,8 @@ def calculate(payload):
         except ValueError:
             continue
         if _is_stable(rows) and len(rows) == len(plants) and worst[1]["peakSensitivity"] <= limit:
+            if _sampled_peak(controller, plants, sample) > limit:
+                continue
             chosen_index = index
             break
     # Phase 2: complete evidence (all corners) for the chosen tuning and its neighbours on the speed / robustness trade-off.
@@ -197,6 +212,7 @@ def calculate(payload):
                      worstPeakSensitivity=worst[1]["peakSensitivity"], worstCase=worst[0], nominalMargins=rows[0][1])
         evaluated.append(entry)
         if index == chosen_index:
+            entry["sampledWorstPeakSensitivity"] = _sampled_peak(controller, plants, sample)
             chosen = entry
     if chosen is None:
         best = min((e for e in evaluated), key=lambda e: e["worstPeakSensitivity"], default=None)
