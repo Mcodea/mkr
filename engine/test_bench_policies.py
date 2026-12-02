@@ -25,6 +25,13 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_half_rule_bench_is_independent_of_the_policies(self):
+        """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
+        source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
+        for module in ("validation_gate", "fopdt", "family_comparison", "fitness", "identify"):
+            self.assertNotIn("import " + module, source)
+        self.assertNotIn("from " + "validation_gate", source)
+
 
 if __name__ == "__main__":
     unittest.main()
