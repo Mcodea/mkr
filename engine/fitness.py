@@ -6,7 +6,7 @@ réponse ; la limite haute émerge de la faisabilité d'un réglage robuste (sta
 import recommend
 from validation_gate import significantly_better
 
-VERSION = "1.1.0"          # 1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
+VERSION = "1.2.0-experimental"          # 1.2.0 (F12, étude en cours) : `estimate_compatible` ;  1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
 MODEL_ERROR_REASONS = {"validation_rmse", "validation_residuals"}
 MAXIMUM_VARIATION = 0.5          # domaine du réglage guidé (`recommend`: 0 < variation <= 50 %)
 MINIMUM_VARIATION = 0.001        # plancher numérique (le réglage exige une variation > 0)
@@ -46,11 +46,26 @@ def guided_payload(family, report, sample, variation, objective="balanced"):
                 processVariationPercent=None if variation is None else 100.0 * variation, optimise=False)
 
 
-def assess(family, report, rejection, sample, objective="balanced", swapped=None):
+def assess(family, report, rejection, sample, objective="balanced", swapped=None, estimate_compatible=False):
     """État d'une famille : `compatible` (aucun motif de rejet), `insufficient_data` (avertissement d'estimation bloquant : pas d'erreur de modèle, un manque de données),
     `fit_for_control` (erreur de modèle mesurée, mais un réglage robuste existe pour la variation estimée), `unfit` (erreur trop grande ou aucun réglage robuste)."""
-    if not rejection:
+    if not rejection and not estimate_compatible:
         return dict(state="compatible", relativeError=relative_error(report), estimatedVariation=None, reason=None)
+    if not rejection:                                        # F12 : la variation estimée s'applique aussi à une famille compatible ; `compatible` est conservé si un réglage robuste existe
+        epsilon = relative_error(report)
+        if epsilon is None or not swapped:
+            return dict(state="compatible", relativeError=epsilon, estimatedVariation=None, reason=None)      # variation non estimable : comportement historique (aucune variation appliquée)
+        between = inter_trial_variation(report, swapped)
+        variation = max(epsilon if between is None else max(epsilon, between), MINIMUM_VARIATION)
+        if variation > MAXIMUM_VARIATION:
+            return dict(state="unfit", relativeError=epsilon, estimatedVariation=variation, reason="model_error_too_large")
+        try:
+            plan = recommend.calculate(guided_payload(family, report, sample, variation, objective))
+        except (ValueError, KeyError, TypeError):
+            return dict(state="unfit", relativeError=epsilon, estimatedVariation=variation, reason="tuning_unavailable")
+        if plan.get("decision") == "recommended":
+            return dict(state="compatible", relativeError=epsilon, estimatedVariation=variation, reason=None)
+        return dict(state="unfit", relativeError=epsilon, estimatedVariation=variation, reason="no_robust_tuning:" + ",".join(plan.get("reasons") or []))
     if not set(rejection) <= MODEL_ERROR_REASONS:
         return dict(state="insufficient_data", relativeError=relative_error(report), estimatedVariation=None, reason="blocking_estimation_warning:" + ",".join(sorted(set(rejection) - MODEL_ERROR_REASONS)))
     epsilon = relative_error(report)

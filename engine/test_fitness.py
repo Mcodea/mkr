@@ -43,6 +43,18 @@ class Fitness(unittest.TestCase):
         self.assertEqual(fitness.assess("FOPDT", base, ["validation_rmse"], 1.0, swapped={})["reason"], "inter_trial_variation_unavailable")
         self.assertAlmostEqual(fitness.inter_trial_variation(dict(gain=3.0), dict(gain=1.0)), 1.0, places=12)               # intégrateur : gain seul
 
+    def test_variation_can_be_estimated_for_compatible_families_too(self):
+        base = report(0.3)
+        plain = fitness.assess("FOPDT", base, [], 1.0)
+        self.assertIsNone(plain["estimatedVariation"])                                              # comportement inchangé par défaut
+        rated = fitness.assess("FOPDT", base, [], 1.0, swapped=report(0.3, gain=2.02), estimate_compatible=True)
+        self.assertEqual(rated["state"], "compatible")
+        self.assertAlmostEqual(rated["estimatedVariation"], 0.03, places=2)
+        drift = fitness.assess("FOPDT", base, [], 1.0, swapped=report(0.3, gain=0.5), estimate_compatible=True)       # écart de gain de 120 % entre essais
+        self.assertEqual((drift["state"], drift["reason"]), ("unfit", "model_error_too_large"))
+        unknown = fitness.assess("FOPDT", base, [], 1.0, swapped={}, estimate_compatible=True)
+        self.assertEqual((unknown["state"], unknown["estimatedVariation"]), ("compatible", None))
+
     def test_select_keeps_the_simplest_usable_family(self):
         reports = dict(FOPDT=report(0.5), SOPDT=report(0.4))
         out = fitness.select(["FOPDT", "SOPDT"], reports, dict(FOPDT=dict(state="fit_for_control"), SOPDT=dict(state="insufficient_data")))
