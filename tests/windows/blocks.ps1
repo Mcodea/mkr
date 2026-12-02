@@ -130,6 +130,25 @@ try {
             if (-not $report.Contains($part)) { throw "Provenance absente du résultat copié : $part" }
         }
 
+        $periodAssumption = 'Le calcul suppose que le bloc de régulation'
+        if (-not $report.Contains($periodAssumption)) {
+            throw 'La période déduite des données doit être signalée dans le résultat copié.'
+        }
+        Fill $main 'ControllerPeriod' '0'
+        if ($copy.Current.IsEnabled) { throw 'Ancien réglage copiable après modification de la période du bloc.' }
+        Press $main 'Calculer le réglage guidé'
+        $null = Wait-Name $main 'Status' '*période du bloc positive*'
+        if ($copy.Current.IsEnabled) { throw 'Résultat copiable après le refus de la période nulle.' }
+        Fill $main 'ControllerPeriod' '1'
+        Press $main 'Calculer le réglage guidé'
+        $null = Wait-Name $main 'Status' 'Réglage calculé.' 120
+        Press $main 'Copier le résultat'
+        $null = Wait-Name $main 'Status' '*copié*'
+        $report = Get-Clipboard -Raw
+        if (-not $report.Contains('Période du bloc utilisée pour le calcul : 1 s.') -or $report.Contains($periodAssumption)) {
+            throw 'La période explicite de 1 s doit être affichée sans hypothèse sur la cadence des données.'
+        }
+
         Select-Option $main 'Objective' 'Robuste*'
         if ($copy.Current.IsEnabled) { throw 'Ancien réglage copiable après changement de robustesse.' }
         Press $main 'Calculer le réglage guidé'
