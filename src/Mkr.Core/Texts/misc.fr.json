@@ -73,5 +73,7 @@
  "tuning.controller_period_invalid": "Saisissez une période du bloc positive en secondes, ou laissez le champ vide.",
  "tuning.controller_period_used": "Période du bloc utilisée pour le calcul : {0} s.",
  "block.no_converted_values": "Conversion refusée pour les deux réglages.",
- "block.incomplete_cpu_firmware": "Renseignez la famille de CPU et son firmware ensemble, ou laissez les deux champs vides."
+ "block.incomplete_cpu_firmware": "Renseignez la famille de CPU et son firmware ensemble, ou laissez les deux champs vides.",
+ "tuning.sampled_peak_detail": "Ms échantillonné estimé = {0} (limite {1}, pire cas des intégrales Euler avant et arrière).",
+ "tuning.continuous_alternatives": "Réglages voisins · sensibilité du modèle continu"
 }

@@ -80,7 +80,7 @@
                     <Expander x:Name="ComparePanel" Style="{StaticResource MkrPanel}" Header="{local:Loc ui.comparaison_des_reglages_nominal_echelon}" Visibility="Collapsed">
                         <Grid x:Name="CompareGrid" Margin="0"/>
                     </Expander>
-                    <Expander x:Name="AltPanel" Style="{StaticResource MkrPanel}" Header="{local:Loc ui.reglages_voisins_vitesse_contre_robustesse}" Visibility="Collapsed" IsExpanded="False">
+                    <Expander x:Name="AltPanel" Style="{StaticResource MkrPanel}" Header="{local:Loc tuning.continuous_alternatives}" Visibility="Collapsed" IsExpanded="False">
                         <DataGrid x:Name="Alternatives" RowHeight="30" ColumnHeaderHeight="40" IsReadOnly="True" AutoGenerateColumns="False" HeadersVisibility="Column" CanUserAddRows="False"
                                   AutomationProperties.Name="{local:Loc ui.reglages_voisins}">
                             <DataGrid.Columns>

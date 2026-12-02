@@ -172,6 +172,8 @@ public partial class GuidedTuningView : UserControl, IStepView
             text.AppendLine(Loc.T("cs.kp_ti_s", F(c.Kp), mv, pv, F(c.TiSeconds)) + (c.TdSeconds > 0 ? Loc.T("cs.td_s_tf_s_filtre", F(c.TdSeconds), F(c.FilterSeconds), F(tuning.DerivativeFilterRatio ?? 0)) : ""));
             text.AppendLine(Loc.T("cs.constante_de_temps_de_boucle", F(rec.ResponseSeconds), F(tuning.EffectiveDelaySeconds)));
             text.AppendLine(Loc.T("cs.sensibilite_maximale_au_pire_cas", F(rec.WorstPeakSensitivity), F(tuning.MaximumPeakSensitivity), rec.WorstCase));
+            if (rec.SampledWorstPeakSensitivity is { } sampledPeak)
+                text.AppendLine(Loc.T("tuning.sampled_peak_detail", F(sampledPeak), F(tuning.MaximumPeakSensitivity)));
             text.AppendLine(tuning.UncertaintyQuantified
                 ? Loc.T("cs.incertitude_prise_en_compte") + (tuning.UncertaintyCoverageSigma is { } sigma ? Loc.T("cs.erreurs_types_sur_le_gain", sigma) : Loc.T("cs.aucune_erreur_type_disponible")) +
                   (tuning.ProcessVariationPercent is { } v ? Loc.T("cs.variation_du_procede_declaree", v) : ".")

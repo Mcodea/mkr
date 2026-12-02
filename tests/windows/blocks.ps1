@@ -130,6 +130,10 @@ try {
             if (-not $report.Contains($part)) { throw "Provenance absente du résultat copié : $part" }
         }
 
+        $peak = [regex]::Match($report, 'Ms échantillonné estimé = ([0-9]+(?:[.,][0-9]+)?)')
+        if (!$peak.Success) { throw 'Pic de sensibilité échantillonné absent du résultat copié.' }
+        $sampled = [double]::Parse($peak.Groups[1].Value.Replace(',', '.'), [cultureinfo]::InvariantCulture)
+        if ($sampled -le 0 -or $sampled -gt 1.7) { throw "Pic échantillonné hors objectif équilibré : $sampled" }
         $periodAssumption = 'Le calcul suppose que le bloc de régulation'
         if (-not $report.Contains($periodAssumption)) {
             throw 'La période déduite des données doit être signalée dans le résultat copié.'

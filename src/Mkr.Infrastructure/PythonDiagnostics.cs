@@ -348,6 +348,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         if (tuning is null || string.IsNullOrWhiteSpace(tuning.AlgorithmVersion) || tuning.Objective != objective || Math.Abs(tuning.MaximumPeakSensitivity - limit) > 1e-9 ||
             tuning.Decision is not ("recommended" or "refused") ||
             (tuning.IsRecommended && (!Finite(tuning.Recommendation) || Math.Sign(tuning.Recommendation!.Controller.Kp) != Math.Sign(modelGain) ||
+                (tuning.Recommendation.SampledWorstPeakSensitivity is { } sampled && (!double.IsFinite(sampled) || sampled <= 0 || sampled > limit + 1e-9)) ||
                 tuning.Recommendation.WorstPeakSensitivity > limit + 1e-9 || !tuning.Recommendation.StableOnAllCorners || tuning.Qualification != "model_based_unqualified")) ||
             (!tuning.IsRecommended && (tuning.Recommendation is not null || tuning.Reasons is not { Length: > 0 } || tuning.Actions is not { Length: > 0 })))
             throw new InvalidDataException("Réglage guidé incompatible avec le contrat.");

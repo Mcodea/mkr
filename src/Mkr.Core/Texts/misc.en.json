@@ -73,5 +73,7 @@
  "tuning.controller_period_invalid": "Enter a positive block period in seconds, or leave the field empty.",
  "tuning.controller_period_used": "Block period used in the calculation: {0} s.",
  "block.no_converted_values": "Conversion refused for both tunings.",
- "block.incomplete_cpu_firmware": "Enter both the CPU family and its firmware, or leave both fields blank."
+ "block.incomplete_cpu_firmware": "Enter both the CPU family and its firmware, or leave both fields blank.",
+ "tuning.sampled_peak_detail": "Estimated sampled Ms = {0} (limit {1}, worst of forward and backward Euler integration).",
+ "tuning.continuous_alternatives": "Neighbouring tunings · continuous-model sensitivity"
 }
