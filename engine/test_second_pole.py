@@ -63,6 +63,14 @@ class SecondPole(unittest.TestCase):
         self.assertGreater(len({round(p[4], 9) for p in with_four}), 1)
         self.assertEqual({p[4] for p in without}, {15.0})
 
+    def test_vertex_judgement_limit_is_always_stated_when_quantified_and_never_otherwise(self):
+        """F14 : le pire cas n'est pas démontré se trouver à un sommet de la boîte ; la limite est publiée avec toute recommandation quantifiée."""
+        self.assertIn("robustness_judged_on_box_vertices", calculate(sopdt())["warnings"])
+        self.assertIn("robustness_judged_on_box_vertices", calculate(request())["warnings"])
+        unquantified = calculate(request(standardErrors=None))
+        self.assertNotIn("robustness_judged_on_box_vertices", unquantified["warnings"])
+        self.assertIn("uncertainty_not_quantified", unquantified["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

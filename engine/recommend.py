@@ -209,8 +209,10 @@ def calculate(payload):
                         ["Refaire l'identification avec un essai plus ample ou plus long pour réduire l'incertitude des paramètres."], notes)
     if not quantified:
         notes.append("uncertainty_not_quantified")
-    elif family == "SOPDT" and not (errors is not None and "secondTauSeconds" in errors):
-        notes.append("second_pole_uncertainty_not_propagated")
+    else:
+        notes.append("robustness_judged_on_box_vertices")          # F14: the worst case is searched on the vertices of the box and the nominal plant, not proven to be a vertex (interior maximum observed, 1.2e-4 on a 504-case grid)
+        if family == "SOPDT" and not (errors is not None and "secondTauSeconds" in errors):
+            notes.append("second_pole_uncertainty_not_propagated")
 
     # Phase 1: the fastest grid point that is stable with Ms within the limit on every corner (rejecting early on the first violation).
     chosen_index = None

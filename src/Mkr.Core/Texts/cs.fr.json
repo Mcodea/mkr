@@ -787,5 +787,6 @@
  "cs.variation_estimee_trop_grande": "Aucun réglage robuste n'existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (erreur de validation ou écart entre les essais trop grand) : complétez par d'autres essais indépendants avant de régler.",
  "cs.reglage_indicatif_robustesse_non_etablie": "RÉGLAGE INDICATIF — robustesse NON établie",
  "cs.variation_non_estimee": "La variation du procédé n'a pas pu être estimée à partir des deux essais indépendants ({0}) : ce réglage n'est PAS présenté comme robuste. Refaites l'estimation ou ajoutez un essai indépendant.",
- "cs.gain_change_de_signe": "Le gain ajusté change de signe entre les deux essais indépendants : le modèle n'est pas cohérent entre points de fonctionnement ; aucun réglage n'est recommandé."
+ "cs.gain_change_de_signe": "Le gain ajusté change de signe entre les deux essais indépendants : le modèle n'est pas cohérent entre points de fonctionnement ; aucun réglage n'est recommandé.",
+ "cs.robustesse_jugee_aux_sommets": "La robustesse est jugée sur le modèle nominal et les sommets de la boîte d'incertitude ; le pire cas n'est pas démontré se trouver à un sommet (écart intérieur maximal observé 1,2·10⁻⁴ sur Ms, étude F14) : marge de sécurité à conserver."
 }

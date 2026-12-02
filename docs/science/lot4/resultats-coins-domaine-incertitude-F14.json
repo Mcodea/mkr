@@ -1,0 +1,32 @@
+{
+ "cases": 504,
+ "crashes": 0,
+ "duplicates": 0,
+ "recommended": 504,
+ "refused": 0,
+ "exceptions": 0,
+ "C1_over_limit_inside_box": {
+  "count": 0,
+  "cases": []
+ },
+ "C2_max_gap_interior_minus_corners": 0.00011535835686737883,
+ "C2_cases_interior_above_corners": 1,
+ "C3_locations": [
+  {
+   "key": "0.3|0.5|0.4|performance|four",
+   "gap": 0.00011535835686737883,
+   "where": {
+    "gain": 2.8,
+    "tau1": 24.0,
+    "tau2": 15.600000000000001,
+    "delayRelative": 0.4
+   }
+  }
+ ],
+ "consistency_engine_vs_corners": 8.881784197001252e-16,
+ "verdict": {
+  "C1_zero": true,
+  "corners_sufficient_on_grid": false,
+  "complete": true
+ }
+}

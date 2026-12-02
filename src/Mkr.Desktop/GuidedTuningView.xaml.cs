@@ -382,6 +382,8 @@ public partial class GuidedTuningView : UserControl, IStepView
         "half_rule_second_pole_not_above_delay" => Loc.T("cs.second_pole_non_superieur_au"),
         "first_order_model_pi_is_the_rule" => Loc.T("cs.modele_du_premier_ordre_le"),
         "integrating_process_simc" => Loc.T("cs.regle_simc_des_procedes_integrateurs"),
+        "robustness_judged_on_box_vertices" => Loc.T("cs.robustesse_jugee_aux_sommets"),
+        var failed when failed.StartsWith("variation_estimation_failed:", StringComparison.Ordinal) => Loc.T("cs.variation_non_estimee", failed["variation_estimation_failed:".Length..]),
         _ => code
     };
 

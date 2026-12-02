@@ -787,5 +787,6 @@
  "cs.variation_estimee_trop_grande": "No robust tuning exists for the process variation estimated automatically from the two independent trials (validation error or gap between the trials too large): add other independent trials before tuning.",
  "cs.reglage_indicatif_robustesse_non_etablie": "INDICATIVE TUNING — robustness NOT established",
  "cs.variation_non_estimee": "The process variation could not be estimated from the two independent trials ({0}): this tuning is NOT presented as robust. Redo the estimation or add an independent trial.",
- "cs.gain_change_de_signe": "The fitted gain changes sign between the two independent trials: the model is not consistent across operating points; no tuning is recommended."
+ "cs.gain_change_de_signe": "The fitted gain changes sign between the two independent trials: the model is not consistent across operating points; no tuning is recommended.",
+ "cs.robustesse_jugee_aux_sommets": "Robustness is judged on the nominal model and the vertices of the uncertainty box; the worst case is not proven to lie at a vertex (largest interior excess observed 1.2e-4 on Ms, study F14): keep a safety margin."
 }
