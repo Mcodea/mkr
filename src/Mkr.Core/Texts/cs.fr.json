@@ -783,5 +783,6 @@
  "cs.orient_choisissez": "Choisissez l'import d'estimation, ses trois colonnes, les unités et la tolérance de la commande, puis cliquez sur « Orienter avant l'identification ».",
  "cs.orient_en_cours": "Analyse de l'essai d'estimation…",
  "cs.orient_indisponible": "Orientation indisponible : l'essai ne présente pas d'échelon exploitable ou le moteur n'a pas pu l'analyser. Rien n'est imposé.",
- "cs.etude_apte_a_la_regulation": "Étude enregistrée : qualité d'identification insuffisante pour la porte de validation mais APTE À LA RÉGULATION : un réglage robuste existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (±{0} %). Le réglage guidé l'utilise (aucune saisie requise). Motifs de la porte : "
+ "cs.etude_apte_a_la_regulation": "Étude enregistrée : qualité d'identification insuffisante pour la porte de validation mais APTE À LA RÉGULATION : un réglage robuste existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (±{0} %). Le réglage guidé l'utilise (aucune saisie requise). Motifs de la porte : ",
+ "cs.variation_estimee_trop_grande": "Aucun réglage robuste n'existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (erreur de validation ou écart entre les essais trop grand) : complétez par d'autres essais indépendants avant de régler."
 }

@@ -6,7 +6,7 @@ réponse ; la limite haute émerge de la faisabilité d'un réglage robuste (sta
 import recommend
 from validation_gate import significantly_better
 
-VERSION = "1.2.0-experimental"          # 1.2.0 (F12, étude en cours) : `estimate_compatible` ;  1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
+VERSION = "1.2.0"          # 1.2.0 (F12 adoptée) : `estimate_compatible` (variation estimée aussi pour les familles compatibles) ;  1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
 MODEL_ERROR_REASONS = {"validation_rmse", "validation_residuals"}
 MAXIMUM_VARIATION = 0.5          # domaine du réglage guidé (`recommend`: 0 < variation <= 50 %)
 MINIMUM_VARIATION = 0.001        # plancher numérique (le réglage exige une variation > 0)

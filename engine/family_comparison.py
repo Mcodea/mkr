@@ -109,5 +109,5 @@ def _fitness(trials, families, reports, candidates):
             swapped = _fit(name)(dict(trials, training=trials["validation"], validation=trials["training"]))
         except ValueError:
             swapped = {}
-        out[name] = fitness.assess(name, report, candidates[name]["rejectionReasons"], sample, swapped=swapped)
+        out[name] = fitness.assess(name, report, candidates[name]["rejectionReasons"], sample, swapped=swapped, estimate_compatible=True)
     return out

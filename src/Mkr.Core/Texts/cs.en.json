@@ -783,5 +783,6 @@
  "cs.orient_choisissez": "Choose the estimation import, its three columns, the units and the command tolerance, then click 'Orient before identification'.",
  "cs.orient_en_cours": "Analysing the estimation trial…",
  "cs.orient_indisponible": "Orientation unavailable: the trial has no usable step or the engine could not analyse it. Nothing is imposed.",
- "cs.etude_apte_a_la_regulation": "Study recorded: identification quality is insufficient for the validation gate but FIT FOR CONTROL: a robust tuning exists for the process variation estimated automatically from the two independent trials (±{0} %). The guided tuning uses it (no input needed). Gate reasons: "
+ "cs.etude_apte_a_la_regulation": "Study recorded: identification quality is insufficient for the validation gate but FIT FOR CONTROL: a robust tuning exists for the process variation estimated automatically from the two independent trials (±{0} %). The guided tuning uses it (no input needed). Gate reasons: ",
+ "cs.variation_estimee_trop_grande": "No robust tuning exists for the process variation estimated automatically from the two independent trials (validation error or gap between the trials too large): add other independent trials before tuning."
 }

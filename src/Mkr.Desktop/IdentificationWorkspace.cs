@@ -192,12 +192,15 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     private async Task<ValidationAssessment> WithFitnessAsync(ModelFamily family, ValidationAssessment assessment, StepImport train, StepImport check, double mvTolerance, double pvTolerance,
         ComparisonCriteria criteria, CancellationToken token)
     {
-        if (assessment.Accepted || assessment.Reasons.Length == 0 || assessment.Reasons.Any(r => r is not ("validation_rmse" or "validation_residuals"))) return assessment;
+        // Refused for a measured model error only (F9b), or accepted by the gate (F12: the estimated variation then also applies, instead of tuning on the nominal model alone).
+        var refusedForModelError = !assessment.Accepted && assessment.Reasons.Length > 0 && assessment.Reasons.All(r => r is "validation_rmse" or "validation_residuals");
+        if (!assessment.Accepted && !refusedForModelError) return assessment;
         try
         {
             var partner = family switch { ModelFamily.FOPDT => "SOPDT", ModelFamily.SOPDT => "FOPDT", ModelFamily.Integrateur => "FOPDT", _ => "Integrateur" };
             var comparison = await engine.CompareFamiliesAsync(train, check, mvTolerance, pvTolerance, criteria.MaximumRmse, criteria.MaximumResidualLagOne, [family.ToString(), partner], token);
-            if (comparison?.Fitness is { } fitness && fitness.GetValueOrDefault(family.ToString()) is { State: "fit_for_control", EstimatedVariation: { } variation } own)
+            if (comparison?.Fitness is { } fitness && fitness.GetValueOrDefault(family.ToString()) is { EstimatedVariation: { } variation } own &&
+                (refusedForModelError ? own.State == "fit_for_control" : own.State is "compatible" or "unfit"))
                 return assessment with { Fitness = new FitnessAssessment(comparison.AlgorithmVersion, own.State, variation, own.RelativeError) };
         }
         catch (Exception error) when (error is not OperationCanceledException) { }
@@ -268,8 +271,10 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy model, string objective, double? processVariationPercent, CancellationToken token)
     {
         model.RequireAcceptedForTuning();
-        if (model.Assessment is { Fitness: { IsFitForControl: true } fit })
-            processVariationPercent = fit.EffectiveVariationPercent(processVariationPercent);          // automatic (F9b), never lowered by an expert's value
+        if (model.Assessment is { Fitness: { State: "unfit" } })
+            throw new ModelNotAcceptedException(Loc.T("cs.variation_estimee_trop_grande"));              // F12: no robust tuning exists for the variation estimated from the independent trials
+        if (model.Assessment is { Fitness: { AppliesVariation: true } fit })
+            processVariationPercent = fit.EffectiveVariationPercent(processVariationPercent);          // automatic (F9b/F12), never lowered by an expert's value
         return Traced(piEngine.RecommendTuningAsync(model.Family, model.Result, model.IsAcceptedForTuning, objective, processVariationPercent, token), "tuning.guided", Short(model.Id),
             r => r.IsRecommended ? Loc.T("cs.c_s_ms_pire_cas", objective, r.Recommendation!.ResponseSeconds, r.Recommendation.WorstPeakSensitivity)
                                  : $"{objective} : refusé ({string.Join(", ", r.Reasons ?? [])})");

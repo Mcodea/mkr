@@ -474,7 +474,9 @@ Check("fitness for control: a gate-refused study fit for control may be tuned wi
     var unfit = refused with { Fitness = new FitnessAssessment("1.2.0", "unfit", 0.6, 0.6) };
     var tooWide = refused with { Fitness = new FitnessAssessment("1.2.0", "fit_for_control", 0.7, 0.6) };
     return fit.IsFitForControl && Math.Abs(fit.EffectiveVariationPercent(null) - 12) < 1e-9 && Math.Abs(fit.EffectiveVariationPercent(5) - 12) < 1e-9 && Math.Abs(fit.EffectiveVariationPercent(20) - 20) < 1e-9 &&
-           !unfit.Fitness!.IsFitForControl && !tooWide.Fitness!.IsFitForControl && fitted.Fitness!.IsFitForControl && !refused.Accepted;
+           !unfit.Fitness!.IsFitForControl && !tooWide.Fitness!.IsFitForControl && fitted.Fitness!.IsFitForControl && !refused.Accepted &&
+           new FitnessAssessment("1.2.0", "compatible", 0.16, 0.05).AppliesVariation && !new FitnessAssessment("1.2.0", "unfit", 0.3, 0.3).AppliesVariation &&
+           !new FitnessAssessment("1.2.0", "compatible", 0.7, 0.3).AppliesVariation && Math.Abs(new FitnessAssessment("1.2.0", "compatible", 0.16, 0.05).EffectiveVariationPercent(null) - 16) < 1e-9;
 });
 
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>

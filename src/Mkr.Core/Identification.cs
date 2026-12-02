@@ -82,6 +82,9 @@ public sealed record FitnessAssessment(string AlgorithmVersion, string State, do
 {
     public bool IsFitForControl => State == "fit_for_control" && EstimatedVariation > 0 && EstimatedVariation <= 0.5;
 
+    /// <summary>Study F12: the estimated variation also applies to a family the gate accepted (`compatible`) : tuning then uses it, so the uncertainty is never left to the nominal model alone.</summary>
+    public bool AppliesVariation => State is "compatible" or "fit_for_control" && EstimatedVariation > 0 && EstimatedVariation <= 0.5;
+
     /// <summary>Process variation (percent) handed to the guided tuning: the estimated one, never lowered by a smaller value typed by an expert (safety criteria are not bypassed).</summary>
     public double EffectiveVariationPercent(double? expertPercent) => Math.Max(100 * EstimatedVariation, expertPercent ?? 0);
 }

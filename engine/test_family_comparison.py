@@ -83,6 +83,7 @@ class FamilyComparisonTests(unittest.TestCase):
         self.assertEqual(result["selected"], "FOPDT")
         self.assertEqual(result["fitness"]["FOPDT"]["state"], "compatible")
         self.assertEqual((result["fitSelected"], result["fitConclusion"]), ("FOPDT", "supported"))
+        self.assertGreater(result["fitness"]["FOPDT"]["estimatedVariation"], 0)          # F12 : la variation estimée est publiée aussi pour une famille compatible
 
     def test_inputs_are_validated_and_the_operation_is_served(self):
         for bad in (dict(payload("self", ["FOPDT"])), dict(payload("self", ["FOPDT", "FOPDT"])), dict(payload("self", ["FOPDT", "Broida"])), {"trials": {}}):
