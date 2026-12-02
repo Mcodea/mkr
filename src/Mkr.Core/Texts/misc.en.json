@@ -72,5 +72,6 @@
  "tuning.controller_period_hint": "Optional. Enter the configured execution period of the block. The calculation uses the recording cadence when this field is empty.",
  "tuning.controller_period_invalid": "Enter a positive block period in seconds, or leave the field empty.",
  "tuning.controller_period_used": "Block period used in the calculation: {0} s.",
- "block.no_converted_values": "Conversion refused for both tunings."
+ "block.no_converted_values": "Conversion refused for both tunings.",
+ "block.incomplete_cpu_firmware": "Enter both the CPU family and its firmware, or leave both fields blank."
 }

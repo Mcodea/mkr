@@ -54,8 +54,9 @@ public partial class BlockTargetView : UserControl, IStepView
     private static bool TryNumber(string text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) && double.IsFinite(value) && value > 0;
 
-    private bool TryInstallation(out Dictionary<string, object> values)
+    private bool TryInstallation(out Dictionary<string, object> values, out string errorKey)
     {
+        errorKey = "cs.renseignez_toutes_les_valeurs_demandees";
         values = new Dictionary<string, object>();
         if (Block == "PID_INT")
         {
@@ -67,7 +68,11 @@ public partial class BlockTargetView : UserControl, IStepView
         values["version"] = version; values["outputPercentPerMvUnit"] = percent;
         var cpu = (Cpu.SelectedItem as ComboBoxItem)?.Tag as string;
         var firmware = Firmware.Text.Trim();
-        if (string.IsNullOrEmpty(cpu) != (firmware.Length == 0)) return false;
+        if (string.IsNullOrEmpty(cpu) != (firmware.Length == 0))
+        {
+            errorKey = "block.incomplete_cpu_firmware";
+            return false;
+        }
         if (!string.IsNullOrEmpty(cpu))
         {
             values["cpuFamily"] = cpu;
@@ -81,9 +86,9 @@ public partial class BlockTargetView : UserControl, IStepView
         if (Block is not { } block) return;
         InvalidateValues();
         var revision = _inputRevision;
-        if (!TryInstallation(out var installation))
+        if (!TryInstallation(out var installation, out var errorKey))
         {
-            Status.Text = Loc.T("cs.renseignez_toutes_les_valeurs_demandees");
+            Status.Text = Loc.T(errorKey);
             return;
         }
         var token = _lifetime.Token;

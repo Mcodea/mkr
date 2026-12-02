@@ -264,7 +264,7 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     if (!$text.Contains('NON QUALIFIÉ')) { throw 'La conversion sans cible doit rester documentaire.' }
     Fill $blocks 'Firmware' '3.0'
     Press $blocks 'Calculer'
-    if (!(Find $blocks $id 'Status').Current.Name.Contains('Renseignez') -or
+    if (!(Find $blocks $id 'Status').Current.Name.Contains('famille de CPU et son firmware') -or
         (Find $blocks $id 'Values').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
         throw 'Un firmware saisi sans famille de CPU ne doit produire aucune valeur.'
     }
@@ -286,7 +286,7 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
         throw 'Des valeurs du firmware précédent restent visibles.'
     }
     Press $blocks 'Calculer'
-    if (!(Find $blocks $id 'Status').Current.Name.Contains('Renseignez')) { throw 'Firmware manquant après modification.' }
+    if (!(Find $blocks $id 'Status').Current.Name.Contains('famille de CPU et son firmware')) { throw 'Firmware manquant après modification.' }
     $blocks.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     Write-Output 'Blocs PID_INT et PID_Compact : saisies obligatoires, refus de compatibilité, valeurs non qualifiées.'
     Select-Option $ident 'ResponseProfile' 'Personnalisée'
