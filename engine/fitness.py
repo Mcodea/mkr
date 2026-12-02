@@ -20,10 +20,20 @@ def relative_error(report):
     return None if not response > 0 else float(validation["rmse"]) / response
 
 
+def sign_inconsistent(report, swapped):
+    """Vrai si le gain ajusté change de signe entre les deux essais indépendants (le modèle n'est alors pas cohérent entre points de fonctionnement : aucune variation relative ne le décrit)."""
+    a, b = report.get("gain"), swapped.get("gain")
+    if a is None or b is None:
+        return False
+    return float(a) * float(b) < 0
+
+
 def inter_trial_variation(report, swapped):
     """Variation relative ENTRE les deux essais indépendants (protocole F9b) : paramètres ajustés sur l'essai d'identification (`report`) et séparément sur celui de validation (`swapped`,
     essais échangés) ; max des écarts relatifs symétriques du gain et de la constante de temps (lorsque la famille en a une). Le retard n'entre pas (écart relatif instable à retard faible)."""
     values = []
+    if sign_inconsistent(report, swapped):
+        return None
     for key in ("gain", "tauSeconds"):
         if key in report and key in swapped and report[key] is not None and swapped[key] is not None:
             a, b = abs(float(report[key])), abs(float(swapped[key]))
@@ -54,7 +64,9 @@ def assess(family, report, rejection, sample, objective="balanced", swapped=None
     if not rejection:                                        # F12 : la variation estimée s'applique aussi à une famille compatible ; `compatible` est conservé si un réglage robuste existe
         epsilon = relative_error(report)
         if epsilon is None or not swapped:
-            return dict(state="compatible", relativeError=epsilon, estimatedVariation=None, reason=None)      # variation non estimable : comportement historique (aucune variation appliquée)
+            return dict(state="compatible", relativeError=epsilon, estimatedVariation=None, reason=None, estimationFailure="no_validation_response" if epsilon is None else "no_swapped_fit")   # variation non estimable : jamais présentée comme robuste (estimationFailure explicite)
+        if sign_inconsistent(report, swapped):
+            return dict(state="unfit", relativeError=epsilon, estimatedVariation=None, reason="gain_sign_inconsistent_between_trials")
         between = inter_trial_variation(report, swapped)
         variation = max(epsilon if between is None else max(epsilon, between), MINIMUM_VARIATION)
         if variation > MAXIMUM_VARIATION:
@@ -71,6 +83,8 @@ def assess(family, report, rejection, sample, objective="balanced", swapped=None
     epsilon = relative_error(report)
     if epsilon is None:
         return dict(state="insufficient_data", relativeError=None, estimatedVariation=None, reason="no_validation_response")
+    if swapped and sign_inconsistent(report, swapped):
+        return dict(state="unfit", relativeError=epsilon, estimatedVariation=None, reason="gain_sign_inconsistent_between_trials")
     if swapped is not None:                                 # F9b : le gain et la constante de temps ajustés séparément sur chaque essai bornent la variation entre points de fonctionnement
         between = inter_trial_variation(report, swapped) if swapped else None
         if between is None:

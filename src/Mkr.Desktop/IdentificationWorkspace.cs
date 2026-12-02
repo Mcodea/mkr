@@ -195,16 +195,23 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         // Refused for a measured model error only (F9b), or accepted by the gate (F12: the estimated variation then also applies, instead of tuning on the nominal model alone).
         var refusedForModelError = !assessment.Accepted && assessment.Reasons.Length > 0 && assessment.Reasons.All(r => r is "validation_rmse" or "validation_residuals");
         if (!assessment.Accepted && !refusedForModelError) return assessment;
+        string failure;
         try
         {
             var partner = family switch { ModelFamily.FOPDT => "SOPDT", ModelFamily.SOPDT => "FOPDT", ModelFamily.Integrateur => "FOPDT", _ => "Integrateur" };
             var comparison = await engine.CompareFamiliesAsync(train, check, mvTolerance, pvTolerance, criteria.MaximumRmse, criteria.MaximumResidualLagOne, [family.ToString(), partner], token);
-            if (comparison?.Fitness is { } fitness && fitness.GetValueOrDefault(family.ToString()) is { EstimatedVariation: { } variation } own &&
-                (refusedForModelError ? own.State == "fit_for_control" : own.State is "compatible" or "unfit"))
-                return assessment with { Fitness = new FitnessAssessment(comparison.AlgorithmVersion, own.State, variation, own.RelativeError) };
+            var own = comparison?.Fitness?.GetValueOrDefault(family.ToString());
+            if (own is null) failure = "no_fitness_in_comparison";
+            else if (own.State == "unfit" && !refusedForModelError)
+                return assessment with { Fitness = new FitnessAssessment(comparison!.AlgorithmVersion, "unfit", own.EstimatedVariation ?? 0, own.RelativeError, own.Reason) };   // incl. gain sign change (no variation)
+            else if (own.EstimatedVariation is not { } variation || own.EstimationFailure is not null) failure = own.EstimationFailure ?? "variation_unavailable";
+            else if (refusedForModelError ? own.State == "fit_for_control" : own.State is "compatible" or "unfit")
+                return assessment with { Fitness = new FitnessAssessment(comparison!.AlgorithmVersion, own.State, variation, own.RelativeError, own.Reason) };
+            else return assessment;      // refused for a measured error and not fit for control: the refusal stands
         }
-        catch (Exception error) when (error is not OperationCanceledException) { }
-        return assessment;
+        catch (Exception error) when (error is not OperationCanceledException) { failure = "engine_error:" + error.GetType().Name; }
+        // An estimation failure never disappears silently: a gate-accepted study keeps its acceptance but records that the variation is NOT established (tuning is then shown as non-robust).
+        return assessment.Accepted ? assessment with { Fitness = new FitnessAssessment("-", "estimation_failed", 0, null, failure) } : assessment;
     }
 
     /// <summary>
@@ -271,13 +278,20 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy model, string objective, double? processVariationPercent, CancellationToken token)
     {
         model.RequireAcceptedForTuning();
-        if (model.Assessment is { Fitness: { State: "unfit" } })
-            throw new ModelNotAcceptedException(Loc.T("cs.variation_estimee_trop_grande"));              // F12: no robust tuning exists for the variation estimated from the independent trials
+        if (model.Assessment is { Fitness: { State: "unfit" } unfit })
+            throw new ModelNotAcceptedException(unfit.Reason == "gain_sign_inconsistent_between_trials" ? Loc.T("cs.gain_change_de_signe") : Loc.T("cs.variation_estimee_trop_grande"));              // F12: no robust tuning exists for the variation estimated from the independent trials
         if (model.Assessment is { Fitness: { AppliesVariation: true } fit })
             processVariationPercent = fit.EffectiveVariationPercent(processVariationPercent);          // automatic (F9b/F12), never lowered by an expert's value
-        return Traced(piEngine.RecommendTuningAsync(model.Family, model.Result, model.IsAcceptedForTuning, objective, processVariationPercent, token), "tuning.guided", Short(model.Id),
+        var notEstablished = model.Assessment is { Fitness.EstimationFailed: true } failed ? failed.Fitness!.Reason : null;
+        return Traced(RecommendWithRobustnessFlagAsync(model, objective, processVariationPercent, notEstablished, token), "tuning.guided", Short(model.Id),
             r => r.IsRecommended ? Loc.T("cs.c_s_ms_pire_cas", objective, r.Recommendation!.ResponseSeconds, r.Recommendation.WorstPeakSensitivity)
                                  : $"{objective} : refusé ({string.Join(", ", r.Reasons ?? [])})");
+    }
+
+    private async Task<GuidedTuning> RecommendWithRobustnessFlagAsync(IdentificationStudy model, string objective, double? processVariationPercent, string? notEstablished, CancellationToken token)
+    {
+        var tuning = await piEngine.RecommendTuningAsync(model.Family, model.Result, model.IsAcceptedForTuning, objective, processVariationPercent, token);
+        return notEstablished is null ? tuning : tuning with { Warnings = [.. tuning.Warnings ?? [], "variation_estimation_failed:" + notEstablished] };
     }
 
     /// <summary>Guided tuning from an accepted ARX / OE study (ADR 0008); a refused study or a second-order model is explained, never tuned.</summary>

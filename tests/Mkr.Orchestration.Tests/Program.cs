@@ -479,6 +479,15 @@ Check("fitness for control: a gate-refused study fit for control may be tuned wi
            !new FitnessAssessment("1.2.0", "compatible", 0.7, 0.3).AppliesVariation && Math.Abs(new FitnessAssessment("1.2.0", "compatible", 0.16, 0.05).EffectiveVariationPercent(null) - 16) < 1e-9;
 });
 
+Check("fitness for control: an estimation failure or a gain sign change is explicit, never an applied variation nor a robust tuning", () =>
+{
+    var failed = new FitnessAssessment("-", "estimation_failed", 0, null, "no_swapped_fit");
+    var flipped = new FitnessAssessment("1.2.0", "unfit", 0, 0.05, "gain_sign_inconsistent_between_trials");
+    return failed.EstimationFailed && !failed.AppliesVariation && !failed.IsFitForControl && !flipped.AppliesVariation && !flipped.IsFitForControl && !flipped.EstimationFailed &&
+           !new FitnessAssessment("1.2.0", "compatible", 0.1, 0.1).EstimationFailed &&
+           new FamilyFitness("compatible", 0.05, null, null, "no_swapped_fit").EstimationFailure == "no_swapped_fit";
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

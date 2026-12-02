@@ -78,8 +78,11 @@ public sealed record ValidationAssessment(string AlgorithmVersion, bool Accepted
 
 /// <summary>Fitness for control estimated AUTOMATICALLY from the two independent trials (study F9b, engine `fitness`): recorded with the study when the historical gate refuses only for a MEASURED model error
 /// but a robust tuning exists for the estimated variation. `EstimatedVariation` is a fraction (never typed). Identification quality (the gate) and fitness for control are distinct notions.</summary>
-public sealed record FitnessAssessment(string AlgorithmVersion, string State, double EstimatedVariation, double? RelativeError)
+public sealed record FitnessAssessment(string AlgorithmVersion, string State, double EstimatedVariation, double? RelativeError, string? Reason = null)
 {
+    /// <summary>The variation could not be estimated (engine error, missing swapped fit...): the tuning must NOT be presented as robust.</summary>
+    public bool EstimationFailed => State == "estimation_failed";
+
     public bool IsFitForControl => State == "fit_for_control" && EstimatedVariation > 0 && EstimatedVariation <= 0.5;
 
     /// <summary>Study F12: the estimated variation also applies to a family the gate accepted (`compatible`) : tuning then uses it, so the uncertainty is never left to the nominal model alone.</summary>
@@ -147,7 +150,7 @@ public sealed record FamilyCandidate(string Name, double? ValidationRmse, double
 
 /// <summary>Estimated aptitude of one family for control (study F9b), distinct from the identification quality: `compatible` (no rejection reason), `fit_for_control` (a measured model error, but a robust tuning exists for the
 /// variation estimated from the independent trials), `insufficient_data` (the data do not allow a conclusion), `unfit` (model error too large or no robust tuning). `EstimatedVariation` is a fraction, never typed by the user.</summary>
-public sealed record FamilyFitness(string State, double? RelativeError, double? EstimatedVariation, string? Reason);
+public sealed record FamilyFitness(string State, double? RelativeError, double? EstimatedVariation, string? Reason, string? EstimationFailure = null);
 
 /// <summary>Automatic comparison of the plausible families on the independent validation trial (`compare_families`, protocol protocole-comparaison-familles). The conclusion has three states:
 /// `supported` (a family is retained), `insufficient_data` (at least one family could not be judged: absence of proof, not proof of incompatibility), `all_incompatible` (every family judged and measured inadequate).</summary>

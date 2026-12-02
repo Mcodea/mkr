@@ -126,12 +126,16 @@ public partial class GuidedTuningView : UserControl, IStepView
     {
         Verdict.Visibility = Visibility.Visible;
         CopyButton.IsEnabled = true;
-        Verdict.Background = (Brush)FindResource(tuning.IsRecommended ? "MkrSuccess" : "MkrDanger");
-        VerdictText.Text = tuning.IsRecommended ? Loc.T("cs.reglage_recommande_theorique") : Loc.T("cs.reglage_refuse_les_donnees_ne");
+        var notEstablished = tuning.Warnings?.FirstOrDefault(w => w.StartsWith("variation_estimation_failed:", StringComparison.Ordinal));
+        var robust = tuning.IsRecommended && notEstablished is null;
+        Verdict.Background = (Brush)FindResource(robust ? "MkrSuccess" : "MkrDanger");
+        VerdictText.Text = robust ? Loc.T("cs.reglage_recommande_theorique") : tuning.IsRecommended ? Loc.T("cs.reglage_indicatif_robustesse_non_etablie") : Loc.T("cs.reglage_refuse_les_donnees_ne");
+        var failureText = notEstablished is null ? null : Loc.T("cs.variation_non_estimee", notEstablished["variation_estimation_failed:".Length..]);
         var text = new StringBuilder();
         var mv = _mvUnit;
         var pv = _pvUnit;
         text.AppendLine(Loc.T("cs.objectif", Objective.Text));
+        if (failureText is not null) text.AppendLine(failureText);
         if (tuning.Recommendation is { } rec)
         {
             var c = rec.Controller;

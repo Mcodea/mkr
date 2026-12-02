@@ -258,7 +258,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
                 if (!FitnessStates.Contains(state) || !families.Contains(property.Name))
                     throw new InvalidDataException("Comparaison de familles incompatible avec le contrat.");
                 fitness[property.Name] = new FamilyFitness(state, Num(property.Value, "relativeError"), Num(property.Value, "estimatedVariation"),
-                    property.Value.GetProperty("reason").ValueKind == JsonValueKind.Null ? null : property.Value.GetProperty("reason").GetString());
+                    property.Value.GetProperty("reason").ValueKind == JsonValueKind.Null ? null : property.Value.GetProperty("reason").GetString(),
+                    property.Value.TryGetProperty("estimationFailure", out var failure) && failure.ValueKind == JsonValueKind.String ? failure.GetString() : null);
             }
             fitSelected = json.GetProperty("fitSelected").ValueKind == JsonValueKind.Null ? null : json.GetProperty("fitSelected").GetString();
             fitConclusion = Str(json, "fitConclusion");

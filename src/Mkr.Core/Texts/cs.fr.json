@@ -784,5 +784,8 @@
  "cs.orient_en_cours": "Analyse de l'essai d'estimation…",
  "cs.orient_indisponible": "Orientation indisponible : l'essai ne présente pas d'échelon exploitable ou le moteur n'a pas pu l'analyser. Rien n'est imposé.",
  "cs.etude_apte_a_la_regulation": "Étude enregistrée : qualité d'identification insuffisante pour la porte de validation mais APTE À LA RÉGULATION : un réglage robuste existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (±{0} %). Le réglage guidé l'utilise (aucune saisie requise). Motifs de la porte : ",
- "cs.variation_estimee_trop_grande": "Aucun réglage robuste n'existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (erreur de validation ou écart entre les essais trop grand) : complétez par d'autres essais indépendants avant de régler."
+ "cs.variation_estimee_trop_grande": "Aucun réglage robuste n'existe pour la variation du procédé estimée automatiquement sur les deux essais indépendants (erreur de validation ou écart entre les essais trop grand) : complétez par d'autres essais indépendants avant de régler.",
+ "cs.reglage_indicatif_robustesse_non_etablie": "RÉGLAGE INDICATIF — robustesse NON établie",
+ "cs.variation_non_estimee": "La variation du procédé n'a pas pu être estimée à partir des deux essais indépendants ({0}) : ce réglage n'est PAS présenté comme robuste. Refaites l'estimation ou ajoutez un essai indépendant.",
+ "cs.gain_change_de_signe": "Le gain ajusté change de signe entre les deux essais indépendants : le modèle n'est pas cohérent entre points de fonctionnement ; aucun réglage n'est recommandé."
 }

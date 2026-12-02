@@ -55,6 +55,27 @@ class Fitness(unittest.TestCase):
         unknown = fitness.assess("FOPDT", base, [], 1.0, swapped={}, estimate_compatible=True)
         self.assertEqual((unknown["state"], unknown["estimatedVariation"]), ("compatible", None))
 
+    def test_estimation_failures_are_explicit_never_silent(self):
+        base = report(0.3)
+        none_swapped = fitness.assess("FOPDT", base, [], 1.0, swapped={}, estimate_compatible=True)
+        self.assertEqual((none_swapped["state"], none_swapped["estimationFailure"]), ("compatible", "no_swapped_fit"))
+        no_response = fitness.assess("FOPDT", report(0.3, peak=0.0), [], 1.0, swapped=report(0.3), estimate_compatible=True)
+        self.assertEqual(no_response["estimationFailure"], "no_validation_response")
+        ok = fitness.assess("FOPDT", base, [], 1.0, swapped=report(0.3, gain=2.02), estimate_compatible=True)
+        self.assertNotIn("estimationFailure", ok)
+
+    def test_gain_sign_change_between_independent_trials_is_never_robust(self):
+        base = report(0.3, gain=2.0)
+        flipped = report(0.3, gain=-2.0)                                  # |gain| identique : l'ancien calcul (valeurs absolues) y voyait une variation nulle
+        self.assertTrue(fitness.sign_inconsistent(base, flipped))
+        self.assertIsNone(fitness.inter_trial_variation(base, flipped))
+        for compatible in (True, False):
+            rejection = [] if compatible else ["validation_rmse"]
+            out = fitness.assess("FOPDT", base, rejection, 1.0, swapped=flipped, estimate_compatible=True)
+            self.assertEqual((out["state"], out["reason"]), ("unfit", "gain_sign_inconsistent_between_trials"))
+        self.assertFalse(fitness.sign_inconsistent(base, report(0.3, gain=1.5)))
+        self.assertFalse(fitness.sign_inconsistent(dict(gain=None), flipped))
+
     def test_select_keeps_the_simplest_usable_family(self):
         reports = dict(FOPDT=report(0.5), SOPDT=report(0.4))
         out = fitness.select(["FOPDT", "SOPDT"], reports, dict(FOPDT=dict(state="fit_for_control"), SOPDT=dict(state="insufficient_data")))
