@@ -380,7 +380,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         if (!study.IsAccepted || study.Result.Selected is not { } selected)
             throw new InvalidOperationException("Réglage impossible : l'étude ARX a été refusée à la validation indépendante.");
         if (selected.FirstOrder is not { } first)
-            throw new InvalidOperationException("Réglage impossible : le modèle retenu est du second ordre ; aucune réduction au premier ordre n'est documentée dans MKR.");
+            throw new InvalidOperationException("Réglage impossible : l’étude ARX ne fournit aucun équivalent du premier ordre utilisable pour calculer ce réglage.");
         if (!double.IsFinite(first.Gain) || first.Gain == 0 || !(first.TauSeconds > 0) || !(study.Result.SamplePeriodSeconds > 0) ||
             first.StandardErrors is not { } se || !se.TryGetValue("gain", out var gainError) || !se.TryGetValue("tauSeconds", out var tauError))
             throw new InvalidDataException("Étude ARX incomplète pour le réglage guidé.");
