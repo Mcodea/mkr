@@ -1,0 +1,115 @@
+{
+ "cases": 1000,
+ "crashes": 0,
+ "duplicates": 0,
+ "identification_errors": 42,
+ "analysable": 958,
+ "D0_recommendations": 0,
+ "D0_inept": {
+  "k": 0,
+  "n": 0,
+  "rate": null,
+  "ci": null
+ },
+ "E2_recommendations": 837,
+ "E2_inept": {
+  "k": 0,
+  "n": 837,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.004397565652813641
+  ]
+ },
+ "E2_aptitude_route_inept": {
+  "k": 0,
+  "n": 837,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.004397565652813641
+  ]
+ },
+ "coverage_E2_minus_D0": {
+  "n": 958,
+  "diff": 0.8736951983298539,
+  "ci": [
+   0.8528183716075156,
+   0.8956158663883089
+  ]
+ },
+ "inept_E2_minus_D0": {
+  "n": 958,
+  "diff": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "coverage_by_phi_family": {
+  "0.5|P1": {
+   "n": 93,
+   "D0": 0,
+   "E2": 93
+  },
+  "0.5|P2": {
+   "n": 91,
+   "D0": 0,
+   "E2": 91
+  },
+  "0.5|P3": {
+   "n": 93,
+   "D0": 0,
+   "E2": 93
+  },
+  "0.5|P5": {
+   "n": 89,
+   "D0": 0,
+   "E2": 33
+  },
+  "0.5|P6": {
+   "n": 93,
+   "D0": 0,
+   "E2": 93
+  },
+  "0.9|P1": {
+   "n": 100,
+   "D0": 0,
+   "E2": 100
+  },
+  "0.9|P2": {
+   "n": 100,
+   "D0": 0,
+   "E2": 100
+  },
+  "0.9|P3": {
+   "n": 100,
+   "D0": 0,
+   "E2": 100
+  },
+  "0.9|P5": {
+   "n": 99,
+   "D0": 0,
+   "E2": 34
+  },
+  "0.9|P6": {
+   "n": 100,
+   "D0": 0,
+   "E2": 100
+  }
+ },
+ "routes_E2": {
+  "fit_for_control": 837
+ },
+ "selected_E2": {
+  "FOPDT": 597,
+  "SOPDT": 240
+ },
+ "verdict": {
+  "S1_all": true,
+  "S1_aptitude": true,
+  "S2_coverage": true,
+  "S2_inept": true,
+  "confirmed": true
+ }
+}
