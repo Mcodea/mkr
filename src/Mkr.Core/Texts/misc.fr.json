@@ -71,5 +71,6 @@
  "tuning.controller_period_label": "Période du bloc (s)",
  "tuning.controller_period_hint": "Facultatif. Indiquez la période d’exécution configurée du bloc. À défaut, le calcul utilise la cadence des données.",
  "tuning.controller_period_invalid": "Saisissez une période du bloc positive en secondes, ou laissez le champ vide.",
- "tuning.controller_period_used": "Période du bloc utilisée pour le calcul : {0} s."
+ "tuning.controller_period_used": "Période du bloc utilisée pour le calcul : {0} s.",
+ "block.no_converted_values": "Conversion refusée pour les deux réglages."
 }
