@@ -10,3 +10,6 @@ Banc de F9b (`run_fitness2.py`, bras D0 et E2 inchangés, politiques adoptées d
 **Décision** : si S1 et S2 sont satisfaits, E2 est confirmé sous bruit coloré (limite levée) ; sinon l'estimation automatique doit être restreinte (par exemple au bruit blanc détecté) par un nouveau protocole, et ce résultat est publié. Aucun seuil modifié après lecture.
 ## Limites
 Synthétique ; AR(1) seulement ; P5 : une seule non-linéarité ; effectif modeste (50 par cellule : la borne ≤ 1 % pour 0 échec exige ≥ 367 recommandations, soit au moins ~400 cas exploitables) ; ≠ qualification industrielle.
+
+## Addendum 1 (2026-12-02, avant exécution) — précision, aucun critère modifié
+La tolérance de mesure du banc reste celle de F9b (3 σ du bruit de construction), pas celle de W9/W9b (5 σ) ; les plantes sont tirées comme dans `run_declared.build` (longueur 5 constantes de temps).
