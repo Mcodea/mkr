@@ -488,6 +488,14 @@ Check("fitness for control: an estimation failure or a gain sign change is expli
            new FamilyFitness("compatible", 0.05, null, null, "no_swapped_fit").EstimationFailure == "no_swapped_fit";
 });
 
+Check("guided tuning: robustness is established only with quantified uncertainty and no estimation failure", () =>
+{
+    var basis = new GuidedTuning("1", "recommended", "balanced", 1.7, "SOPDT", UncertaintyQuantified: true);
+    return basis.IsRobustnessEstablished && !(basis with { UncertaintyQuantified = false }).IsRobustnessEstablished &&
+           !(basis with { Warnings = ["variation_estimation_failed:no_swapped_fit"] }).IsRobustnessEstablished && !(basis with { Decision = "refused" }).IsRobustnessEstablished &&
+           (basis with { Warnings = ["second_pole_uncertainty_not_propagated"] }).IsRobustnessEstablished;
+});
+
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>
 {
     TrialOrientation Make(string mode, string category) => new(new AcquisitionOrientation(mode, "clean_command_step", "probable"), new DynamicsOrientation(category, category == "integrating" ? "constant_slope" : "settled_tail"),

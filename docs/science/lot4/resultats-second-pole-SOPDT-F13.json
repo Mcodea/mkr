@@ -1,0 +1,89 @@
+{
+ "cases": 3600,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 3336,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true}"
+ ],
+ "SOPDT_selected": 750,
+ "D0_inept_SOPDT": {
+  "k": 3,
+  "n": 750,
+  "rate": 0.004,
+  "ci": [
+   0.0008256570180590134,
+   0.011644827652886592
+  ]
+ },
+ "D1_inept_SOPDT": {
+  "k": 3,
+  "n": 750,
+  "rate": 0.004,
+  "ci": [
+   0.0008256570180590134,
+   0.011644827652886592
+  ]
+ },
+ "C2_D1_inept_not_D0": [],
+ "C3_strata": {
+  "se_tau2_rel_ge_0.3": {
+   "cases": 3,
+   "D0_inept": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.7075982261787133
+    ]
+   },
+   "D1_inept": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.7075982261787133
+    ]
+   },
+   "extra_refusals": 0
+  },
+  "se_tau2_rel_lt_0.3": {
+   "cases": 329,
+   "D0_inept": {
+    "k": 0,
+    "n": 329,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.011149774880830016
+    ]
+   },
+   "D1_inept": {
+    "k": 0,
+    "n": 329,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.011149774880830016
+    ]
+   },
+   "extra_refusals": 0
+  }
+ },
+ "C4_extra_refusals": {
+  "n": 750,
+  "refused_by_D1": 0,
+  "recommended_by_D1_only": 0
+ },
+ "C4_response_ratio_D1_over_D0": {
+  "n": 750,
+  "median": 1.0
+ },
+ "verdict": {
+  "C1": false,
+  "C2": true,
+  "adopt_D1": false
+ }
+}

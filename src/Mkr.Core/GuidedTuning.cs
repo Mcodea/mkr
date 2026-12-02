@@ -35,6 +35,10 @@ public sealed record GuidedTuning(string AlgorithmVersion, string Decision, stri
     OptimizedPidTuning? OptimizedPid = null, TuningPerformance? Performance = null)
 {
     public bool IsRecommended => Decision == "recommended";
+
+    /// <summary>Study F13/F14 follow-up: a recommendation is presented as ROBUST only when the parameter uncertainty was quantified (standard errors or an estimated/declared variation) and the automatic
+    /// variation estimation did not fail. Measured on synthetic data, the SOPDT recommendations WITHOUT quantified uncertainty were the only unsafe ones (3/418 against 0/332 quantified).</summary>
+    public bool IsRobustnessEstablished => IsRecommended && UncertaintyQuantified && !(Warnings?.Any(w => w.StartsWith("variation_estimation_failed:", StringComparison.Ordinal)) ?? false);
 }
 
 public static class DesignObjectives
