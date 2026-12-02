@@ -66,5 +66,6 @@
  "facts.window": "Window:",
  "facts.points": "Points: {0}",
  "cs.methode": "Method",
- "tuning.performance_unavailable": "{0} — The simulation could not calculate performance metrics."
+ "tuning.performance_unavailable": "{0} — The simulation could not calculate performance metrics.",
+ "tuning.controller_period_assumed": "The calculation assumes that the controller runs at the data sampling period. Check the execution period of the actual block."
 }

@@ -390,6 +390,7 @@ public partial class GuidedTuningView : UserControl, IStepView
 
     private static string Warning(string code) => code switch
     {
+        "controller_period_assumed_equal_to_data_cadence" => Loc.T("tuning.controller_period_assumed"),
         "uncertainty_not_quantified" => Loc.T("cs.incertitude_des_parametres_non_quantifiee_2"),
         "closed_loop_slower_than_the_process" => Loc.T("cs.la_boucle_fermee_visee_est"),
         "pid_second_pole_exceeds_delay" => Loc.T("cs.second_pole_superieur_au_retard"),

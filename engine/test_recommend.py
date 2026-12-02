@@ -62,6 +62,26 @@ def closed_loop_settles(gain, taus, delay, kp, ti, td, horizon, tf=0.0):
     return abs(1.0 - output), peak - 1.0
 
 
+class ControllerPeriod(unittest.TestCase):
+    def test_controller_cadence_overrides_data_cadence(self):
+        for params in ({}, dict(family="SOPDT", secondTauSeconds=2.0),
+                       dict(family="Integrateur", tauSeconds=None)):
+            with self.subTest(params=params):
+                data = request(standardErrors=None, **params)
+                override = calculate(dict(data, sampleSeconds=7.0, controllerPeriodSeconds=1.0))
+                default = calculate(dict(data, sampleSeconds=1.0))
+                self.assertEqual(override["decision"], "recommended")
+                self.assertEqual(override["samplePeriodSeconds"], 1.0)
+                self.assertEqual(override["recommendation"], default["recommendation"])
+                self.assertIn("controller_period_assumed_equal_to_data_cadence", default["warnings"])
+                self.assertNotIn("controller_period_assumed_equal_to_data_cadence", override["warnings"])
+
+    def test_invalid_controller_period_is_refused(self):
+        for period in (0, -1, True, "1", float("nan"), float("inf")):
+            with self.subTest(period=period), self.assertRaisesRegex(ValueError, "recommend_input"):
+                calculate(request(controllerPeriodSeconds=period))
+
+
 class Equations(unittest.TestCase):
     def test_independent_delay_buffer_applies_a_command_after_exactly_the_specified_dead_time(self):
         # Pure integrator, 12 s delay, dt=1 s, proportional unit command.

@@ -24,7 +24,7 @@ import math
 from pi_tuning_integrator import loop_margins
 from stability_margins import analyze
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 # Design objectives = maximum sensitivity peak Ms accepted on every corner (Astrom & Hagglund 2006: 1.2 - 2.0 usual range).
 OBJECTIVES = {"robust": 1.4, "balanced": 1.7, "performance": 2.0}
 # Derivative filter Tf = Td / N: N between 2 and 20 is the usual range (Astrom & Hagglund 2006); 10 is the default when the user gives none.
@@ -104,7 +104,7 @@ def _is_stable(rows):
 def calculate(payload):
     required = {"family", "gain", "tauSeconds", "delaySeconds", "secondTauSeconds", "sampleSeconds", "standardErrors", "objective", "derivativeFilterRatio",
                 "processVariationPercent", "optimise"}
-    if not isinstance(payload, dict) or payload.keys() != required:
+    if not isinstance(payload, dict) or payload.keys() - {"controllerPeriodSeconds"} != required:
         raise ValueError("recommend_input")
     family, gain, tau, delay, second, sample = (payload[k] for k in ("family", "gain", "tauSeconds", "delaySeconds", "secondTauSeconds", "sampleSeconds"))
     errors, objective = payload["standardErrors"], payload["objective"]
@@ -136,10 +136,19 @@ def calculate(payload):
     if gain == 0 or tau <= 0 or delay < 0 or sample <= 0 or (second is not None and not 0 < second <= tau):
         raise ValueError("recommend_domain")
 
+    controller_period = payload.get("controllerPeriodSeconds")
+    notes = []
+    if controller_period is None:
+        notes.append("controller_period_assumed_equal_to_data_cadence")
+    elif not _number(controller_period) or controller_period <= 0:
+        raise ValueError("recommend_input")
+    else:
+        sample = float(controller_period)
+
     limit = OBJECTIVES[objective]
     if family == "Integrateur":
-        return _integrator(gain, delay, sample, errors, objective, limit, variation, optimise, ratio)
-    notes, tau1, tau2, theta = [], tau, None, delay
+        return _integrator(gain, delay, sample, errors, objective, limit, variation, optimise, ratio, notes)
+    tau1, tau2, theta = tau, None, delay
     if family == "SOPDT":
         if second > delay:
             tau2 = second                  # PID: the second time constant is worth cancelling (Skogestad 2003)
@@ -248,11 +257,11 @@ def _refusal(family, objective, limit, reasons, actions, notes, best=None, evalu
                 alternatives=[], recommendation=None, optimized=None)
 
 
-def _integrator(slope, delay, sample, errors, objective, limit, variation=None, optimise=False, filter_ratio=DEFAULT_FILTER_RATIO):
+def _integrator(slope, delay, sample, errors, objective, limit, variation, optimise, filter_ratio, notes):
     """SIMC for an integrating process with dead time; corners on the slope and the delay (the only two parameters)."""
     sampling_delay = sample / 2
     effective = delay + sampling_delay
-    notes = ["integrating_process_simc"]
+    notes.append("integrating_process_simc")
     plants = [("nominal", slope, delay)]
     quantified = errors is not None or variation is not None
     if quantified:

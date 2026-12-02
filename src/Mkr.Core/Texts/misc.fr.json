@@ -66,5 +66,6 @@
  "facts.window": "Fenêtre :",
  "facts.points": "Points : {0}",
  "cs.methode": "Méthode",
- "tuning.performance_unavailable": "{0} — La simulation n’a pas permis de calculer les indicateurs de performance."
+ "tuning.performance_unavailable": "{0} — La simulation n’a pas permis de calculer les indicateurs de performance.",
+ "tuning.controller_period_assumed": "Le calcul suppose que le bloc de régulation s’exécute à la période d’échantillonnage des données. Vérifiez la période d’exécution du bloc sur l’automate."
 }
