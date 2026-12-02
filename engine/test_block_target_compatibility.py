@@ -44,6 +44,21 @@ class TargetCompatibility(unittest.TestCase):
                 self.assertEqual(result["reason"], "conversion_version_mismatch")
                 self.assertIsNone(result["parameters"])
 
+    def test_declared_cpu_and_firmware_must_support_the_block_version(self):
+        parameters = dict(PID_COMPACT, version="V3.0")
+        target = dict(cpu="S7-1500", firmware="V3.0")
+        for extra in ({}, dict(cpuFamily="S7-1500", firmware="V3.1")):
+            with self.subTest(extra=extra):
+                result = convert(request("PID_Compact", target, dict(parameters, **extra)))
+                self.assertEqual(result["reason"], "conversion_hardware_incompatible")
+                self.assertFalse(result["converted"])
+                self.assertIsNone(result["parameters"])
+
+        result = convert(request("PID_Compact", dict(cpu="S7-1500", firmware="V3.1"), parameters))
+        self.assertTrue(result["converted"])
+        self.assertEqual(result["compatibility"]["status"], "not_verified")
+        self.assertFalse(result["conversion"]["readyToLoad"])
+
     def test_numerical_conversion_is_unchanged(self):
         parameters = convert(request("PID_Compact", {}, PID_COMPACT))["parameters"]
         self.assertAlmostEqual(parameters["Gain"], 2.0)

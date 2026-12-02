@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 
-from block_adapters import pid_compact, pid_int, pidff
+from block_adapters import pid_compact, pid_compact_versions, pid_int, pidff
 
 ADAPTERS = {"PIDFF": pidff, "PID_INT": pid_int, "PID_Compact": pid_compact}
 TARGET = ("manufacturer", "cpu", "firmware", "software", "softwareVersion", "library", "libraryVersion")
@@ -59,7 +59,11 @@ def convert(payload):
         if not matches:
             return {**refusal, "reason": "conversion_version_mismatch"}
     try:
-        converted = adapter(payload["parameters"])
+        converted = adapter(parameters)
+        if payload["name"] == "PID_Compact" and "cpu" in target and "firmware" in target:
+            supported_versions = pid_compact_versions(target["cpu"], target["firmware"])
+            if parameters["version"] not in supported_versions:
+                return {**refusal, "reason": "conversion_hardware_incompatible"}
     except ValueError as error:
         return {**refusal, "reason": str(error)}
     verified = any(entry["selectable"] for entry in result["entries"])
