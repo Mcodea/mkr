@@ -569,13 +569,21 @@ def closed_loop_performance(gain, tau1, tau2, delay, controller, horizon_multipl
     scale = max(ti, delay, 0.0 if integrating else tau1)
     dt = min(scale / resolution, (min(lags) / 10.0) if lags else scale, (delay / 20.0) if delay > 0 else scale, (tf / 5.0) if tf > 0 else scale)
     horizon = horizon_multiple * scale
-    steps = int(min(horizon / dt, 1.5e6))
-    dt = horizon / steps if steps == int(horizon / dt) else dt
-
-    horizon = steps * dt  # actual duration if the integration step count was capped
+    requested_steps = horizon / dt
+    step_limit = 1_500_000
+    steps = int(min(requested_steps, step_limit))
+    if steps < 1:
+        raise ValueError("recommend_simulation_horizon")
+    if requested_steps <= step_limit:
+        dt = horizon / steps
+    horizon = steps * dt
+    # Delays beyond the last interval have identical zero input over this window.
+    n_delay = round(min(steps, delay / dt))
+    if requested_steps > step_limit and n_delay == steps:
+        # The integration budget ends before either step can affect the output.
+        raise ValueError("recommend_simulation_horizon")
 
     def run(setpoint, load):
-        n_delay = int(round(delay / dt))
         buffer = [0.0] * (n_delay + 1)
         head = 0
         states = [0.0] * max(len(lags), 1)

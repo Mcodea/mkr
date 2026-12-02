@@ -418,6 +418,20 @@ class NoiseSensitivity(unittest.TestCase):
 
 
 class Curves(unittest.TestCase):
+    def test_budget_exhausted_before_dead_time_refuses_performance(self):
+        controller = dict(kp=1.0, tiSeconds=1.0, tdSeconds=0.0, filterSeconds=0.0)
+        with self.assertRaisesRegex(ValueError, "recommend_simulation_horizon"):
+            recommend.closed_loop_performance(1.0, 1.0, None, 200_000.0, controller)
+
+    def test_explicit_short_window_preserves_zero_response_before_delay(self):
+        controller = dict(kp=1.0, tiSeconds=1.0, tdSeconds=0.0, filterSeconds=0.0)
+        result = recommend.closed_loop_performance(
+            1.0, 1.0, None, 200_000.0, controller, horizon_multiple=0.00001)
+        self.assertAlmostEqual(result["horizonSeconds"], 2.0)
+        self.assertAlmostEqual(result["setpointStep"]["iae"], 2.0)
+        self.assertIsNone(result["setpointStep"]["settlingSeconds"])
+        self.assertEqual(result["loadDisturbanceStep"]["iae"], 0.0)
+
     def test_preview_respects_its_limit_and_keeps_the_first_and_last_recorded_samples(self):
         # One second with one trace record per integration step. In particular,
         # the former integer stride sent all 400 records to the 300-point desktop reader.
