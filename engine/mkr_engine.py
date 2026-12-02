@@ -71,10 +71,17 @@ def respond(raw):
             code = str(error) if str(error).startswith("arx_") else "fit_data"
     elif request["operation"] == "recommend_tuning":
         from recommend import calculate as recommend
-        try:
-            return {**response, "result": recommend(request["payload"])}
-        except ValueError as error:
-            code = str(error) if str(error).startswith("recommend_") else "recommend_input"
+        payload = request["payload"]
+        validation = payload.get("modelValidation") if isinstance(payload, dict) else None
+        if not (isinstance(validation, dict) and validation.get("accepted") is True
+                and ("drift" not in validation or validation["drift"] is False)):
+            code = "recommend_model_not_validated"
+        else:
+            try:
+                parameters = {key: value for key, value in payload.items() if key != "modelValidation"}
+                return {**response, "result": recommend(parameters)}
+            except ValueError as error:
+                code = str(error) if str(error).startswith("recommend_") else "recommend_input"
     elif request["operation"] == "check_model_drift":
         from model_drift import check
         try:

@@ -629,7 +629,7 @@ class Refusals(unittest.TestCase):
                         {"family": "Integrateur", "tauSeconds": None, "standardErrors": []}):
             with self.subTest(fields=tuple(changes)):
                 message = dict(version=1, requestId="guided-check", operation="recommend_tuning",
-                               payload=request(**changes))
+                               payload=dict(request(**changes), modelValidation=dict(accepted=True)))
                 reply = json.loads(serve(json.dumps(message).encode()))
                 self.assertEqual(reply["requestId"], "guided-check")
                 self.assertEqual(reply["error"]["code"], "recommend_input")

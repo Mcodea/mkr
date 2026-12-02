@@ -56,3 +56,8 @@ Chaque entrée des performances publie aussi, pour le procédé nominal :
 - **Bruit → commande** : gain quadratique moyen de C S = C / (1 + C P) sur la bande 0 … π/Ts (sensibilité au bruit de mesure, Åström et Hägglund 2006) : pour un bruit blanc d'écart-type σ, l'écart-type de la commande vaut environ σ fois ce gain. L’écran fournit ce gain en unités de commande par unité de mesure. Pour estimer une amplitude de commande, il faut caractériser le bruit du capteur dans la bande considérée. La RMSE calculée sur les données ayant servi à ajuster le modèle ne garantit aucune borne sur cet écart-type.
 - **Vérification** : simulation Monte-Carlo écrite dans le test (boucle échantillonnée, procédé ZOH exact, bruit blanc) : accord à 5 % pour un PI, à 10 % avec dérivée (formule continue conservatrice près de la fréquence de Nyquist : 12,7 prédit pour 11,9 simulé) ; cas statique : forme fermée Kp / (1 + Kp K).
 - **Limites** : bruit blanc supposé, aliasing et blocage ignorés, procédé nominal, pas de saturation ni de vitesse limitée dans ces critères.
+
+
+### Admission d’une demande de réglage
+
+Le pont .NET transmet la décision de validation de l’étude avec `modelValidation.accepted`. Le moteur exige le booléen `true`. Un appel sans cette décision, avec un refus, ou avec une dérive déclarée est rejeté avec `recommend_model_not_validated`. Le champ facultatif `drift` absent signifie que la requête ne fournit aucun constat de dérive. Le moteur sans état utilise la décision fournie par l’appelant. La vérification sur un autre essai et le contrôle de dérive de l’installation restent des opérations distinctes.
