@@ -65,5 +65,6 @@
  "facts.duration": "Duration: {0} s",
  "facts.window": "Window:",
  "facts.points": "Points: {0}",
- "cs.methode": "Method"
+ "cs.methode": "Method",
+ "tuning.performance_unavailable": "{0} — The simulation could not calculate performance metrics."
 }
