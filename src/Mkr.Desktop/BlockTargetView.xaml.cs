@@ -66,10 +66,12 @@ public partial class BlockTargetView : UserControl, IStepView
         if (Version.SelectedItem is not string version || !TryNumber(PercentPerUnit.Text, out var percent)) return false;
         values["version"] = version; values["outputPercentPerMvUnit"] = percent;
         var cpu = (Cpu.SelectedItem as ComboBoxItem)?.Tag as string;
+        var firmware = Firmware.Text.Trim();
+        if (string.IsNullOrEmpty(cpu) != (firmware.Length == 0)) return false;
         if (!string.IsNullOrEmpty(cpu))
         {
-            if (string.IsNullOrWhiteSpace(Firmware.Text)) return false;      // a CPU family without a firmware cannot be checked
-            values["cpuFamily"] = cpu; values["firmware"] = Firmware.Text.Trim();
+            values["cpuFamily"] = cpu;
+            values["firmware"] = firmware;
         }
         return true;
     }

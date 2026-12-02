@@ -259,8 +259,16 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     }
     Select-Option $blocks 'Version' 'V3.0'
     Fill $blocks 'PercentPerUnit' '1'
-    Select-Option $blocks 'Cpu' 'S7-1500'
+    Press $blocks 'Calculer'
+    $text = Wait-Values $blocks '*InvertControl*'
+    if (!$text.Contains('NON QUALIFIÉ')) { throw 'La conversion sans cible doit rester documentaire.' }
     Fill $blocks 'Firmware' '3.0'
+    Press $blocks 'Calculer'
+    if (!(Find $blocks $id 'Status').Current.Name.Contains('Renseignez') -or
+        (Find $blocks $id 'Values').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
+        throw 'Un firmware saisi sans famille de CPU ne doit produire aucune valeur.'
+    }
+    Select-Option $blocks 'Cpu' 'S7-1500'
     Press $blocks 'Calculer'
     $text = Wait-Values $blocks '*SIMC*'
     if (!$text.Contains('pas listée') -or $text.Contains('InvertControl')) { throw "V3.0 doit être refusée sur S7-1500 3.0. $text" }
