@@ -49,11 +49,28 @@ def convert(payload):
     adapter = ADAPTERS.get(payload["name"])
     if adapter is None or not result["entries"]:
         return refusal
+    target = payload["target"]
+    target_version = target.get("libraryVersion")
+    parameters = payload["parameters"]
+    if target_version and isinstance(parameters, dict) and isinstance(parameters.get("version"), str):
+        version = parameters["version"]
+        matches = (version.startswith(target_version[:-1]) if target_version.endswith(".x")
+                   else version == target_version)
+        if not matches:
+            return {**refusal, "reason": "conversion_version_mismatch"}
     try:
         converted = adapter(payload["parameters"])
     except ValueError as error:
         return {**refusal, "reason": str(error)}
-    return dict(catalogueVersion=result["catalogueVersion"], converted=True, reason=None,
+    verified = any(entry["selectable"] for entry in result["entries"])
+    unknown = set(TARGET) - target.keys()
+    if not verified:
+        for entry in result["entries"]:
+            unknown.update(entry["unverifiedTargetFields"])
+        converted["warnings"] = [*converted["warnings"], "hardware_compatibility_not_verified"]
+    compatibility = dict(status="verified_target" if verified else "not_verified",
+                         unverifiedTargetFields=sorted(unknown), targetProvided=sorted(target))
+    return dict(catalogueVersion=result["catalogueVersion"], converted=True, reason=None, compatibility=compatibility,
                 parameters=converted["parameters"], conversion=converted)
 
 

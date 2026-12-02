@@ -56,6 +56,7 @@ public sealed record BlockConversion(string Block, string Structure, string Qual
 
     private static string Warning(string code) => code switch
     {
+        "hardware_compatibility_not_verified" => "compatibilité de la cible matérielle et logicielle à vérifier pour la configuration installée.",
         "integral_uses_current_deviation" => "le bloc intègre l'écart du cycle courant ; MKR simule avec un cycle de retard : écart d'ordre dt/ti.",
         "label_inconsistency_rev_dir" => "la documentation libelle rev_dir différemment en deux endroits (comportements concordants) : vérifier le sens sur banc.",
         "sampled_behaviour_unqualified" => "limiteurs, anti-enroulement, suivi et discrétisation ne sont pas reproduits : comportement échantillonné à qualifier sur banc.",
@@ -68,6 +69,7 @@ public sealed record BlockConversionResult(bool Converted, string? Reason, Block
 {
     public string RefusalText => Reason switch
     {
+        "conversion_version_mismatch" => "La version de bibliothèque de la cible diffère de celle des paramètres du bloc.",
         "conversion_parallel_undocumented" => "Structure parallèle : la documentation n'est pas cohérente (p. 176 et p. 183), aucune conversion n'est offerte.",
         "conversion_kd_below_one" => "La constante du filtre de dérivée dépasse td : le bloc remplacerait kd par 1. Choisissez un filtre inférieur ou égal à td.",
         "conversion_filter_required" => "Une action dérivée exige une constante de filtre : le bloc filtre toujours sa dérivée (Tf = td/kd).",
@@ -116,6 +118,7 @@ public sealed record BlockSettings(string Block, string Structure, string Qualif
 
     private static string Warning(string code) => code switch
     {
+        "hardware_compatibility_not_verified" => "compatibilité de la cible matérielle et logicielle à vérifier pour la configuration installée.",
         "integral_uses_current_deviation" => "le bloc intègre l'écart du cycle courant ; MKR simule avec un cycle de retard.",
         "task_period_multiple" => "la période réelle d'échantillonnage est le multiple de la période de tâche le plus proche de TS.",
         "integer_arithmetic_unqualified" => "l'arithmétique entière et les arrondis du bloc ne sont pas reproduits.",
@@ -133,6 +136,7 @@ public sealed record BlockSettingsResult(bool Converted, string? Reason, BlockSe
 {
     public string RefusalText => Reason switch
     {
+        "conversion_version_mismatch" => "La version de bibliothèque de la cible diffère de celle des paramètres du bloc.",
         "conversion_derivative_undocumented" => "L'action dérivée de PID_INT n'a aucune équation dans la documentation : seul un PI peut être converti.",
         "conversion_range" => "Une valeur sort de la plage documentée des registres du bloc (KP ±10000, TI 1 à 20000, TS 1 à 32000).",
         "conversion_version" => "Version de PID_Compact non prise en charge (V2.0 à V2.4 et V3.0).",
