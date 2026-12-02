@@ -387,18 +387,29 @@ public partial class IdentificationView : UserControl, IStepView
                         : Loc.T("cs.modele_propose_ordre_le_plus", selected)
                     : Loc.T("cs.aucun_des_deux_modeles_ne"));
                 Message.Text = lines[^1];
+                string? fitFamily = null;
                 if (comparison.Selected is null)
                 {
-                    lines.Add(Loc.T("cs.avant_un_nouvel_essai_examinez"));
-                    Message.Text = string.Join(Environment.NewLine, lines);
-                    return;
+                    // Gate refuses both: the engine may still show a family fit for control (F9b), with the variation estimated from the independent trials ; both notions are shown apart.
+                    if (await _workspace.CompareFamiliesAsync(training, trainColumns, validation, valColumns, mvUnit, pvUnit, mvTolerance, pvTolerance, rmse, lag,
+                            ["FOPDT", "SOPDT"], token, _trainingSelection?.Window, _validationSelection?.Window) is { Fitness: not null } fitComparison)
+                    {
+                        lines.AddRange(FamilyComparisonText.DescribeFitness(fitComparison));
+                        fitFamily = fitComparison.FitSelected;
+                    }
+                    if (fitFamily is null)
+                    {
+                        lines.Add(Loc.T("cs.avant_un_nouvel_essai_examinez"));
+                        Message.Text = string.Join(Environment.NewLine, lines);
+                        return;
+                    }
                 }
                 lines.Add(Loc.T("cs.estimer_et_enregistrer_ce_modele"));
                 if (MessageBox.Show(Window.GetWindow(this), string.Join(Environment.NewLine, lines), Loc.T("cs.comparaison_sur_essai_independant"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-                family = Enum.Parse<ModelFamily>(comparison.Selected);
+                family = Enum.Parse<ModelFamily>(comparison.Selected ?? fitFamily!);
                 FamilyChoice.SelectedItem = family;
-                accepted = comparison;
+                accepted = comparison.Selected is null ? null : comparison;
                 }
             }
             var study = await _workspace.CalculateAsync(family, training, trainColumns, validation, valColumns,
