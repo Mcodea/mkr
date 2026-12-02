@@ -15,6 +15,10 @@ En plus du réglage SIMC, MKR calcule le PI qui **maximise le gain intégral Ki 
 
 Méthode : pour chaque Ti d'une grille, plus grand Kp stable respectant la contrainte (balayage puis dichotomie, car l'ensemble admissible peut être un intervalle pour un procédé intégrateur), puis affinage de Ti et vérification finale avec la recherche de marges en pleine résolution.
 
+## Période d’exécution du bloc
+
+Pour un historique enregistré toutes les secondes et un bloc exécuté toutes les 100 ms, saisir **0,1 s** dans le champ facultatif de période du bloc. Le réglage utilise cette période pour le demi-pas ajouté au retard. Le retard d’un modèle ARX reste converti en secondes avec la cadence d’identification. Si la période du bloc est inconnue, ORIAS utilise la cadence des données et signale cette hypothèse. Comparer sur banc la période utilisée à la configuration et aux intervalles d’exécution observés.
+
 ## Variation du procédé sur la plage de fonctionnement
 Le champ facultatif « Variation attendue du procédé (%) » élargit la boîte d'incertitude à ±v % du gain, de la constante de temps et du retard (maximum entre cette valeur et ±2 erreurs-types). Pour le second ordre, la variation déclarée s’applique aussi à la constante de temps rapide. Le moteur évalue alors le modèle nominal et les seize combinaisons extrêmes des quatre paramètres. La fourchette du pôle rapide provient du pourcentage saisi. Une erreur-type propre à ce pôle reste à établir. Sans variation déclarée, le pôle rapide reste fixe. C'est le moyen de tenir compte d'un procédé dont la dynamique change avec le point de fonctionnement, sans modèle non linéaire.
 

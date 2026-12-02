@@ -12,7 +12,7 @@ public partial class GuidedTuningView : UserControl, IStepView
 {
     private readonly IdentificationWorkspace _workspace;
     private readonly string _mvUnit, _pvUnit, _studyReference;
-    private readonly Func<string, double?, CancellationToken, Task<GuidedTuning>> _recommend;
+    private readonly Func<string, double?, double?, CancellationToken, Task<GuidedTuning>> _recommend;
     private readonly CancellationTokenSource _lifetime = new();
 
     /// <summary>Raised by « Fermer »; the dialog host closes itself, the inline host has no use for the button (<see cref="ShowClose"/>).</summary>
@@ -53,7 +53,7 @@ public partial class GuidedTuningView : UserControl, IStepView
                 : Loc.T("cs.modele_k", model.Family, model.Result.Gain, model.PvUnit, model.MvUnit) +
                   (model.Result.TauSeconds is { } tau ? $" · τ = {tau:G5} s" : "") + (model.Result.SecondTauSeconds is { } fast ? $" · τ₂ = {fast:G5} s" : "")) +
             Loc.T("cs.prudent_s", model.Result.TuningDelaySeconds),
-            (objective, variation, token) => workspace.RecommendTuningAsync(model, objective, variation, token))
+            (objective, variation, period, token) => workspace.RecommendTuningAsync(model, objective, variation, token, period))
     {
     }
 
@@ -63,12 +63,12 @@ public partial class GuidedTuningView : UserControl, IStepView
             study.Result.Selected is { FirstOrder: { } f, Nk: var nk }
                 ? Loc.T("cs.modele_arx_oe_1_1", f.Gain, study.PvUnit, study.MvUnit, f.TauSeconds, nk * study.Result.SamplePeriodSeconds, study.Result.SamplePeriodSeconds)
                 : Loc.T("cs.modele_arx_oe_sans_equivalent"),
-            (objective, variation, token) => workspace.RecommendTuningFromArxAsync(study, objective, variation, token))
+            (objective, variation, period, token) => workspace.RecommendTuningFromArxAsync(study, objective, variation, token, period))
     {
     }
 
     private GuidedTuningView(IdentificationWorkspace workspace, string studyReference, string mvUnit, string pvUnit, string modelLine,
-        Func<string, double?, CancellationToken, Task<GuidedTuning>> recommend)
+        Func<string, double?, double?, CancellationToken, Task<GuidedTuning>> recommend)
     {
         InitializeComponent();
         _workspace = workspace;
@@ -81,6 +81,7 @@ public partial class GuidedTuningView : UserControl, IStepView
         ObjectiveChanged(this, null!);
         Objective.SelectionChanged += (_, _) => ClearResult();
         Variation.TextChanged += (_, _) => ClearResult();
+        ControllerPeriod.TextChanged += (_, _) => ClearResult();
     }
 
     private string ObjectiveTag => (Objective.SelectedItem as ComboBoxItem)?.Tag as string ?? DesignObjectives.Balanced;
@@ -122,17 +123,28 @@ public partial class GuidedTuningView : UserControl, IStepView
             }
             variation = percent;
         }
-        Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = false;
+        double? period = null;
+        if (!string.IsNullOrWhiteSpace(ControllerPeriod.Text))
+        {
+            if (!double.TryParse(ControllerPeriod.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var seconds) ||
+                !double.IsFinite(seconds) || seconds <= 0)
+            {
+                Status.Text = Loc.T("tuning.controller_period_invalid");
+                return;
+            }
+            period = seconds;
+        }
+        Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = ControllerPeriod.IsEnabled = false;
         Status.Text = Loc.T("cs.calcul_en_cours_recherche_du");
         try
         {
-            var tuning = await _recommend(ObjectiveTag, variation, token);
+            var tuning = await _recommend(ObjectiveTag, variation, period, token);
             token.ThrowIfCancellationRequested();
             Show(tuning);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { Status.Text = error.Message; }
-        finally { Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = true; }
+        finally { Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = ControllerPeriod.IsEnabled = true; }
     }
 
     private static string F(double value) => value.ToString("G5", CultureInfo.CurrentCulture);
@@ -154,6 +166,7 @@ public partial class GuidedTuningView : UserControl, IStepView
         text.AppendLine(Loc.T("cs.objectif", Objective.Text));
         if (tuning.Recommendation is { } rec)
         {
+            text.AppendLine(Loc.T("tuning.controller_period_used", F(tuning.SamplePeriodSeconds)));
             var c = rec.Controller;
             text.AppendLine(Loc.T("cs.structure_forme_ideale_erreur_consigne", c.Structure));
             text.AppendLine(Loc.T("cs.kp_ti_s", F(c.Kp), mv, pv, F(c.TiSeconds)) + (c.TdSeconds > 0 ? Loc.T("cs.td_s_tf_s_filtre", F(c.TdSeconds), F(c.FilterSeconds), F(tuning.DerivativeFilterRatio ?? 0)) : ""));

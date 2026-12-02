@@ -312,10 +312,10 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return pid;
     }
 
-    public Task<GuidedTuning> RecommendTuningAsync(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token) =>
-        Guard(() => RecommendTuningAsyncCore(family, model, objective, processVariationPercent, token));
+    public Task<GuidedTuning> RecommendTuningAsync(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null) =>
+        Guard(() => RecommendTuningAsyncCore(family, model, objective, processVariationPercent, token, controllerPeriodSeconds));
 
-    private async Task<GuidedTuning> RecommendTuningAsyncCore(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token)
+    private async Task<GuidedTuning> RecommendTuningAsyncCore(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds)
     {
         if (family is not (ModelFamily.FOPDT or ModelFamily.SOPDT or ModelFamily.Integrateur))
             throw new InvalidOperationException("Le réglage guidé couvre les modèles FOPDT, SOPDT et intégrateur.");
@@ -330,7 +330,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             family = family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), gain = model.Gain,
             tauSeconds = family == ModelFamily.Integrateur ? (double?)null : model.TauSeconds,
             delaySeconds = model.TuningDelaySeconds, secondTauSeconds = family == ModelFamily.SOPDT ? model.SecondTauSeconds : null,
-            sampleSeconds = sample, standardErrors = errors, objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true
+            sampleSeconds = sample, standardErrors = errors, objective, derivativeFilterRatio = (double?)null, processVariationPercent, controllerPeriodSeconds, optimise = true
         };
         return await RecommendCoreAsync(payload, objective, limit, model.Gain, token).ConfigureAwait(false);
     }
@@ -367,15 +367,15 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return tuning;
     }
 
-    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token) =>
-        Guard(() => RecommendTuningFromArxAsyncCore(study, objective, processVariationPercent, token));
+    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null) =>
+        Guard(() => RecommendTuningFromArxAsyncCore(study, objective, processVariationPercent, token, controllerPeriodSeconds));
 
     /// <summary>
     /// Guided tuning from an ACCEPTED ARX / OE study whose model is the first-order equivalent (ADR 0008). The ARX acceptance criteria on the
     /// independent validation series are the validation gate. The delay is quantised to the sampling grid: the tuning delay is the upper bound
     /// nk * Ts and its standard error is Ts / 2, so the uncertainty box spans [(nk - 1) Ts, (nk + 1) Ts].
     /// </summary>
-    private async Task<GuidedTuning> RecommendTuningFromArxAsyncCore(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token)
+    private async Task<GuidedTuning> RecommendTuningFromArxAsyncCore(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds)
     {
         if (!study.IsAccepted || study.Result.Selected is not { } selected)
             throw new InvalidOperationException("Réglage impossible : l'étude ARX a été refusée à la validation indépendante.");
@@ -390,7 +390,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         {
             family = "FOPDT", gain = first.Gain, tauSeconds = (double?)first.TauSeconds, delaySeconds = selected.Nk * sample, secondTauSeconds = (double?)null,
             sampleSeconds = sample, standardErrors = (object?)new { gain = gainError, tauSeconds = tauError, delaySeconds = sample / 2 },
-            objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true
+            objective, derivativeFilterRatio = (double?)null, processVariationPercent, controllerPeriodSeconds, optimise = true
         };
         return await RecommendCoreAsync(payload, objective, limit, first.Gain, token).ConfigureAwait(false);
     }

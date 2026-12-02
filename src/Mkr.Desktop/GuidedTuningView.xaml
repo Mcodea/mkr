@@ -25,6 +25,9 @@
                     <Label Content="{local:Loc ui.variation_du_procede}" Target="{Binding ElementName=Variation}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     <TextBox x:Name="Variation" Width="60" VerticalAlignment="Center" AutomationProperties.Name="{local:Loc ui.variation_attendue_du_procede_en}"
                              ToolTip="{local:Loc ui.facultatif_ecart_attendu_du_gain}"/>
+                    <Label Content="{local:Loc tuning.controller_period_label}" Target="{Binding ElementName=ControllerPeriod}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <TextBox x:Name="ControllerPeriod" Width="65" VerticalAlignment="Center" AutomationProperties.Name="{local:Loc tuning.controller_period_label}"
+                             ToolTip="{local:Loc tuning.controller_period_hint}"/>
                     <Button x:Name="Compute" Content="{local:Loc ui.calculer_le_reglage_guide}" Click="Calculate" Margin="14,0,0,0" Style="{StaticResource MkrPrimaryButton}" VerticalAlignment="Center"/>
                     <Button x:Name="CopyButton" Content="{local:Loc ui.copier_le_resultat}" IsEnabled="False" Click="Copy" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     <Button x:Name="CloseButton" Content="{local:Loc ui.fermer}" Click="CloseView" Margin="8,0,0,0" VerticalAlignment="Center"/>

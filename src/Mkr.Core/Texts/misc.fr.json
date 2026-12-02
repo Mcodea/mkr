@@ -67,5 +67,9 @@
  "facts.points": "Points : {0}",
  "cs.methode": "Méthode",
  "tuning.performance_unavailable": "{0} — La simulation n’a pas permis de calculer les indicateurs de performance.",
- "tuning.controller_period_assumed": "Le calcul suppose que le bloc de régulation s’exécute à la période d’échantillonnage des données. Vérifiez la période d’exécution du bloc sur l’automate."
+ "tuning.controller_period_assumed": "Le calcul suppose que le bloc de régulation s’exécute à la période d’échantillonnage des données. Vérifiez la période d’exécution du bloc sur l’automate.",
+ "tuning.controller_period_label": "Période du bloc (s)",
+ "tuning.controller_period_hint": "Facultatif. Indiquez la période d’exécution configurée du bloc. À défaut, le calcul utilise la cadence des données.",
+ "tuning.controller_period_invalid": "Saisissez une période du bloc positive en secondes, ou laissez le champ vide.",
+ "tuning.controller_period_used": "Période du bloc utilisée pour le calcul : {0} s."
 }

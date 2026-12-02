@@ -67,5 +67,9 @@
  "facts.points": "Points: {0}",
  "cs.methode": "Method",
  "tuning.performance_unavailable": "{0} — The simulation could not calculate performance metrics.",
- "tuning.controller_period_assumed": "The calculation assumes that the controller runs at the data sampling period. Check the execution period of the actual block."
+ "tuning.controller_period_assumed": "The calculation assumes that the controller runs at the data sampling period. Check the execution period of the actual block.",
+ "tuning.controller_period_label": "Block period (s)",
+ "tuning.controller_period_hint": "Optional. Enter the configured execution period of the block. The calculation uses the recording cadence when this field is empty.",
+ "tuning.controller_period_invalid": "Enter a positive block period in seconds, or leave the field empty.",
+ "tuning.controller_period_used": "Block period used in the calculation: {0} s."
 }
