@@ -51,5 +51,17 @@ def corrupt(result, rng):
 raw = sys.stdin.buffer.read()
 reply = json.loads(mkr_engine.serve(raw))
 if "result" in reply:
-    reply["result"] = corrupt(reply["result"], random.Random(int(os.environ.get("MKR_FAKE_SEED", "0"))))
+    case = os.environ.get("MKR_FAKE_PIDFF")
+    if case:
+        values = reply["result"]["conversion"]["parameters"]
+        if case == "wrong_direction":
+            values["rev_dir"] = not values["rev_dir"]
+        elif case == "missing_direction":
+            del values["rev_dir"]
+        elif case == "wrong_gain":
+            values["kp"] *= 2
+        else:
+            raise ValueError(case)
+    else:
+        reply["result"] = corrupt(reply["result"], random.Random(int(os.environ.get("MKR_FAKE_SEED", "0"))))
 sys.stdout.buffer.write(json.dumps(reply, separators=(",", ":"), allow_nan=False).encode("utf-8"))

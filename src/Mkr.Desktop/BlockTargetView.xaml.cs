@@ -14,6 +14,8 @@ public partial class BlockTargetView : UserControl, IStepView
     private readonly PiStudy _tuning;
     private readonly CancellationTokenSource _lifetime = new();
 
+    private long _inputRevision;
+
     public event EventHandler? CloseRequested;
     public bool ShowClose { set => CloseButton.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
     public void Cancel() => _lifetime.Cancel();
@@ -26,6 +28,10 @@ public partial class BlockTargetView : UserControl, IStepView
         _model = model;
         _tuning = tuning;
         foreach (var version in CompactVersions) Version.Items.Add(version);
+        foreach (var field in new[] { PvSpan, MvSpan, Ts, PercentPerUnit, Firmware })
+            field.TextChanged += (_, _) => InvalidateValues();
+        Version.SelectionChanged += (_, _) => InvalidateValues();
+        Cpu.SelectionChanged += (_, _) => InvalidateValues();
     }
 
     private string? Block => (BlockChoice.SelectedItem as ComboBoxItem)?.Tag as string;
@@ -35,6 +41,12 @@ public partial class BlockTargetView : UserControl, IStepView
         IntPanel.Visibility = Block == "PID_INT" ? Visibility.Visible : Visibility.Collapsed;
         CompactPanel.Visibility = Block == "PID_Compact" ? Visibility.Visible : Visibility.Collapsed;
         Compute.IsEnabled = Block is not null;
+        InvalidateValues();
+    }
+
+    private void InvalidateValues()
+    {
+        _inputRevision++;
         Values.Text = "";
         Status.Text = "";
     }
@@ -42,8 +54,9 @@ public partial class BlockTargetView : UserControl, IStepView
     private static bool TryNumber(string text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) && double.IsFinite(value) && value > 0;
 
-    private bool TryInstallation(out Dictionary<string, object> values)
+    private bool TryInstallation(out Dictionary<string, object> values, out string errorKey)
     {
+        errorKey = "cs.renseignez_toutes_les_valeurs_demandees";
         values = new Dictionary<string, object>();
         if (Block == "PID_INT")
         {
@@ -54,10 +67,16 @@ public partial class BlockTargetView : UserControl, IStepView
         if (Version.SelectedItem is not string version || !TryNumber(PercentPerUnit.Text, out var percent)) return false;
         values["version"] = version; values["outputPercentPerMvUnit"] = percent;
         var cpu = (Cpu.SelectedItem as ComboBoxItem)?.Tag as string;
+        var firmware = Firmware.Text.Trim();
+        if (string.IsNullOrEmpty(cpu) != (firmware.Length == 0))
+        {
+            errorKey = "block.incomplete_cpu_firmware";
+            return false;
+        }
         if (!string.IsNullOrEmpty(cpu))
         {
-            if (string.IsNullOrWhiteSpace(Firmware.Text)) return false;      // a CPU family without a firmware cannot be checked
-            values["cpuFamily"] = cpu; values["firmware"] = Firmware.Text.Trim();
+            values["cpuFamily"] = cpu;
+            values["firmware"] = firmware;
         }
         return true;
     }
@@ -65,25 +84,30 @@ public partial class BlockTargetView : UserControl, IStepView
     private async void Calculate(object sender, RoutedEventArgs args)
     {
         if (Block is not { } block) return;
-        if (!TryInstallation(out var installation))
+        InvalidateValues();
+        var revision = _inputRevision;
+        if (!TryInstallation(out var installation, out var errorKey))
         {
-            Status.Text = Loc.T("cs.renseignez_toutes_les_valeurs_demandees");
+            Status.Text = Loc.T(errorKey);
             return;
         }
         var token = _lifetime.Token;
         try
         {
             var sections = new List<string>();
+            var hasValues = false;
             foreach (var (simc, label) in new[] { (false, Loc.T("cs.lambda_dahlin")), (true, "SIMC") })
             {
                 var result = await _workspace.ConvertToBlockAsync(_model, _tuning, simc, block, installation, token);
                 token.ThrowIfCancellationRequested();
+                if (revision != _inputRevision) return;
+                hasValues |= result.Settings is not null;
                 sections.Add(result.Settings is { } settings ? settings.Describe(label) : $"{label} : {result.RefusalText}");
             }
             Values.Text = string.Join("\n──────────\n\n", sections);
-            Status.Text = Loc.T("cs.valeurs_affichees_non_qualifiees");
+            Status.Text = Loc.T(hasValues ? "cs.valeurs_affichees_non_qualifiees" : "block.no_converted_values");
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { Status.Text = error.Message; }
+        catch (Exception error) { if (revision == _inputRevision) Status.Text = error.Message; }
     }
 }

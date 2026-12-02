@@ -40,7 +40,7 @@ Le PID idéal de MKR est u = Kp (e + 1/Ti ∫e + Td de/dt) avec un filtre Tf sur
 - **Structure parallèle (`mix_par = 1`).** La page 176 dit que `kp` ne s'applique pas aux actions intégrale et dérivée, mais l'équation détaillée de `TermI` (p. 183) contient `kp`. La documentation n'est pas cohérente : aucune conversion n'est offerte.
 - **Filtre trop lent (kd < 1).** Le bloc remplace kd par 1 quand td ≠ 0 (FAQ FA410692) : il ne pourrait pas reproduire le Tf demandé.
 - **Action dérivée sans filtre.** Le bloc filtre toujours sa dérivée (Tf = td/kd). Le PID SIMC de MKR est sans filtre : il faut choisir Tf avant de convertir.
-- **Temps inférieur à 1 ms**, résolution du type TIME. Un arrondi qui change la valeur de plus de 0,1 % est signalé.
+- **Résolution des temps.** La conversion arrondit Ti et Td à la milliseconde. Elle refuse un temps positif arrondi à zéro ou hors plage. Les secondes renvoyées et le littéral TIME représentent la même durée. MKR calcule `kd` avec le Td exporté pour conserver le filtre Tf demandé et refuse la conversion si cela impose `kd < 1`. Un arrondi qui change la durée de plus de 0,1 % est signalé.
 
 ## Incohérences de la documentation, à lever sur banc
 

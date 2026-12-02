@@ -248,7 +248,7 @@ internal static class AcquisitionChecks
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var target = Target(((IPEndPoint)listener.LocalEndpoint).Port, 1, 0, false);
         var samples = new List<AcquiredSample>();
-        var capture = new PlcAcquisition().CaptureAsync(target, new AcquisitionPlan(2, 100), samples.Add, null, stop.Token);
+        var capture = new PlcAcquisition().CaptureAsync(target, new AcquisitionPlan(2, 1000), samples.Add, null, stop.Token);
         using var peer = await listener.AcceptTcpClientAsync(stop.Token);
         using var stream = peer.GetStream();
         byte[] request = new byte[12];
@@ -259,7 +259,8 @@ internal static class AcquisitionChecks
         good[8] = 12;
         await stream.WriteAsync(good, stop.Token);
         await stream.ReadExactlyAsync(request, stop.Token);
-        good[1] = 77;
+        Array.Copy(request, good, 2);
+        good[1] ^= 1; // Mismatch the second transaction regardless of its starting identifier.
         await stream.WriteAsync(good, stop.Token);
         var result = await capture;
         // A mismatched transaction is never decoded: the valid prefix is kept and the slot is a recorded gap.

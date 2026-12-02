@@ -312,11 +312,13 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return pid;
     }
 
-    public Task<GuidedTuning> RecommendTuningAsync(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token) =>
-        Guard(() => RecommendTuningAsyncCore(family, model, objective, processVariationPercent, token));
+    public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null) =>
+        Guard(() => RecommendTuningAsyncCore(study, objective, processVariationPercent, token, controllerPeriodSeconds));
 
-    private async Task<GuidedTuning> RecommendTuningAsyncCore(ModelFamily family, IdentificationResult model, string objective, double? processVariationPercent, CancellationToken token)
+    private async Task<GuidedTuning> RecommendTuningAsyncCore(IdentificationStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds)
     {
+        var family = study.Family;
+        var model = study.Result;
         if (family is not (ModelFamily.FOPDT or ModelFamily.SOPDT or ModelFamily.Integrateur))
             throw new InvalidOperationException("Le réglage guidé couvre les modèles FOPDT, SOPDT et intégrateur.");
         var limit = DesignObjectives.MaximumPeakSensitivity(objective);
@@ -330,7 +332,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             family = family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), gain = model.Gain,
             tauSeconds = family == ModelFamily.Integrateur ? (double?)null : model.TauSeconds,
             delaySeconds = model.TuningDelaySeconds, secondTauSeconds = family == ModelFamily.SOPDT ? model.SecondTauSeconds : null,
-            sampleSeconds = sample, standardErrors = errors, objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true
+            sampleSeconds = sample, standardErrors = errors, objective, derivativeFilterRatio = (double?)null, processVariationPercent, controllerPeriodSeconds, optimise = true,
+            modelValidation = new { accepted = study.IsAcceptedForTuning }
         };
         return await RecommendCoreAsync(payload, objective, limit, model.Gain, token).ConfigureAwait(false);
     }
@@ -345,11 +348,12 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         if (tuning is null || string.IsNullOrWhiteSpace(tuning.AlgorithmVersion) || tuning.Objective != objective || Math.Abs(tuning.MaximumPeakSensitivity - limit) > 1e-9 ||
             tuning.Decision is not ("recommended" or "refused") ||
             (tuning.IsRecommended && (!Finite(tuning.Recommendation) || Math.Sign(tuning.Recommendation!.Controller.Kp) != Math.Sign(modelGain) ||
+                (tuning.Recommendation.SampledWorstPeakSensitivity is { } sampled && (!double.IsFinite(sampled) || sampled <= 0 || sampled > limit + 1e-9)) ||
                 tuning.Recommendation.WorstPeakSensitivity > limit + 1e-9 || !tuning.Recommendation.StableOnAllCorners || tuning.Qualification != "model_based_unqualified")) ||
             (!tuning.IsRecommended && (tuning.Recommendation is not null || tuning.Reasons is not { Length: > 0 } || tuning.Actions is not { Length: > 0 })))
             throw new InvalidDataException("Réglage guidé incompatible avec le contrat.");
         if (tuning.Optimized is { } o && (!double.IsFinite(o.Controller.Kp) || o.Controller.Kp == 0 || Math.Sign(o.Controller.Kp) != Math.Sign(modelGain) || !(o.Controller.TiSeconds > 0) ||
-            !double.IsFinite(o.IntegralGain) || o.IntegralGain <= 0 || !(o.WorstPeakSensitivity <= limit + 1e-9) || !double.IsFinite(o.NominalOvershootPercent) || o.NominalOvershootPercent < 0))
+            !double.IsFinite(o.IntegralGain) || o.IntegralGain <= 0 || !(o.WorstPeakSensitivity <= limit + 1e-9) || (o.NominalOvershootPercent is { } overshoot && (!double.IsFinite(overshoot) || overshoot < 0))))
             throw new InvalidDataException("Réglage optimisé incompatible avec le contrat.");
         if (tuning.OptimizedPid is { } p && (p.Controller.Structure != "PID" || !double.IsFinite(p.Controller.Kp) || p.Controller.Kp == 0 || Math.Sign(p.Controller.Kp) != Math.Sign(modelGain) ||
             !(p.Controller.TiSeconds > 0) || !(p.Controller.TdSeconds > 0) || !(p.Controller.FilterSeconds > 0) || !double.IsFinite(p.IntegralGain) || p.IntegralGain <= 0 ||
@@ -367,20 +371,20 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         return tuning;
     }
 
-    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token) =>
-        Guard(() => RecommendTuningFromArxAsyncCore(study, objective, processVariationPercent, token));
+    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null) =>
+        Guard(() => RecommendTuningFromArxAsyncCore(study, objective, processVariationPercent, token, controllerPeriodSeconds));
 
     /// <summary>
     /// Guided tuning from an ACCEPTED ARX / OE study whose model is the first-order equivalent (ADR 0008). The ARX acceptance criteria on the
     /// independent validation series are the validation gate. The delay is quantised to the sampling grid: the tuning delay is the upper bound
     /// nk * Ts and its standard error is Ts / 2, so the uncertainty box spans [(nk - 1) Ts, (nk + 1) Ts].
     /// </summary>
-    private async Task<GuidedTuning> RecommendTuningFromArxAsyncCore(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token)
+    private async Task<GuidedTuning> RecommendTuningFromArxAsyncCore(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds)
     {
         if (!study.IsAccepted || study.Result.Selected is not { } selected)
             throw new InvalidOperationException("Réglage impossible : l'étude ARX a été refusée à la validation indépendante.");
         if (selected.FirstOrder is not { } first)
-            throw new InvalidOperationException("Réglage impossible : le modèle retenu est du second ordre ; aucune réduction au premier ordre n'est documentée dans MKR.");
+            throw new InvalidOperationException("Réglage impossible : l’étude ARX ne fournit aucun équivalent du premier ordre utilisable pour calculer ce réglage.");
         if (!double.IsFinite(first.Gain) || first.Gain == 0 || !(first.TauSeconds > 0) || !(study.Result.SamplePeriodSeconds > 0) ||
             first.StandardErrors is not { } se || !se.TryGetValue("gain", out var gainError) || !se.TryGetValue("tauSeconds", out var tauError))
             throw new InvalidDataException("Étude ARX incomplète pour le réglage guidé.");
@@ -390,7 +394,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         {
             family = "FOPDT", gain = first.Gain, tauSeconds = (double?)first.TauSeconds, delaySeconds = selected.Nk * sample, secondTauSeconds = (double?)null,
             sampleSeconds = sample, standardErrors = (object?)new { gain = gainError, tauSeconds = tauError, delaySeconds = sample / 2 },
-            objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true
+            objective, derivativeFilterRatio = (double?)null, processVariationPercent, controllerPeriodSeconds, optimise = true,
+            modelValidation = new { accepted = study.IsAccepted }
         };
         return await RecommendCoreAsync(payload, objective, limit, first.Gain, token).ConfigureAwait(false);
     }
@@ -428,7 +433,8 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         // Safety invariants of the contract: a conversion is documentary, never qualified and never ready to load.
         if (result.Converted != (result.Conversion is not null) ||
             (result.Conversion is { } c && (c.Qualification != "non_qualified" || c.ReadyToLoad || c.Block != "PIDFF" ||
-                c.Structure != "mixed" || !(c.Parameters.Kp > 0) || c.Parameters.Ti is not { Seconds: > 0 } ||
+                c.Structure != "mixed" || c.Parameters is null || kp == 0 || c.Parameters.Kp != Math.Abs(kp) ||
+                c.Parameters.RevDir != (kp < 0) || c.Parameters.Ti is not { Seconds: > 0 } ||
                 c.Parameters.MixPar || c.Warnings is null || c.ToDetermine is null || c.Equations is null || c.Equations.Length == 0)))
             throw new InvalidDataException("Conversion de bloc incompatible avec le contrat.");
         return result;

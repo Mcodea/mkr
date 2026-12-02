@@ -259,17 +259,34 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     }
     Select-Option $blocks 'Version' 'V3.0'
     Fill $blocks 'PercentPerUnit' '1'
-    Select-Option $blocks 'Cpu' 'S7-1500'
+    Press $blocks 'Calculer'
+    $text = Wait-Values $blocks '*InvertControl*'
+    if (!$text.Contains('NON QUALIFIÉ')) { throw 'La conversion sans cible doit rester documentaire.' }
     Fill $blocks 'Firmware' '3.0'
+    Press $blocks 'Calculer'
+    if (!(Find $blocks $id 'Status').Current.Name.Contains('famille de CPU et son firmware') -or
+        (Find $blocks $id 'Values').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
+        throw 'Un firmware saisi sans famille de CPU ne doit produire aucune valeur.'
+    }
+    Select-Option $blocks 'Cpu' 'S7-1500'
     Press $blocks 'Calculer'
     $text = Wait-Values $blocks '*SIMC*'
     if (!$text.Contains('pas listée') -or $text.Contains('InvertControl')) { throw "V3.0 doit être refusée sur S7-1500 3.0. $text" }
+    if ((Find $blocks $id 'Status').Current.Name -ne 'Conversion refusée pour les deux réglages.') {
+        throw 'Le statut doit indiquer le refus des deux conversions.'
+    }
     Fill $blocks 'Firmware' '3.1'
     Press $blocks 'Calculer'
     $text = Wait-Values $blocks '*InvertControl*'
     if (!$text.Contains('NON QUALIFIÉ') -or !$text.Contains('DeadZone = 0') -or $text.Contains('pas listée')) {
         throw "PID_Compact V3.0 sur S7-1500 3.1 : valeurs attendues. $text"
     }
+    Fill $blocks 'Firmware' ''
+    if ((Find $blocks $id 'Values').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
+        throw 'Des valeurs du firmware précédent restent visibles.'
+    }
+    Press $blocks 'Calculer'
+    if (!(Find $blocks $id 'Status').Current.Name.Contains('famille de CPU et son firmware')) { throw 'Firmware manquant après modification.' }
     $blocks.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     Write-Output 'Blocs PID_INT et PID_Compact : saisies obligatoires, refus de compatibilité, valeurs non qualifiées.'
     Select-Option $ident 'ResponseProfile' 'Personnalisée'

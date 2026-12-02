@@ -27,6 +27,27 @@ class Step:
     baseline_samples: int = 0
 
 
+MANUAL_COLUMN = "MANUAL"     # écrite par l'acquisition automate de MKR : 1 quand le mode lu est la valeur déclarée « manuel »
+
+
+def require_manual(headers, rows, fmt, code):
+    """Refuse une fenêtre d'identification en boucle ouverte qui contient une ligne hors mode manuel (audit P0-6, protection côté moteur).
+
+    Sans colonne MANUAL, rien n'est supposé sur le mode (comportement inchangé : la limite P0-6 subsiste pour ces données) ; avec la colonne,
+    une valeur absente, illisible ou différente de 1 n'est PAS « manuel » (même convention que step_finder). Renvoie True si le mode a été vérifié."""
+    if MANUAL_COLUMN not in headers:
+        return False
+    index = headers.index(MANUAL_COLUMN)
+    for row in rows:
+        try:
+            manual = number(row[index], fmt) == 1.0
+        except (ValueError, IndexError):
+            manual = False
+        if not manual:
+            raise ValueError(code)
+    return True
+
+
 def number(cell, fmt=None):
     value = (fmt or DEFAULT_FORMAT).number(cell)
     if not math.isfinite(value) or abs(value) > 1e100:
@@ -55,6 +76,7 @@ def read_step(source, input_tolerance, output_tolerance):
     columns = [source[field] for field in ("timeColumn", "mvColumn", "pvColumn")]
     if any(not isinstance(column, str) or column not in headers for column in columns) or len(set(columns)) != 3:
         raise ValueError("fit_mapping")
+    require_manual(headers, rows, fmt, "fit_not_manual")
     ti, ui, yi = [headers.index(column) for column in columns]
     dates = []
     for row in rows:
@@ -196,7 +218,7 @@ def diagnostics(step, gain, response):
 
 
 def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
-    """Local iid residual error, conditional on the measured baselines and input."""
+    """Local iid residual error plus the propagated uncertainty of the measured baseline (the step instant stays conditional)."""
     correlation = diagnostics["residualLagOne"]
     if correlation is not None and abs(correlation) > residual_lag_bound(len(step.times)):
         warnings.append("correlated_residuals")
@@ -227,7 +249,15 @@ def conditional_errors(step, gain, tau, delay, diagnostics, warnings):
         return None
     degrees = len(step.times) - jacobian.shape[1]
     sigma = diagnostics["rmse"] / scale * math.sqrt(len(step.times) / degrees)
-    standard = sigma * np.sqrt(np.sum((right.T / singular) ** 2, axis=1))
+    gram_inverse = (right.T / singular ** 2) @ right                    # (J'J)^-1
+    covariance = sigma ** 2 * gram_inverse
+    if step.baseline_samples > 1:
+        # The baseline is itself the mean of a few noisy pre-step samples: its error moves every observation by the same offset and
+        # shifts the estimates by (J'J)^-1 J' 1 delta (the gain, mostly set by the plateau level, most of all). Leaving this term out
+        # understates the gain error by a factor of about two (LOT 0b, P0-1; same propagation as SOPDT and the integrator, model_drift.py).
+        shift = gram_inverse @ (jacobian.T @ np.ones(len(step.times)))
+        covariance = covariance + ((step.baseline_noise / scale) ** 2 / step.baseline_samples) * np.outer(shift, shift)
+    standard = np.sqrt(np.diag(covariance))
     return dict(gain=float(standard[0]) * abs(scale / step.amplitude),
                 tauSeconds=float(standard[1]) * tau, delaySeconds=float(standard[2]) * tau)
 

@@ -177,17 +177,17 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     public IReadOnlyList<PiStudy> PiStudies(Guid modelId) => piStore.ListPi(project.Id, modelId);
 
     /// <summary>Guided tuning for a robustness objective on an accepted model (refused models never reach the engine).</summary>
-    public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy model, string objective, double? processVariationPercent, CancellationToken token)
+    public Task<GuidedTuning> RecommendTuningAsync(IdentificationStudy model, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null)
     {
         model.RequireAcceptedForTuning();
-        return Traced(piEngine.RecommendTuningAsync(model.Family, model.Result, objective, processVariationPercent, token), "tuning.guided", Short(model.Id),
+        return Traced(piEngine.RecommendTuningAsync(model, objective, processVariationPercent, token, controllerPeriodSeconds), "tuning.guided", Short(model.Id),
             r => r.IsRecommended ? Loc.T("cs.c_s_ms_pire_cas", objective, r.Recommendation!.ResponseSeconds, r.Recommendation.WorstPeakSensitivity)
                                  : $"{objective} : refusé ({string.Join(", ", r.Reasons ?? [])})");
     }
 
     /// <summary>Guided tuning from an accepted ARX / OE study (ADR 0008); a refused study or a second-order model is explained, never tuned.</summary>
-    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token) =>
-        Traced(piEngine.RecommendTuningFromArxAsync(study, objective, processVariationPercent, token), "tuning.guided.arx", Short(study.Id),
+    public Task<GuidedTuning> RecommendTuningFromArxAsync(ArxStudy study, string objective, double? processVariationPercent, CancellationToken token, double? controllerPeriodSeconds = null) =>
+        Traced(piEngine.RecommendTuningFromArxAsync(study, objective, processVariationPercent, token, controllerPeriodSeconds), "tuning.guided.arx", Short(study.Id),
             r => r.IsRecommended ? Loc.T("cs.c_s_ms_pire_cas_2", objective, r.Recommendation!.ResponseSeconds, r.Recommendation.WorstPeakSensitivity)
                                  : $"{objective} : refusé ({string.Join(", ", r.Reasons ?? [])})");
 

@@ -30,9 +30,10 @@ from scipy.stats import norm
 
 from csv_format import from_payload
 from csv_quality import read_table
-from fopdt import LJUNG_Z_99, is_round_off, number
+from fopdt import LJUNG_Z_99, is_round_off, number, require_manual
 
-VERSION = "1.0.0"
+VERSION = "1.1.1"      # 1.1.1 : mêmes décisions que la 1.1.0 ; garde défensive du raffinement de sortie (point de départ non fini ou refus du solveur : pas de raffinement, jamais une exception « fit_data »). Les variantes 1.2.0 et 1.3.x ont été étudiées et NON adoptées (docs/science/lot4).
+BURN_IN_DECAY = 0.01      # 1.1.0 : les tests de résidus de SIMULATION ignorent le transitoire initial (décroissance à 1 %) ; None = comportement 1.0.0 (étude de vérification)
 MAXIMUM_DELAY_SAMPLES = 60
 DEFAULT_ORDERS = ((1, 1), (2, 2))
 UNIFORM_SAMPLING_TOLERANCE = 1e-3         # relative jitter of the sampling period accepted without resampling (never interpolate data)
@@ -58,6 +59,7 @@ def read_series(source, mv_tolerance):
     columns = [source[k] for k in ("timeColumn", "mvColumn", "pvColumn")]
     if any(not isinstance(c, str) or c not in headers for c in columns) or len(set(columns)) != 3:
         raise ValueError("arx_mapping")
+    require_manual(headers, rows, fmt, "arx_not_manual")
     ti, ui, yi = (headers.index(c) for c in columns)
     try:
         dates = [fmt.timestamp(row[ti]) for row in rows]
@@ -130,7 +132,12 @@ def output_error_fit(u, y, na, nb, nk, theta0):
         simulated, start = simulate(theta, na, nb, nk, u, y)
         return np.full(len(y) - start, 1e6) if simulated is None else y[start:] - simulated[start:]
 
-    result = least_squares(residual, theta0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(theta0))
+    if not np.all(np.isfinite(theta0)):
+        return None
+    try:
+        result = least_squares(residual, theta0, method="lm", xtol=1e-12, ftol=1e-12, max_nfev=400 * len(theta0))
+    except ValueError:
+        return None                                                 # the solver refuses the start: no refinement, never an exception reported as « fit_data »
     if not result.success and result.status <= 0:
         return None
     r = result.fun
@@ -170,18 +177,27 @@ def evaluate(theta, na, nb, nk, u, y, maximum_rmse, estimator):
     rmse = math.sqrt(float(sim_error @ sim_error) / len(sim_error))
     if not math.isfinite(rmse) or rmse > maximum_rmse:
         reasons.append("validation_simulation_rmse")
+    burn = 0
     if estimator == "ARX":
         phi, target, _ = regressors(u, y, na, nb, nk)
         e = target - phi @ theta                                   # one-step prediction residuals (white under equation-error noise)
     else:
         e = sim_error                                              # simulation residuals (white under output-error noise)
+        if BURN_IN_DECAY is not None:
+            # The free-run simulation is seeded with the first MEASURED (noisy) samples: the initial-state error decays with the dominant pole and makes the
+            # first residuals autocorrelated, which the whiteness test would read as a structure error (F-ARX-2: the TRUE model failed in 35 % of high-SNR cases).
+            # The tests below skip the samples until that transient has decayed to BURN_IN_DECAY (1 %); the RMSE above still uses the whole series.
+            radius = float(np.max(np.abs(p))) if len(p) else 0.0
+            if 0.0 < radius < 1.0:
+                burn = min(len(e) // 3, int(math.ceil(math.log(1.0 / BURN_IN_DECAY) / -math.log(radius))))
+            e = e[burn:]
     bound = min(1.0, LJUNG_Z_99 / math.sqrt(len(e)))
     scale = max(abs(float(np.max(np.abs(y)))), 1e-300)
     exact = is_round_off(math.sqrt(float(e @ e) / len(e)), scale)
     lag_one = lag_correlation(e[1:], e[:-1], 0) if len(e) > 2 else 0.0
     if not exact and abs(lag_one) > bound:
         reasons.append("validation_residuals_not_white")
-    k0 = len(y) - len(e)
+    k0 = len(y) - len(e)             # residuals are aligned to the END of the series: the burn-in samples are skipped at the start
     lags = min(21, len(e) // 4)
     worst = max(abs(lag_correlation(e, u[k0:], lag)) for lag in range(0, lags))
     # 21 correlations are tested together: Bonferroni keeps the overall level at 99 % (a single-lag bound would reject a correct model one time in five)
@@ -191,11 +207,20 @@ def evaluate(theta, na, nb, nk, u, y, maximum_rmse, estimator):
     return dict(reasons=reasons, simulationRmse=rmse, residualLagOne=lag_one, inputCorrelation=worst, bound=bound, poles=p)
 
 
-def first_order_equivalent(theta, covariance, ts, nk):
+def first_order_equivalent(theta, covariance, ts, nk, horizon=None):
     """Exact zero-order-hold equivalent of ARX(1,1,nk) as first order with delay (None when the pole is not in (0, 1))."""
     a1, b1 = float(theta[0]), float(theta[1])
     pole = -a1
     if not 0 < pole < 1:
+        return None
+    # A pole indistinguishable from 1 is an integrator: tau = -Ts / ln p and K = b / (1 - p) diverge and are not identifiable (the data fix
+    # only K / tau, the slope). The first-order equivalent is published only when p is below 1 at the same 99 % level as the residual tests
+    # (LOT 0b, P0-2): an ARX model of an integrator stays a valid predictor, but is never presented as a first-order process.
+    if pole + LJUNG_Z_99 * math.sqrt(max(float(covariance[0, 0]), 0.0)) >= 1.0:
+        return None
+    # Observability: a time constant longer than the recorded duration is not seen as curvature in the data, only as a slope (the local
+    # standard error of the pole, computed in the linearised model, would claim otherwise). Not published beyond the training record.
+    if horizon is not None and -ts / math.log(pole) > horizon:
         return None
     tau = -ts / math.log(pole)
     gain = b1 / (1 - pole)
@@ -277,7 +302,10 @@ def identify(payload):
     _, entry, theta, covariance = best
     selected = dict(entry)
     if entry["na"] == 1 and entry["nb"] == 1:
-        selected["firstOrder"] = first_order_equivalent(theta, covariance, ts_t, entry["nk"])
+        selected["firstOrder"] = first_order_equivalent(theta, covariance, ts_t, entry["nk"], horizon=ts_t * len(y_t))
     selected["standardErrors"] = np.sqrt(np.maximum(np.diag(covariance), 0.0)).tolist()
     result.update(selected=selected, decision="accepted")
     return result
+
+
+output_error_fit_seeded = output_error_fit      # alias kept so that the comparison studies (tests/reference/real_data) still run: the seeded refinement IS the production one

@@ -24,12 +24,16 @@ def _number(value, low=None, high=None):
 
 def _time_literal(seconds):
     """IEC TIME literal in milliseconds, with a warning when the 1 ms resolution changes the value noticeably."""
-    if seconds * 1000 >= 2 ** 32:
+    milliseconds_exact = seconds * 1000
+    if milliseconds_exact >= 2 ** 32:
         raise ValueError("conversion_time_range")                 # an IEC TIME of Control Expert is a 32-bit count of milliseconds
-    milliseconds = round(seconds * 1000)
+    milliseconds = round(milliseconds_exact)
+    if milliseconds >= 2 ** 32:
+        raise ValueError("conversion_time_range")
     if milliseconds < 1:
         raise ValueError("conversion_time_resolution")
-    return f"T#{milliseconds}ms", abs(milliseconds / 1000 - seconds) > 1e-3 * seconds
+    effective = milliseconds / 1000
+    return dict(seconds=effective, iec=f"T#{milliseconds}ms"), abs(effective - seconds) > 1e-3 * seconds
 
 
 def pidff(parameters):
@@ -52,25 +56,30 @@ def pidff(parameters):
     ti, td = _number(parameters["tiSeconds"], 0), _number(parameters["tdSeconds"], 0)
     if kp == 0 or ti <= 0:
         raise ValueError("conversion_parameters")
+    ti_value, ti_rounded = _time_literal(ti)
+    td_value, td_rounded = _time_literal(td) if td > 0 else (dict(seconds=0.0, iec="T#0ms"), False)
     kd = None
     if td > 0:
         tf = parameters.get("filterSeconds")
         if tf is None:
             raise ValueError("conversion_filter_required")          # the block always filters its derivative: Tf = td / kd
-        kd = td / _number(tf, 0)
+        tf = _number(tf, 0)
+        if tf == 0:
+            raise ValueError("conversion_parameters")
+        if tf > td:
+            raise ValueError("conversion_kd_below_one")
+        kd = td_value["seconds"] / tf
         if not math.isfinite(kd) or kd <= 0:
             raise ValueError("conversion_parameters")
         if kd < 1:
             raise ValueError("conversion_kd_below_one")             # the block replaces kd < 1 by 1 when td <> 0 (FA410692)
-    ti_literal, ti_rounded = _time_literal(ti)
-    td_literal, td_rounded = _time_literal(td) if td > 0 else ("T#0ms", False)
     warnings = ["integral_uses_current_deviation", "label_inconsistency_rev_dir", "sampled_behaviour_unqualified"]
     if ti_rounded or td_rounded:
         warnings.append("time_rounded_to_milliseconds")
     return dict(
         block="PIDFF", structure="mixed", qualification=QUALIFICATION, readyToLoad=False, source=PIDFF_SOURCE,
         parameters=dict(
-            kp=abs(kp), ti=dict(seconds=ti, iec=ti_literal), td=dict(seconds=td, iec=td_literal),
+            kp=abs(kp), ti=ti_value, td=td_value,
             kd=kd, rev_dir=kp < 0, mix_par=False, pv_dev=False),
         neutral=dict(ovs_att=0.0, dband=0.0, ff_equal_bounds="ff_sup = ff_inf", outbias=0.0, en_rcpy=False),
         toDetermine=["pv_inf", "pv_sup", "out_inf", "out_sup", "out_min", "out_max", "outrate", "aw_type", "bump", "execution period dt"],

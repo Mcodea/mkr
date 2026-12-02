@@ -141,10 +141,6 @@ try
     Require(Math.Abs(fit.Gain + 3) < 1e-5 && fit.TauSeconds is { } firstTau && Math.Abs(firstTau - 4) < 1e-5 &&
         Math.Abs(fit.DelaySeconds - 2.5) < 1e-5 && fit.Validation.Rmse < 1e-6,
         "Analytic FOPDT parameters and holdout prediction agree through the process boundary.");
-    var guided = await engine.RecommendTuningAsync(ModelFamily.FOPDT, fit, DesignObjectives.Balanced, null, default);
-    Require(guided.IsRecommended && guided.Recommendation is { Controller: { Structure: "PI", Kp: < 0, TiSeconds: > 0 } } &&
-            guided.Recommendation.WorstPeakSensitivity <= 1.7 + 1e-9 && guided.Qualification == "model_based_unqualified",
-        "Guided tuning through the process boundary: a signed, bounded, unqualified PI for the balanced objective.");
     var comparison = await engine.CompareAsync(new(training, columns), new(validation, columns),
         0.01, 0.01, 1, 1, default);
     Require(Math.Abs(comparison.Candidates["FOPDT"].ValidationRmse - fit.Validation.Rmse) < 1e-9 &&
@@ -157,6 +153,10 @@ try
         "Exact first-order trials keep the lowest order without a holdout test.");
     var study = new IdentificationStudy(Guid.NewGuid(), training.Summary.Id, validation.Summary.Id, columns, columns,
         "%", "bar", 0.01, 0.01, DateTimeOffset.UtcNow, fitVersion, fit, Comparison: comparison);
+    var guided = await engine.RecommendTuningAsync(study, DesignObjectives.Balanced, null, default, controllerPeriodSeconds: 0.125);
+    Require(guided.SamplePeriodSeconds == 0.125 && guided.IsRecommended && guided.Recommendation is { Controller: { Structure: "PI", Kp: < 0, TiSeconds: > 0 } } &&
+            guided.Recommendation.WorstPeakSensitivity <= 1.7 + 1e-9 && guided.Qualification == "model_based_unqualified",
+        "Guided tuning through the process boundary: a signed, bounded, unqualified PI for the balanced objective.");
     restored.SaveStudy(project.Id, study);
     Throws<InvalidDataException>(() => restored.SaveStudy(Guid.NewGuid(), study with { Id = Guid.NewGuid() }));
     using (var v3 = new SqliteConnection(new SqliteConnectionStringBuilder
@@ -796,6 +796,10 @@ try
             negative.Conversion.Parameters is { Kp: 1.5, RevDir: true, MixPar: false, PvDev: false, Kd: 4.0 } &&
             negative.Conversion.Parameters.Ti.Iec == "T#12500ms" && negative.Conversion.Parameters.Td.Iec == "T#2000ms",
             "A negative Kp becomes |kp| with rev_dir = 1, and the times become IEC TIME literals.");
+        var precise = await engine.ConvertToPidffAsync(1.23456789, 12345.678, 0, null, default);
+        var sheet = precise.Conversion!.Describe("SIMC", "%", "bar");
+        Require(sheet.Contains($"ti = T#12345678ms  ({12345.678} s)") && sheet.Contains($"kp = {1.23456789} %/bar"),
+            "The seconds printed beside the IEC literal retain every millisecond and the copied gain retains its precision.");
         var positive = await engine.ConvertToPidffAsync(0.9, 6, 0, null, default);
         Require(positive.Conversion is { Parameters: { Kp: 0.9, RevDir: false, Kd: null } }, "A positive Kp gives rev_dir = 0 and no derivative.");
         var text = positive.Conversion!.Describe("SIMC", "%", "bar");
@@ -856,6 +860,19 @@ try
                 ("PidPrototype", () => mutated.SimulatePidPrototypeAsync(fit, prototypePi, scenario, default)),
                 ("OpenLoop", () => mutated.SimulateOpenLoopAsync(persisted.Result, new OpenLoopScenario(1, 8, 4, 1, -2, 2, 1), default)),
             };
+            try
+            {
+                foreach (var defect in new[] { "wrong_direction", "missing_direction", "wrong_gain" })
+                {
+                    Environment.SetEnvironmentVariable("MKR_FAKE_PIDFF", defect);
+                    foreach (var requestedGain in new[] { -1.5, 1.5 })
+                        await ThrowsAsync<InvalidDataException>(() => mutated.ConvertToPidffAsync(requestedGain, 12.5, 2, 0.5, default));
+                }
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("MKR_FAKE_PIDFF", null);
+            }
             var surprises = new SortedDictionary<string, string>();
             int violations = 0, harmless = 0;
             foreach (var (name, call) in calls)
@@ -926,11 +943,13 @@ try
         Require(derivative is { Converted: false, Reason: "conversion_derivative_undocumented" } && derivative.RefusalText.Length > 10,
             "PID_INT refuses a derivative action: its equation is not in the manual.");
         var compact = await engine.ConvertToBlockAsync("PID_Compact", new Dictionary<string, object>
-            { ["version"] = "V3.0", ["kp"] = -0.5, ["tiSeconds"] = 15.0, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 2.0,
+            { ["version"] = "V3.0", ["kp"] = -0.5, ["tiSeconds"] = 15.123456789, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 2.0,
               ["cpuFamily"] = "S7-1500", ["firmware"] = "3.1" }, default);
         Require(compact.Settings is { Block: "PID_Compact", ReadyToLoad: false } && compact.Settings.Parameters["Gain"].GetDouble() == 1.0 &&
             compact.Settings.Parameters["InvertControl"].GetBoolean() && compact.Settings.Parameters["DeadZone"].GetDouble() == 0.0,
             "PID_Compact: negative Kp gives InvertControl with a positive Gain, the V3 dead zone is 0.");
+        Require(compact.Settings!.Describe("SIMC").Split(Environment.NewLine).Contains($"Ti = {15.123456789}"),
+            "The Siemens sheet preserves the converted time when it is transcribed.");
         var incompatible = await engine.ConvertToBlockAsync("PID_Compact", new Dictionary<string, object>
             { ["version"] = "V3.0", ["kp"] = 1.0, ["tiSeconds"] = 15.0, ["tdSeconds"] = 0.0, ["outputPercentPerMvUnit"] = 1.0,
               ["cpuFamily"] = "S7-1500", ["firmware"] = "3.0" }, default);

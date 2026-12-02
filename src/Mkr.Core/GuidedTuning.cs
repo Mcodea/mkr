@@ -5,10 +5,10 @@ public sealed record TuningController(string Structure, double Kp, double TiSeco
 
 /// <summary>One tuning of the SIMC family with its worst-case robustness over the declared parameter uncertainty.</summary>
 public sealed record TuningCandidate(double ResponseSeconds, TuningController Controller, bool StableOnAllCorners, double WorstPeakSensitivity,
-    string? WorstCase = null, double? MultipleOfEffectiveDelay = null);
+    string? WorstCase = null, double? MultipleOfEffectiveDelay = null, double? SampledWorstPeakSensitivity = null);
 
 /// <summary>PI that maximises the integral gain (load-disturbance rejection) under the same sensitivity constraint on every corner.</summary>
-public sealed record OptimizedTuning(TuningController Controller, double IntegralGain, double WorstPeakSensitivity, double NominalOvershootPercent, double IntegralGainRatio);
+public sealed record OptimizedTuning(TuningController Controller, double IntegralGain, double WorstPeakSensitivity, double? NominalOvershootPercent, double IntegralGainRatio);
 
 /// <summary>PID that maximises the integral gain under the same constraint; compared with the optimal PI so that a PID is never presumed better.</summary>
 public sealed record OptimizedPidTuning(TuningController Controller, double IntegralGain, double WorstPeakSensitivity, double DerivativeToIntegralTimeRatio,

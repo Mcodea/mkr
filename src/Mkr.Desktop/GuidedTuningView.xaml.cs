@@ -11,9 +11,8 @@ namespace Mkr.Desktop;
 public partial class GuidedTuningView : UserControl, IStepView
 {
     private readonly IdentificationWorkspace _workspace;
-    private readonly string _mvUnit, _pvUnit;
-    private readonly double _noiseUpperBound;
-    private readonly Func<string, double?, CancellationToken, Task<GuidedTuning>> _recommend;
+    private readonly string _mvUnit, _pvUnit, _studyReference;
+    private readonly Func<string, double?, double?, CancellationToken, Task<GuidedTuning>> _recommend;
     private readonly CancellationTokenSource _lifetime = new();
 
     /// <summary>Raised by « Fermer »; the dialog host closes itself, the inline host has no use for the button (<see cref="ShowClose"/>).</summary>
@@ -48,36 +47,41 @@ public partial class GuidedTuningView : UserControl, IStepView
     }
 
     internal GuidedTuningView(IdentificationWorkspace workspace, IdentificationStudy model)
-        : this(workspace, model.MvUnit, model.PvUnit, model.Result.Training.Rmse,
-            Loc.T("cs.modele_k", model.Family, model.Result.Gain, model.PvUnit, model.MvUnit) +
-            (model.Result.TauSeconds is { } tau ? $" · τ = {tau:G5} s" : "") + (model.Result.SecondTauSeconds is { } fast ? $" · τ₂ = {fast:G5} s" : "") +
+        : this(workspace, Loc.T("cs.tuning_study_reference", model.Id, model.TrainingId, model.ValidationId, model.Result.AlgorithmVersion), model.MvUnit, model.PvUnit,
+            (model.Family == ModelFamily.Integrateur
+                ? Loc.T("cs.modele_pente_k_s_par", model.Result.Gain, model.PvUnit, model.MvUnit, model.Result.DelaySeconds)
+                : Loc.T("cs.modele_k", model.Family, model.Result.Gain, model.PvUnit, model.MvUnit) +
+                  (model.Result.TauSeconds is { } tau ? $" · τ = {tau:G5} s" : "") + (model.Result.SecondTauSeconds is { } fast ? $" · τ₂ = {fast:G5} s" : "")) +
             Loc.T("cs.prudent_s", model.Result.TuningDelaySeconds),
-            (objective, variation, token) => workspace.RecommendTuningAsync(model, objective, variation, token))
+            (objective, variation, period, token) => workspace.RecommendTuningAsync(model, objective, variation, token, period))
     {
     }
 
     /// <summary>From an accepted ARX / OE study (ADR 0008): the first-order equivalent of the retained (1,1) model, delay quantised to the sampling grid.</summary>
     internal GuidedTuningView(IdentificationWorkspace workspace, ArxStudy study)
-        : this(workspace, study.MvUnit, study.PvUnit, 0,
+        : this(workspace, Loc.T("cs.tuning_study_reference", study.Id, study.TrainingId, study.ValidationId, study.Result.AlgorithmVersion), study.MvUnit, study.PvUnit,
             study.Result.Selected is { FirstOrder: { } f, Nk: var nk }
                 ? Loc.T("cs.modele_arx_oe_1_1", f.Gain, study.PvUnit, study.MvUnit, f.TauSeconds, nk * study.Result.SamplePeriodSeconds, study.Result.SamplePeriodSeconds)
                 : Loc.T("cs.modele_arx_oe_sans_equivalent"),
-            (objective, variation, token) => workspace.RecommendTuningFromArxAsync(study, objective, variation, token))
+            (objective, variation, period, token) => workspace.RecommendTuningFromArxAsync(study, objective, variation, token, period))
     {
     }
 
-    private GuidedTuningView(IdentificationWorkspace workspace, string mvUnit, string pvUnit, double noiseUpperBound, string modelLine,
-        Func<string, double?, CancellationToken, Task<GuidedTuning>> recommend)
+    private GuidedTuningView(IdentificationWorkspace workspace, string studyReference, string mvUnit, string pvUnit, string modelLine,
+        Func<string, double?, double?, CancellationToken, Task<GuidedTuning>> recommend)
     {
         InitializeComponent();
         _workspace = workspace;
+        _studyReference = studyReference;
         _mvUnit = mvUnit;
         _pvUnit = pvUnit;
-        _noiseUpperBound = noiseUpperBound;
         _recommend = recommend;
         ModelLine.Text = modelLine;
         Chart.CursorTextChanged += text => CursorLine.Text = text.Length == 0 ? Loc.T("cs.survolez_un_graphique_pour_lire") : text;
         ObjectiveChanged(this, null!);
+        Objective.SelectionChanged += (_, _) => ClearResult();
+        Variation.TextChanged += (_, _) => ClearResult();
+        ControllerPeriod.TextChanged += (_, _) => ClearResult();
     }
 
     private string ObjectiveTag => (Objective.SelectedItem as ComboBoxItem)?.Tag as string ?? DesignObjectives.Balanced;
@@ -93,8 +97,21 @@ public partial class GuidedTuningView : UserControl, IStepView
         };
     }
 
+    private void ClearResult()
+    {
+        _last = null;
+        CopyButton.IsEnabled = false;
+        Verdict.Visibility = ParamPanel.Visibility = ComparePanel.Visibility = AltPanel.Visibility = Visibility.Collapsed;
+        CurveBar.Visibility = Chart.Visibility = Visibility.Collapsed;
+        ChartEmpty.Visibility = Visibility.Visible;
+        Alternatives.ItemsSource = null;
+        Result.Clear();
+        Notes.Text = CursorLine.Text = Status.Text = string.Empty;
+    }
+
     private async void Calculate(object sender, RoutedEventArgs args)
     {
+        ClearResult();
         var token = _lifetime.Token;
         double? variation = null;
         if (!string.IsNullOrWhiteSpace(Variation.Text))
@@ -106,17 +123,28 @@ public partial class GuidedTuningView : UserControl, IStepView
             }
             variation = percent;
         }
-        Compute.IsEnabled = false;
+        double? period = null;
+        if (!string.IsNullOrWhiteSpace(ControllerPeriod.Text))
+        {
+            if (!double.TryParse(ControllerPeriod.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var seconds) ||
+                !double.IsFinite(seconds) || seconds <= 0)
+            {
+                Status.Text = Loc.T("tuning.controller_period_invalid");
+                return;
+            }
+            period = seconds;
+        }
+        Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = ControllerPeriod.IsEnabled = false;
         Status.Text = Loc.T("cs.calcul_en_cours_recherche_du");
         try
         {
-            var tuning = await _recommend(ObjectiveTag, variation, token);
+            var tuning = await _recommend(ObjectiveTag, variation, period, token);
             token.ThrowIfCancellationRequested();
             Show(tuning);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { Status.Text = error.Message; }
-        finally { Compute.IsEnabled = true; }
+        finally { Compute.IsEnabled = Objective.IsEnabled = Variation.IsEnabled = ControllerPeriod.IsEnabled = true; }
     }
 
     private static string F(double value) => value.ToString("G5", CultureInfo.CurrentCulture);
@@ -131,14 +159,21 @@ public partial class GuidedTuningView : UserControl, IStepView
         var text = new StringBuilder();
         var mv = _mvUnit;
         var pv = _pvUnit;
+        text.AppendLine(VerdictText.Text);
+        text.AppendLine(_studyReference);
+        text.AppendLine(ModelLine.Text);
+        text.AppendLine(Loc.T("cs.tuning_algorithm_version", tuning.AlgorithmVersion));
         text.AppendLine(Loc.T("cs.objectif", Objective.Text));
         if (tuning.Recommendation is { } rec)
         {
+            text.AppendLine(Loc.T("tuning.controller_period_used", F(tuning.SamplePeriodSeconds)));
             var c = rec.Controller;
             text.AppendLine(Loc.T("cs.structure_forme_ideale_erreur_consigne", c.Structure));
             text.AppendLine(Loc.T("cs.kp_ti_s", F(c.Kp), mv, pv, F(c.TiSeconds)) + (c.TdSeconds > 0 ? Loc.T("cs.td_s_tf_s_filtre", F(c.TdSeconds), F(c.FilterSeconds), F(tuning.DerivativeFilterRatio ?? 0)) : ""));
             text.AppendLine(Loc.T("cs.constante_de_temps_de_boucle", F(rec.ResponseSeconds), F(tuning.EffectiveDelaySeconds)));
             text.AppendLine(Loc.T("cs.sensibilite_maximale_au_pire_cas", F(rec.WorstPeakSensitivity), F(tuning.MaximumPeakSensitivity), rec.WorstCase));
+            if (rec.SampledWorstPeakSensitivity is { } sampledPeak)
+                text.AppendLine(Loc.T("tuning.sampled_peak_detail", F(sampledPeak), F(tuning.MaximumPeakSensitivity)));
             text.AppendLine(tuning.UncertaintyQuantified
                 ? Loc.T("cs.incertitude_prise_en_compte") + (tuning.UncertaintyCoverageSigma is { } sigma ? Loc.T("cs.erreurs_types_sur_le_gain", sigma) : Loc.T("cs.aucune_erreur_type_disponible")) +
                   (tuning.ProcessVariationPercent is { } v ? Loc.T("cs.variation_du_procede_declaree", v) : ".")
@@ -158,16 +193,16 @@ public partial class GuidedTuningView : UserControl, IStepView
         {
             text.AppendLine();
             text.AppendLine(Loc.T("cs.reglage_optimise_pour_le_rejet"));
-            text.AppendLine(Loc.T("cs.kp_ti_s_ki", F(opt.Controller.Kp), mv, pv, F(opt.Controller.TiSeconds), F(opt.IntegralGain)));
+            text.AppendLine(Loc.T("cs.kp_ti_s_ki", F(opt.Controller.Kp), mv, pv, F(opt.Controller.TiSeconds), F(opt.Controller.Kp / opt.Controller.TiSeconds)));
             text.AppendLine(Loc.T("cs.gain_integral_par_rapport_au", opt.IntegralGainRatio));
-            text.AppendLine(Loc.T("cs.sensibilite_au_pire_cas_depassement", F(opt.WorstPeakSensitivity), opt.NominalOvershootPercent));
+            text.AppendLine(Loc.T("cs.sensibilite_au_pire_cas_depassement", F(opt.WorstPeakSensitivity), opt.NominalOvershootPercent is { } overshootPercent ? F3(overshootPercent) : "—"));
             text.AppendLine(Loc.T("cs.compromis_integrale_plus_vive_donc"));
         }
         if (tuning.OptimizedPid is { } pid)
         {
             text.AppendLine();
             text.AppendLine(Loc.T("cs.pid_optimise_sous_la_meme"));
-            text.AppendLine(Loc.T("cs.kp_ti_s_td_s", F(pid.Controller.Kp), mv, pv, F(pid.Controller.TiSeconds), F(pid.Controller.TdSeconds), F(pid.Controller.FilterSeconds), F(pid.IntegralGain)));
+            text.AppendLine(Loc.T("cs.kp_ti_s_td_s", F(pid.Controller.Kp), mv, pv, F(pid.Controller.TiSeconds), F(pid.Controller.TdSeconds), F(pid.Controller.FilterSeconds), F(pid.Controller.Kp / pid.Controller.TiSeconds)));
             text.AppendLine(Loc.T("cs.sensibilite_au_pire_cas", F(pid.WorstPeakSensitivity)) +
                 (pid.IntegralGainRatioToOptimalPi is { } ratio ? Loc.T("cs.gain_integral_par_rapport_au_2", ratio) : ""));
             if (pid.PidNotBetterThanPi == true)
@@ -182,16 +217,17 @@ public partial class GuidedTuningView : UserControl, IStepView
             void Line(string name, LoopPerformance? l)
             {
                 if (l is null) return;
-                text.AppendLine(Loc.T("cs.consigne_iae_depassement_etablissement_a", name, F(l.SetpointStep.Iae), F(l.SetpointStep.OvershootPercent ?? 0), F(l.SetpointStep.SettlingSeconds ?? 0), F(l.LoadDisturbanceStep.Iae), F(l.HighFrequencyGain)));
+                text.AppendLine(Loc.T("cs.consigne_iae_depassement_etablissement_a", name, F(l.SetpointStep.Iae), l.SetpointStep.OvershootPercent is { } overshoot ? F(overshoot) : "—", l.SetpointStep.SettlingSeconds is { } settling ? F(settling) : "—", F(l.LoadDisturbanceStep.Iae), F(l.HighFrequencyGain)));
                 if (l.SetpointStep.PeakMv is { } peak && l.SetpointStep.InitialMvStep is { } kick)
                     text.AppendLine(Loc.T("cs.commande_a_un_echelon_de", pv, F(kick), mv, F(peak), mv));
                 if (l.NoiseToControlGain is { } noise)
-                    text.AppendLine(Loc.T("cs.bruit_un_bruit_de_mesure", F(noise)) +
-                        (_noiseUpperBound > 0 ? Loc.T("cs.avec_erreur_d_ajustement_borne", F(_noiseUpperBound), pv, F(noise * _noiseUpperBound), mv) : ""));
+                    text.AppendLine(Loc.T("cs.tuning_white_noise_gain", F(noise), mv, pv));
             }
             Line(Loc.T("cs.recommande"), perf.Recommended);
             Line(Loc.T("cs.pi_optimise"), perf.OptimizedPi);
             Line(Loc.T("cs.pid_optimise"), perf.OptimizedPid);
+            if (new[] { perf.Recommended, perf.OptimizedPi, perf.OptimizedPid }.Any(p => p is not null && p.SetpointStep.SettlingSeconds is null))
+                text.AppendLine(Loc.T("cs.indicateur_non_disponible_la_reponse"));
         }
         if (tuning.Warnings is { Length: > 0 })
         {
@@ -369,9 +405,13 @@ public partial class GuidedTuningView : UserControl, IStepView
 
     private static string Warning(string code) => code switch
     {
+        "controller_period_assumed_equal_to_data_cadence" => Loc.T("tuning.controller_period_assumed"),
         "uncertainty_not_quantified" => Loc.T("cs.incertitude_des_parametres_non_quantifiee_2"),
         "closed_loop_slower_than_the_process" => Loc.T("cs.la_boucle_fermee_visee_est"),
         "pid_second_pole_exceeds_delay" => Loc.T("cs.second_pole_superieur_au_retard"),
+        "performance_simulation_failed_recommended" => Loc.T("tuning.performance_unavailable", Loc.T("cs.recommande")),
+        "performance_simulation_failed_optimizedPi" => Loc.T("tuning.performance_unavailable", Loc.T("cs.pi_optimise")),
+        "performance_simulation_failed_optimizedPid" => Loc.T("tuning.performance_unavailable", Loc.T("cs.pid_optimise")),
         "performance_is_nominal_without_actuator_limits" => Loc.T("cs.performances_calculees_sur_le_procede"),
         "second_pole_uncertainty_not_propagated" => Loc.T("cs.l_incertitude_du_second_pole"),
         "half_rule_second_pole_not_above_delay" => Loc.T("cs.second_pole_non_superieur_au"),

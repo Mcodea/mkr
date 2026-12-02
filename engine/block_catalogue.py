@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 
-from block_adapters import pid_compact, pid_int, pidff
+from block_adapters import pid_compact, pid_compact_versions, pid_int, pidff
 
 ADAPTERS = {"PIDFF": pidff, "PID_INT": pid_int, "PID_Compact": pid_compact}
 TARGET = ("manufacturer", "cpu", "firmware", "software", "softwareVersion", "library", "libraryVersion")
@@ -49,11 +49,32 @@ def convert(payload):
     adapter = ADAPTERS.get(payload["name"])
     if adapter is None or not result["entries"]:
         return refusal
+    target = payload["target"]
+    target_version = target.get("libraryVersion")
+    parameters = payload["parameters"]
+    if target_version and isinstance(parameters, dict) and isinstance(parameters.get("version"), str):
+        version = parameters["version"]
+        matches = (version.startswith(target_version[:-1]) if target_version.endswith(".x")
+                   else version == target_version)
+        if not matches:
+            return {**refusal, "reason": "conversion_version_mismatch"}
     try:
-        converted = adapter(payload["parameters"])
+        converted = adapter(parameters)
+        if payload["name"] == "PID_Compact" and "cpu" in target and "firmware" in target:
+            supported_versions = pid_compact_versions(target["cpu"], target["firmware"])
+            if parameters["version"] not in supported_versions:
+                return {**refusal, "reason": "conversion_hardware_incompatible"}
     except ValueError as error:
         return {**refusal, "reason": str(error)}
-    return dict(catalogueVersion=result["catalogueVersion"], converted=True, reason=None,
+    verified = any(entry["selectable"] for entry in result["entries"])
+    unknown = set(TARGET) - target.keys()
+    if not verified:
+        for entry in result["entries"]:
+            unknown.update(entry["unverifiedTargetFields"])
+        converted["warnings"] = [*converted["warnings"], "hardware_compatibility_not_verified"]
+    compatibility = dict(status="verified_target" if verified else "not_verified",
+                         unverifiedTargetFields=sorted(unknown), targetProvided=sorted(target))
+    return dict(catalogueVersion=result["catalogueVersion"], converted=True, reason=None, compatibility=compatibility,
                 parameters=converted["parameters"], conversion=converted)
 
 
