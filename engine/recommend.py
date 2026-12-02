@@ -59,24 +59,31 @@ def _simc(gain, tau1, delay, tauc, tau2=None, filter_ratio=DEFAULT_FILTER_RATIO)
     return dict(structure="PID", kp=kc * ti_ideal / ti, tiSeconds=ti_ideal, tdSeconds=td, filterSeconds=td / filter_ratio)
 
 
-def _half_widths(gain, tau1, delay, errors, variation):
-    """Half-width of the uncertainty box per parameter: the larger of +/- COVERAGE standard errors and the declared process variation."""
+def _half_widths(gain, tau1, delay, errors, variation, tau2=None):
+    """Half-width of the uncertainty box per parameter: the larger of +/- COVERAGE standard errors and the declared process variation.
+    The fourth half-width (second time constant, study F13) exists only when the standard error of the second pole is provided with a second-order model."""
     sg, st, sd = (errors["gain"], errors["tauSeconds"], errors["delaySeconds"]) if errors is not None else (0.0, 0.0, 0.0)
     fraction = 0.0 if variation is None else variation / 100.0
-    return (max(COVERAGE * sg, fraction * abs(gain)), max(COVERAGE * st, fraction * tau1), max(COVERAGE * sd, fraction * delay))
+    widths = (max(COVERAGE * sg, fraction * abs(gain)), max(COVERAGE * st, fraction * tau1), max(COVERAGE * sd, fraction * delay))
+    if tau2 is not None and errors is not None and "secondTauSeconds" in errors:
+        return widths + (max(COVERAGE * errors["secondTauSeconds"], fraction * tau2),)
+    return widths
 
 
 def _corners(gain, tau1, delay, tau2, errors, variation=None):
-    """Nominal plant plus the corners of the uncertainty box (gain, slow time constant, delay)."""
+    """Nominal plant plus the corners of the uncertainty box (gain, slow time constant, delay; and the second time constant when its standard error is provided: 16 corners, F13)."""
     plants = [("nominal", gain, tau1, delay, tau2)]
     if errors is None and variation is None:
         return plants, False
-    hg, ht, hd = _half_widths(gain, tau1, delay, errors, variation)
-    if tau1 - ht <= 0 or abs(gain) - hg <= 0:
+    widths = _half_widths(gain, tau1, delay, errors, variation, tau2)
+    hg, ht, hd = widths[:3]
+    h2 = widths[3] if len(widths) == 4 else None
+    if tau1 - ht <= 0 or abs(gain) - hg <= 0 or (h2 is not None and tau2 - h2 <= 0):
         raise ValueError("recommend_uncertainty")          # the gain sign or a positive time constant is no longer established
-    for g, t, d in itertools.product((-1, 1), repeat=3):
-        plants.append((f"gain{'+' if g > 0 else '-'},tau{'+' if t > 0 else '-'},delay{'+' if d > 0 else '-'}",
-                       gain + g * hg, tau1 + t * ht, max(delay + d * hd, 0.0), tau2))
+    for g, t, d, q in itertools.product((-1, 1), (-1, 1), (-1, 1), (-1, 1) if h2 is not None else (0,)):
+        t1 = tau1 + t * ht
+        name = f"gain{'+' if g > 0 else '-'},tau{'+' if t > 0 else '-'},delay{'+' if d > 0 else '-'}" + ("" if h2 is None else f",tau2{'+' if q > 0 else '-'}")
+        plants.append((name, gain + g * hg, t1, max(delay + d * hd, 0.0), tau2 if h2 is None else min(tau2 + q * h2, t1)))     # tau2 <= tau1 on every corner (domain of the identification)
     return plants, True
 
 
@@ -162,7 +169,8 @@ def calculate(payload):
         raise ValueError("recommend_input")
     if second is not None and not _number(second):
         raise ValueError("recommend_input")
-    if errors is not None and (not isinstance(errors, dict) or errors.keys() != {"gain", "tauSeconds", "delaySeconds"} or
+    base_keys = {"gain", "tauSeconds", "delaySeconds"}
+    if errors is not None and (not isinstance(errors, dict) or not (errors.keys() == base_keys or (family == "SOPDT" and errors.keys() == base_keys | {"secondTauSeconds"})) or
                                not all(_number(v) and v >= 0 for v in errors.values())):
         raise ValueError("recommend_input")
     if gain == 0 or tau <= 0 or delay < 0 or sample <= 0 or (second is not None and not 0 < second <= tau):
@@ -201,7 +209,7 @@ def calculate(payload):
                         ["Refaire l'identification avec un essai plus ample ou plus long pour réduire l'incertitude des paramètres."], notes)
     if not quantified:
         notes.append("uncertainty_not_quantified")
-    elif family == "SOPDT":
+    elif family == "SOPDT" and not (errors is not None and "secondTauSeconds" in errors):
         notes.append("second_pole_uncertainty_not_propagated")
 
     # Phase 1: the fastest grid point that is stable with Ms within the limit on every corner (rejecting early on the first violation).

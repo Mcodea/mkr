@@ -42,12 +42,14 @@ def inter_trial_variation(report, swapped):
     return max(values) if values else None
 
 
-def guided_payload(family, report, sample, variation, objective="balanced"):
+def guided_payload(family, report, sample, variation, objective="balanced", propagate_second=False):
     """Entrée du réglage guidé telle que l'application la construit (incertitude de profil pour l'intégrateur, erreurs-types de l'estimation sinon)."""
     errors = report.get("standardErrors")
     if family == "Integrateur" and report.get("uncertainty"):
         errors = report["uncertainty"]["equivalentStandardErrors"]
     floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
+    if family == "SOPDT" and floats is not None and propagate_second and errors.get("secondTauSeconds") is not None:
+        floats["secondTauSeconds"] = float(errors["secondTauSeconds"])                                    # F13 : incertitude du second pôle propagée (bras D1)
     if family == "Integrateur" and floats is not None:
         floats = dict(gain=floats.get("gain", 0.0), tauSeconds=0, delaySeconds=floats.get("delaySeconds", 0.0))
     return dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),
