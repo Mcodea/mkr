@@ -626,6 +626,17 @@ try
         "%", "bar", 0.01, 0.01, strict, default);
     Require(refused.Assessment is { Accepted: false } decision && decision.Reasons.Contains("validation_rmse") &&
         !refused.IsAcceptedForTuning && refused.Label.EndsWith("refusée"), "A first-order fit of a second-order holdout is refused.");
+    // F9b: with the estimate requested, the gate decision (identification quality) is unchanged; a study fit for control becomes tunable with the ESTIMATED variation, otherwise it stays refused.
+    var fitted = await gate.CalculateAsync(ModelFamily.FOPDT, trainingSecond.Summary, columns, validationSecond.Summary, columns,
+        "%", "bar", 0.01, 0.01, strict, default, estimateFitness: true);
+    Require(fitted.Assessment is { Accepted: false } && fitted.Assessment.Reasons.SequenceEqual(refused.Assessment!.Reasons), "The gate decision is not altered by the fitness estimate.");
+    if (fitted.Assessment!.Fitness is { IsFitForControl: true } fitness)
+    {
+        var fitTuning = await gate.RecommendTuningAsync(fitted, "balanced", null, default);
+        Require(fitted.IsAcceptedForTuning && fitTuning.ProcessVariationPercent is { } used && Math.Abs(used - 100 * fitness.EstimatedVariation) < 1e-6,
+            "A study fit for control is tuned with the automatically estimated variation.");
+    }
+    else Require(!fitted.IsAcceptedForTuning, "Without an established fitness the refused study cannot be tuned.");
     var reopenedRefusal = new SqliteProjectStore(legacyPath).ListStudies(project.Id).Single(item => item.Id == refused.Id).Assessment;
     Require(reopenedRefusal is { Accepted: false } r && r.Criteria == strict && r.AlgorithmVersion == refused.Assessment!.AlgorithmVersion &&
         r.Reasons.SequenceEqual(refused.Assessment.Reasons), "The refusal survives SQLite reopening.");

@@ -403,7 +403,7 @@ public partial class IdentificationView : UserControl, IStepView
             }
             var study = await _workspace.CalculateAsync(family, training, trainColumns, validation, valColumns,
                 mvUnit, pvUnit, mvTolerance, pvTolerance, criteria, token,
-                _trainingSelection?.Window, _validationSelection?.Window, accepted);
+                _trainingSelection?.Window, _validationSelection?.Window, accepted, estimateFitness: true);
             var studies = _workspace.Studies();
             StudyList.ItemsSource = studies;
             StudyList.SelectedItem = studies.First(item => item.Id == study.Id);

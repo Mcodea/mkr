@@ -165,7 +165,7 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
     public async Task<IdentificationStudy> CalculateAsync(ModelFamily family, ImportSummary training, StepColumns trainColumns,
         ImportSummary validation, StepColumns valColumns, string mvUnit, string pvUnit,
         double mvTolerance, double pvTolerance, ComparisonCriteria criteria, CancellationToken token,
-        StepWindow? trainingWindow = null, StepWindow? validationWindow = null, ModelComparison? comparison = null)
+        StepWindow? trainingWindow = null, StepWindow? validationWindow = null, ModelComparison? comparison = null, bool estimateFitness = false)
     {
         if (comparison is not null && (comparison.Selected != family.ToString() || comparison.Criteria != criteria))
             throw new InvalidOperationException(Loc.T("cs.la_famille_ou_les_criteres"));
@@ -173,7 +173,9 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         // Every study carries the validation decision; a refused study is kept for traceability but cannot be tuned.
         var (result, assessment, version) = await engine.AssessAsync(family, train, check, mvTolerance, pvTolerance, criteria, token);
         token.ThrowIfCancellationRequested();
-        assessment = await WithFitnessAsync(family, assessment, train, check, mvTolerance, pvTolerance, criteria, token);
+        // Fitness for control (F9b) is an ADDITIONAL, opt-in notion of the interactive path: the historical gate decision (identification quality) is never altered, and a caller that
+        // does not ask for it keeps the strict NC-02 behaviour (a refused model cannot be tuned).
+        if (estimateFitness) assessment = await WithFitnessAsync(family, assessment, train, check, mvTolerance, pvTolerance, criteria, token);
         var libraries = await engine.GetEngineLibrariesAsync(token);
         var study = new IdentificationStudy(Guid.NewGuid(), training.Id, validation.Id, trainColumns, valColumns,
             mvUnit, pvUnit, mvTolerance, pvTolerance, DateTimeOffset.UtcNow, version, result,
