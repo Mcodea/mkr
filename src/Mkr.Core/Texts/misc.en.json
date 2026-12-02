@@ -185,5 +185,12 @@
  "core.cmp_variation_estimee": "variation estimated automatically {0} % (validation error and gap between the two trials)",
  "core.cmp_aptitude_retenue": "Model best suited to control: {0}. Identification quality and fitness for control are two distinct notions.",
  "core.cmp_aptitude_donnees": "Fitness for control not established: insufficient data. Add other independent trials (longer step, larger amplitude, repetitions).",
- "core.cmp_aptitude_aucune": "No family is shown fit for control on these trials."
+ "core.cmp_aptitude_aucune": "No family is shown fit for control on these trials.",
+ "core.cmp_action_titre": "Recommended action:",
+ "core.cmp_action_parameter_bound": "repeat a larger (bigger command step) or longer trial: a parameter stayed at a bound",
+ "core.cmp_action_short_horizon": "extend the trial until the measurement settles: the horizon is too short",
+ "core.cmp_action_fast_pole_resolution": "sample faster or increase the amplitude: the fast dynamics is not resolved",
+ "core.cmp_action_ill_conditioned": "add a trial of different amplitude or direction: the parameters cannot be separated",
+ "core.cmp_action_inter_trial_variation_unavailable": "provide two independent trials that are each usable: the variation between trials could not be estimated",
+ "core.cmp_action_no_validation_response": "the validation trial shows no response: use a larger command step"
 }

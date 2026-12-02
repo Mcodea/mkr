@@ -36,7 +36,7 @@ public static class FamilyComparisonText
             {
                 var f = fitness[c.Name];
                 var variation = f.EstimatedVariation is { } v ? " · " + Loc.T("core.cmp_variation_estimee", (100 * v).ToString("G3", CultureInfo.CurrentCulture)) : "";
-                lines.Add($"{Loc.T("core.cmp_aptitude")} · {OrientationText.FamilyName(c.Name)} : {Loc.T("core.cmp_aptitude_" + f.State)}{variation}");
+                lines.Add($"{Loc.T("core.cmp_aptitude")} · {OrientationText.FamilyName(c.Name)} : {Loc.T("core.cmp_aptitude_" + f.State)}{variation}{Actions(f)}");
             }
             lines.Add(comparison.FitConclusion switch
             {
@@ -46,5 +46,14 @@ public static class FamilyComparisonText
             });
         }
         return lines;
+    }
+
+    /// <summary>Concrete complementary action(s) for a family whose fitness could not be established (never a raised threshold): one per blocking cause the engine named.</summary>
+    public static string Actions(FamilyFitness fitness)
+    {
+        if (fitness.State != "insufficient_data" || fitness.Reason is not { } reason) return "";
+        var causes = reason.StartsWith("blocking_estimation_warning:", StringComparison.Ordinal) ? reason["blocking_estimation_warning:".Length..].Split(',') : [reason];
+        var actions = causes.Where(c => c.Length > 0).Select(c => Loc.T("core.cmp_action_" + c)).Where(t => !t.StartsWith("core.", StringComparison.Ordinal)).Distinct().ToArray();
+        return actions.Length == 0 ? "" : " — " + Loc.T("core.cmp_action_titre") + " " + string.Join(" ; ", actions);
     }
 }

@@ -185,5 +185,12 @@
  "core.cmp_variation_estimee": "variation estimée automatiquement {0} % (erreur de validation et écart entre les deux essais)",
  "core.cmp_aptitude_retenue": "Modèle le mieux adapté à la régulation : {0}. La qualité d'identification et l'aptitude à la régulation sont deux notions distinctes.",
  "core.cmp_aptitude_donnees": "Aptitude à la régulation non établie : données insuffisantes. Complétez avec d'autres essais indépendants (palier plus long, amplitude plus grande, répétitions).",
- "core.cmp_aptitude_aucune": "Aucune famille n'est démontrée apte à la régulation sur ces essais."
+ "core.cmp_aptitude_aucune": "Aucune famille n'est démontrée apte à la régulation sur ces essais.",
+ "core.cmp_action_titre": "Action recommandée :",
+ "core.cmp_action_parameter_bound": "répétez un essai plus ample (palier de commande plus grand) ou plus long : un paramètre est resté à une borne",
+ "core.cmp_action_short_horizon": "prolongez l'essai jusqu'à la stabilisation de la mesure : l'horizon est trop court",
+ "core.cmp_action_fast_pole_resolution": "échantillonnez plus vite ou augmentez l'amplitude : la dynamique rapide n'est pas résolue",
+ "core.cmp_action_ill_conditioned": "ajoutez un essai d'amplitude ou de sens différent : les paramètres ne sont pas séparables",
+ "core.cmp_action_inter_trial_variation_unavailable": "fournissez deux essais indépendants exploitables chacun : la variation entre essais n'a pas pu être estimée",
+ "core.cmp_action_no_validation_response": "l'essai de validation ne montre aucune réponse : utilisez un palier de commande plus ample"
 }

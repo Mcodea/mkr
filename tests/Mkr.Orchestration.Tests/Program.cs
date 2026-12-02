@@ -459,6 +459,9 @@ Check("family comparison: fitness for control is shown apart from identification
     var poor = fit with { Fitness = new Dictionary<string, FamilyFitness> { ["FOPDT"] = new("insufficient_data", 0.05, null, "x") }, FitSelected = null, FitConclusion = "insufficient_data" };
     var a = string.Join("\n", FamilyComparisonText.Describe(fit, "bar", c => c));
     var b = string.Join("\n", FamilyComparisonText.Describe(poor, "bar", c => c));
+    var withCause = poor with { Fitness = new Dictionary<string, FamilyFitness> { ["FOPDT"] = new("insufficient_data", 0.05, null, "blocking_estimation_warning:parameter_bound,short_horizon") } };
+    var d = string.Join("\n", FamilyComparisonText.Describe(withCause, "bar", c => c));
+    if (!(d.Contains("Action recommandée") && d.Contains("plus ample") && d.Contains("stabilisation") && !d.Contains("core."))) return false;
     return a.Contains("Aptitude à la régulation") && a.Contains("12") && a.Contains("deux notions distinctes") && !a.Contains("saisi") && b.Contains("données insuffisantes") && b.Contains("essais indépendants") && !(a + b).Contains("core.");
 });
 
