@@ -386,7 +386,7 @@ public partial class IdentificationView : UserControl, IStepView
                         ? Loc.T("cs.modele_propose_les_deux_modeles", selected, test.MseRatio, test.Critical, test.Level)
                         : Loc.T("cs.modele_propose_ordre_le_plus", selected)
                     : Loc.T("cs.aucun_des_deux_modeles_ne"));
-                Message.Text = lines[^1];
+                if (comparison.Selected is not null) Message.Text = lines[^1];          // when both are refused the complete message is set once, after the fitness estimate (never an interim text)
                 string? fitFamily = null;
                 if (comparison.Selected is null)
                 {
