@@ -22,11 +22,15 @@ public sealed record BroidaEvidence(double Crossing28Seconds, double Crossing40S
 /// <summary>Incertitude par profil de vraisemblance (W8 v2) : intervalle de confiance à 99 % du retard et erreurs-types équivalentes pour la boîte d'incertitude du réglage.</summary>
 public sealed record IntegratorUncertainty(string Basis, double[] DelayIntervalSeconds, double GainStandardError, FitStandardErrors EquivalentStandardErrors);
 
+/// <summary>Incertitude de STRUCTURE de l'intégrateur (étude F20, D1) : meilleur ajustement et région de profil à 99 % de l'IPDT ; le réglage guidé juge aussi sur ses sommets (un intégrateur pur
+/// n'est pas distinguable d'un intégrateur avec constante de temps sur un essai court). Absent des études enregistrées avant elle (réglage alors présenté comme indicatif).</summary>
+public sealed record IntegratorStructure(string Basis, double Gain, double TauSeconds, double DelaySeconds, double GainStandardError, double[] TauIntervalSeconds, double[] DelayIntervalSeconds);
+
 public sealed record IdentificationResult(string AlgorithmVersion, double Gain, double? TauSeconds, double DelaySeconds,
     double? TauLowerSeconds, double? TauUpperSeconds, double DelayUpperSeconds, string[] Warnings,
     FitDiagnostics Training, FitDiagnostics Validation, FitStandardErrors? StandardErrors = null,
     double? SecondTauSeconds = null, BroidaEvidence? BroidaEvidence = null, double[]? DelayIntervalSeconds = null,
-    IntegratorUncertainty? Uncertainty = null)
+    IntegratorUncertainty? Uncertainty = null, IntegratorStructure? Structure = null)
 {
     /// <summary>
     /// Conservative delay for tuning: the MV step happened between the last unchanged sample and the first

@@ -52,10 +52,13 @@ def guided_payload(family, report, sample, variation, objective="balanced", prop
         floats["secondTauSeconds"] = float(errors["secondTauSeconds"])                                    # F13 : incertitude du second pôle propagée (bras D1)
     if family == "Integrateur" and floats is not None:
         floats = dict(gain=floats.get("gain", 0.0), tauSeconds=0, delaySeconds=floats.get("delaySeconds", 0.0))
-    return dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),
-                delaySeconds=float(report["delayIntervalSeconds"][1]), secondTauSeconds=float(report["secondTauSeconds"]) if family == "SOPDT" else None,
-                sampleSeconds=sample, standardErrors=floats, objective=objective, derivativeFilterRatio=None,
-                processVariationPercent=None if variation is None else 100.0 * variation, optimise=False)
+    payload = dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),
+                   delaySeconds=float(report["delayIntervalSeconds"][1]), secondTauSeconds=float(report["secondTauSeconds"]) if family == "SOPDT" else None,
+                   sampleSeconds=sample, standardErrors=floats, objective=objective, derivativeFilterRatio=None,
+                   processVariationPercent=None if variation is None else 100.0 * variation, optimise=False)
+    if family == "Integrateur" and report.get("structure"):
+        payload["structure"] = report["structure"]                          # F20 (D1) : jugement sur l'ensemble de modèles de l'intégrateur
+    return payload
 
 
 def assess(family, report, rejection, sample, objective="balanced", swapped=None, estimate_compatible=False):

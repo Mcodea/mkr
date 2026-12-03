@@ -349,6 +349,16 @@ try
     Require(reopenedThird.Family == ModelFamily.Integrateur && reopenedThird.Result.TauSeconds is null,
         "Integrating model persists without a finite time constant.");
 
+    // Study F20 (D1): the integrator is tuned on the model set published by its identification; without it (or when it cannot be computed) the engine says so and the tuning is never "robust".
+    var integratorTuning = await engine.RecommendTuningAsync(ModelFamily.Integrateur, third, true, DesignObjectives.Balanced, null, default);
+    Require(integratorTuning.Warnings is { } integratorWarnings && (third.Structure is null
+            ? integratorWarnings.Contains("integrator_structure_not_assessed") && !integratorTuning.IsRobustnessEstablished
+            : integratorWarnings.Contains("robustness_judged_on_model_set")),
+        "The integrator tuning is judged on the published model set, or says that the structure was not assessed.");
+    var integratorWithoutStructure = await engine.RecommendTuningAsync(ModelFamily.Integrateur, third with { Structure = null }, true, DesignObjectives.Balanced, null, default);
+    Require(integratorWithoutStructure.Warnings is { } legacyWarnings && legacyWarnings.Contains("integrator_structure_not_assessed") && !integratorWithoutStructure.IsRobustnessEstablished,
+        "A study recorded without model set stays tunable but is presented as indicative.");
+
     var theoreticalPid = await engine.CalculateSopdtPidAsync(second, 2, default);
     Require(theoreticalPid.Series.Kc < 0 && theoreticalPid.Ideal.Kp < 0 &&
         theoreticalPid.Series.TdSeconds == second.SecondTauSeconds &&

@@ -561,14 +561,18 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
         // often withheld (blocking warnings) and a nominal-only tuning was unsafe in 8 % of the cases (16 % at low SNR).
         if (family == ModelFamily.Integrateur && model.Uncertainty is { EquivalentStandardErrors: { } u })
             errors = new { gain = u.Gain, tauSeconds = 0.0, delaySeconds = u.DelaySeconds };
-        var payload = new
+        var payload = new Dictionary<string, object?>
         {
-            family = family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), gain = model.Gain,
-            tauSeconds = family == ModelFamily.Integrateur ? (double?)null : model.TauSeconds,
-            delaySeconds = model.TuningDelaySeconds, secondTauSeconds = family == ModelFamily.SOPDT ? model.SecondTauSeconds : null,
-            sampleSeconds = sample, standardErrors = errors, objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true,
-            modelValidation = new { accepted = modelAccepted, drift = false }      // the engine refuses to tune a model without this proof (LOT 0b, P0-4)
+            ["family"] = family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), ["gain"] = model.Gain,
+            ["tauSeconds"] = family == ModelFamily.Integrateur ? (double?)null : model.TauSeconds,
+            ["delaySeconds"] = model.TuningDelaySeconds, ["secondTauSeconds"] = family == ModelFamily.SOPDT ? model.SecondTauSeconds : null,
+            ["sampleSeconds"] = sample, ["standardErrors"] = errors, ["objective"] = objective, ["derivativeFilterRatio"] = (double?)null, ["processVariationPercent"] = processVariationPercent, ["optimise"] = true,
+            ["modelValidation"] = new { accepted = modelAccepted, drift = false }      // the engine refuses to tune a model without this proof (LOT 0b, P0-4)
         };
+        // Study F20 (D1): the integrator is also judged on the model set published with its identification; only this family accepts the key (the others refuse an unknown key).
+        if (family == ModelFamily.Integrateur && model.Structure is { } structure)
+            payload["structure"] = new { basis = structure.Basis, gain = structure.Gain, tauSeconds = structure.TauSeconds, delaySeconds = structure.DelaySeconds, gainStandardError = structure.GainStandardError,
+                                         tauIntervalSeconds = structure.TauIntervalSeconds, delayIntervalSeconds = structure.DelayIntervalSeconds };
         return await RecommendCoreAsync(payload, objective, limit, model.Gain, token).ConfigureAwait(false);
     }
 

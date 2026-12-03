@@ -97,8 +97,13 @@ def identify(payload):
         low, high, _, gain_error = profile
         uncertainty = dict(basis="profile_likelihood_99", delayIntervalSeconds=[low, high], gainStandardError=gain_error,
                            equivalentStandardErrors=dict(gain=gain_error, tauSeconds=0.0, delaySeconds=max((high - low) / 2 / 2.0, 1e-12)))
-    return dict(algorithmVersion="1.3.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
-                standardErrors=errors, uncertainty=uncertainty, delayUpperSeconds=horizon / 2, warnings=warnings,
+    # Incertitude de structure (étude F20, D1 adopté) : région de profil de l'IPDT, sur laquelle `recommend` juge aussi le réglage (l'intégrateur pur n'est pas distinguable d'un intégrateur avec inertie).
+    from integrator_structure import structure as model_set
+    structure = model_set(payload)
+    if structure is None:
+        warnings.append("structure_unavailable")
+    return dict(algorithmVersion="1.4.0", gain=gain, delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training),
+                standardErrors=errors, uncertainty=uncertainty, structure=structure, delayUpperSeconds=horizon / 2, warnings=warnings,
                 training=train_fit, validation=diagnostics(validation, gain, np.maximum(validation.times - delay, 0)))
 
 

@@ -25,7 +25,7 @@ from pi_tuning_integrator import loop_margins
 from sampled_loop import worst_peak_sensitivity
 from stability_margins import analyze
 
-VERSION = "1.2.1"   # 1.2.1 : signe du gain dans la vérification de la boucle échantillonnée (F-REC-1) ; 1.2.0 : voir docs
+VERSION = "1.3.0"   # 1.3.0 (F20, D1) : réglage de l'intégrateur jugé aussi sur l'ensemble de modèles (région de profil IPDT) lorsque `structure` est fourni ; 1.2.1 : signe du gain dans la vérification de la boucle échantillonnée (F-REC-1) ; 1.2.0 : voir docs
 # Design objectives = maximum sensitivity peak Ms accepted on every corner (Astrom & Hagglund 2006: 1.2 - 2.0 usual range).
 OBJECTIVES = {"robust": 1.4, "balanced": 1.7, "performance": 2.0}
 # Derivative filter Tf = Td / N: N between 2 and 20 is the usual range (Astrom & Hagglund 2006); 10 is the default when the user gives none.
@@ -136,7 +136,7 @@ def _is_stable(rows):
 def calculate(payload):
     required = {"family", "gain", "tauSeconds", "delaySeconds", "secondTauSeconds", "sampleSeconds", "standardErrors", "objective", "derivativeFilterRatio",
                 "processVariationPercent", "optimise"}
-    optional = {"controllerPeriodSeconds"}          # execution period of the controller block, when the user knows it (LOT 0b, P0-3c)
+    optional = {"controllerPeriodSeconds", "structure"}          # execution period of the controller block, when the user knows it (LOT 0b, P0-3c) ; structure : ensemble de modèles de l'intégrateur (F20)
     if not isinstance(payload, dict) or not required <= payload.keys() <= required | optional:
         raise ValueError("recommend_input")
     if isinstance(payload, dict) and payload.get("family") == "IntegrateurInertie":
@@ -144,6 +144,9 @@ def calculate(payload):
         return calculate_ipdt(payload)
     controller_period = payload.get("controllerPeriodSeconds")
     if controller_period is not None and (not _number(controller_period) or controller_period <= 0):
+        raise ValueError("recommend_input")
+    structure = payload.get("structure")
+    if structure is not None and (payload.get("family") != "Integrateur" or not _valid_structure(structure)):
         raise ValueError("recommend_input")
     family, gain, tau, delay, second, sample = (payload[k] for k in ("family", "gain", "tauSeconds", "delaySeconds", "secondTauSeconds", "sampleSeconds"))
     errors, objective = payload["standardErrors"], payload["objective"]
@@ -183,7 +186,7 @@ def calculate(payload):
     if controller_period is not None:
         sample = float(controller_period)
     if family == "Integrateur":
-        return _integrator(gain, delay, sample, errors, objective, limit, variation, optimise, ratio)
+        return _integrator(gain, delay, sample, errors, objective, limit, variation, optimise, ratio, structure)
     notes, tau1, tau2, theta = [] if period_note is None else [period_note], tau, None, delay
     notes.append("sampled_loop_checked_on_the_worst_of_forward_and_backward_euler_integral")
     # The plant on which robustness is JUDGED is the identified model. The half rule only serves to COMPUTE the PI from a reduced model: judging
@@ -306,12 +309,52 @@ def _refusal(family, objective, limit, reasons, actions, notes, best=None, evalu
                 alternatives=[], recommendation=None, optimized=None)
 
 
-def _integrator(slope, delay, sample, errors, objective, limit, variation=None, optimise=False, filter_ratio=DEFAULT_FILTER_RATIO):
-    """SIMC for an integrating process with dead time; corners on the slope and the delay (the only two parameters)."""
+def _valid_structure(structure):
+    keys = {"basis", "gain", "tauSeconds", "delaySeconds", "gainStandardError", "tauIntervalSeconds", "delayIntervalSeconds"}
+    if not isinstance(structure, dict) or structure.keys() != keys:
+        return False
+    scalars = all(_number(structure[k]) for k in ("gain", "tauSeconds", "delaySeconds", "gainStandardError"))
+    intervals = all(isinstance(structure[k], list) and len(structure[k]) == 2 and all(_number(x) for x in structure[k]) and structure[k][0] <= structure[k][1]
+                    for k in ("tauIntervalSeconds", "delayIntervalSeconds"))
+    return bool(scalars and intervals and structure["gain"] != 0 and structure["gainStandardError"] >= 0 and structure["tauSeconds"] > 0 and structure["tauIntervalSeconds"][0] > 0 and
+                structure["delayIntervalSeconds"][0] >= 0 and isinstance(structure["basis"], str))
+
+
+def _structure_plants(structure, variation):
+    """Sommets de l'ensemble de modèles (étude F20, D1, addendum 1) : nominal + 8 sommets (gain, tau, retard) de la région de profil IPDT à 99 %, élargie de la variation estimée v.
+    None si le gain n'est pas établi (demi-largeur relative >= 1)."""
+    v = 0.0 if variation is None else variation / 100.0
+    k, tau_hat, theta_hat = structure["gain"], structure["tauSeconds"], structure["delaySeconds"]
+    half = max(COVERAGE * structure["gainStandardError"] / abs(k), v)
+    if not half or half >= 1:
+        return None
+    tau_low, tau_high = structure["tauIntervalSeconds"][0] * (1 - v), structure["tauIntervalSeconds"][1] * (1 + v)
+    theta_low, theta_high = max(structure["delayIntervalSeconds"][0] - v * theta_hat, 0.0), structure["delayIntervalSeconds"][1] + v * theta_hat
+    return [("model_set_nominal", k, tau_hat, theta_hat, None)] + [(f"model_set_gain{'+' if g > 0 else '-'},tau{'+' if t > 0 else '-'},delay{'+' if d > 0 else '-'}", k * (1 + g * half),
+                                                                    tau_high if t > 0 else tau_low, theta_high if d > 0 else theta_low, None)
+                                                                   for g in (-1, 1) for t in (-1, 1) for d in (-1, 1)]
+
+
+def _integrator(slope, delay, sample, errors, objective, limit, variation=None, optimise=False, filter_ratio=DEFAULT_FILTER_RATIO, structure=None):
+    """SIMC for an integrating process with dead time; corners on the slope and the delay (the only two parameters).
+    `structure` (F20, D1) : région de profil de l'IPDT ; le réglage est alors jugé AUSSI sur ses sommets (stabilité exacte échantillonnée et Ms échantillonné, comme `recommend_ipdt`) :
+    l'intégrateur pur n'est pas distinguable d'un intégrateur avec constante de temps sur un essai court, et la boîte de paramètres ne mesure pas cette erreur de structure."""
     sampling_delay = sample / 2
     effective = delay + sampling_delay
     notes = ["integrating_process_simc"]
     plants = [("nominal", slope, delay)]
+    model_set = None
+    if structure is not None:
+        model_set = _structure_plants(structure, variation)
+        if model_set is None:
+            return _refusal("Integrateur", objective, limit, ["parameter_uncertainty_excludes_the_model"],
+                            ["Refaire l'identification avec un essai plus ample ou plus long pour établir la pente."], notes + ["robustness_judged_on_model_set"])
+        notes.append("robustness_judged_on_model_set")
+        if optimise:
+            optimise = False
+            notes.append("optimisation_not_available_with_structure_uncertainty")
+    else:
+        notes.append("integrator_structure_not_assessed")
     quantified = errors is not None or variation is not None
     if quantified:
         fraction = 0.0 if variation is None else variation / 100.0
@@ -325,7 +368,7 @@ def _integrator(slope, delay, sample, errors, objective, limit, variation=None, 
     else:
         notes.append("uncertainty_not_quantified")
 
-    def evaluate(tauc, stop=None):
+    def evaluate(tauc, stop=None, points=4000):
         kp, ti = 1 / (slope * (tauc + effective)), 4 * (tauc + effective)
         worst, stable = ("nominal", 0.0), True
         for name, k, d in plants:
@@ -335,13 +378,23 @@ def _integrator(slope, delay, sample, errors, objective, limit, variation=None, 
                 worst = (name, peak)
             if stop is not None and peak > stop:
                 break
+        if model_set is not None and (stop is None or (stable and worst[1] <= stop)):
+            from recommend_ipdt import _judge          # import tardif : recommend_ipdt importe ce module
+            set_stable, set_worst = _judge(dict(structure="PI", kp=kp, tiSeconds=ti, tdSeconds=0.0, filterSeconds=0.0), model_set, sample, points)
+            stable = stable and set_stable
+            if set_worst[0] > worst[1]:
+                worst = (set_worst[1], set_worst[0])
         return kp, ti, worst, stable
 
     chosen_index = None
     for index, multiple in enumerate(MULTIPLES):
         # tauc is measured from the effective delay: effective delay + tauc = (1 + multiple) * effective ... keep the SIMC definition
-        _, _, worst, stable = evaluate(multiple * effective, stop=limit)
+        _, _, worst, stable = evaluate(multiple * effective, stop=limit, points=1200)
         if stable and worst[1] <= limit:
+            if model_set is not None:                # grille de fréquences complète avant de retenir (comme `recommend_ipdt` et le banc F20)
+                _, _, worst, stable = evaluate(multiple * effective, points=4000)
+                if not (stable and worst[1] <= limit):
+                    continue
             chosen_index = index
             break
     window = range(len(MULTIPLES) - 3, len(MULTIPLES)) if chosen_index is None else range(max(0, chosen_index - 2), min(len(MULTIPLES), chosen_index + 4))
@@ -381,7 +434,7 @@ def _integrator(slope, delay, sample, errors, objective, limit, variation=None, 
         notes.append("performance_is_nominal_without_actuator_limits")
     return _plain(dict(algorithmVersion=VERSION, decision="recommended", objective=objective, maximumPeakSensitivity=limit, family="Integrateur",
                 structure="PI", recommendation=chosen, uncertaintyCoverageSigma=COVERAGE if errors is not None else None, uncertaintyQuantified=quantified,
-                processVariationPercent=variation, optimized=optimized, optimizedPid=optimized_pid, performance=performance,
+                processVariationPercent=variation, optimized=optimized, optimizedPid=optimized_pid, performance=performance, modelSetJudged=model_set is not None,
                 effectiveDelaySeconds=effective, samplePeriodSeconds=sample, alternatives=_alternatives(entries, chosen), warnings=notes,
                 qualification="model_based_unqualified",
                 references=["Skogestad 2003, doi:10.1016/S0959-1524(02)00062-8", "Astrom & Hagglund 2006, Advanced PID Control"]))

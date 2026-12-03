@@ -493,7 +493,24 @@ Check("guided tuning: robustness is established only with quantified uncertainty
     var basis = new GuidedTuning("1", "recommended", "balanced", 1.7, "SOPDT", UncertaintyQuantified: true);
     return basis.IsRobustnessEstablished && !(basis with { UncertaintyQuantified = false }).IsRobustnessEstablished &&
            !(basis with { Warnings = ["variation_estimation_failed:no_swapped_fit"] }).IsRobustnessEstablished && !(basis with { Decision = "refused" }).IsRobustnessEstablished &&
-           (basis with { Warnings = ["second_pole_uncertainty_not_propagated"] }).IsRobustnessEstablished;
+           (basis with { Warnings = ["second_pole_uncertainty_not_propagated"] }).IsRobustnessEstablished &&
+           !(basis with { Warnings = ["integrator_structure_not_assessed"] }).IsRobustnessEstablished &&         // F20: an integrator study without model set is never presented as robust
+           (basis with { Warnings = ["robustness_judged_on_model_set"] }).IsRobustnessEstablished;
+});
+
+Check("integrator structure (F20) round-trips through the study JSON and older studies deserialize without it", () =>
+{
+    var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+    var json = """{"basis":"ipdt_profile_region_99","gain":0.002,"tauSeconds":40,"delaySeconds":10,"gainStandardError":0.00005,"tauIntervalSeconds":[5,180],"delayIntervalSeconds":[4,22]}""";
+    var structure = System.Text.Json.JsonSerializer.Deserialize<IntegratorStructure>(json, options);
+    var back = System.Text.Json.JsonSerializer.Serialize(structure, options);
+    var again = System.Text.Json.JsonSerializer.Deserialize<IntegratorStructure>(back, options);
+    var training = new FitDiagnostics(10, 1, 0, 0, 10, 0.1, 0.1, 0.9, 0.1, []);
+    var result = new IdentificationResult("1.4.0", 0.002, null, 10, null, null, 20, [], training, training, Structure: structure);
+    var restored = System.Text.Json.JsonSerializer.Deserialize<IdentificationResult>(System.Text.Json.JsonSerializer.Serialize(result, options), options);
+    var legacy = System.Text.Json.JsonSerializer.Deserialize<IdentificationResult>(System.Text.Json.JsonSerializer.Serialize(result with { Structure = null }, options).Replace(",\"structure\":null", ""), options);
+    return structure is { TauSeconds: 40, GainStandardError: 0.00005 } && again is { TauIntervalSeconds: [5, 180], DelayIntervalSeconds: [4, 22] } &&
+           restored?.Structure is { Basis: "ipdt_profile_region_99" } && legacy is { Structure: null };
 });
 
 Check("orientation: the family hint contradicts only a wrong-looking choice, names the closed loop, and never selects", () =>

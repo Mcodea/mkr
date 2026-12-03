@@ -383,6 +383,9 @@ public partial class GuidedTuningView : UserControl, IStepView
         "first_order_model_pi_is_the_rule" => Loc.T("cs.modele_du_premier_ordre_le"),
         "integrating_process_simc" => Loc.T("cs.regle_simc_des_procedes_integrateurs"),
         "robustness_judged_on_box_vertices" => Loc.T("cs.robustesse_jugee_aux_sommets"),
+        "robustness_judged_on_model_set" => Loc.T("cs.robustesse_jugee_ensemble_de_modeles"),
+        "integrator_structure_not_assessed" => Loc.T("cs.structure_integrateur_non_evaluee"),
+        "optimisation_not_available_with_structure_uncertainty" => Loc.T("cs.optimisation_indisponible_structure"),
         var failed when failed.StartsWith("variation_estimation_failed:", StringComparison.Ordinal) => Loc.T("cs.variation_non_estimee", failed["variation_estimation_failed:".Length..]),
         _ => code
     };

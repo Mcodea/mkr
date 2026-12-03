@@ -788,5 +788,8 @@
  "cs.reglage_indicatif_robustesse_non_etablie": "INDICATIVE TUNING — robustness NOT established",
  "cs.variation_non_estimee": "The process variation could not be estimated from the two independent trials ({0}): this tuning is NOT presented as robust. Redo the estimation or add an independent trial.",
  "cs.gain_change_de_signe": "The fitted gain changes sign between the two independent trials: the model is not consistent across operating points; no tuning is recommended.",
- "cs.robustesse_jugee_aux_sommets": "Robustness is judged on the nominal model and the vertices of the uncertainty box; the worst case is not proven to lie at a vertex (largest interior excess observed 1.2e-4 on Ms, study F14): keep a safety margin."
+ "cs.robustesse_jugee_aux_sommets": "Robustness is judged on the nominal model and the vertices of the uncertainty box; the worst case is not proven to lie at a vertex (largest interior excess observed 1.2e-4 on Ms, study F14): keep a safety margin.",
+ "cs.robustesse_jugee_ensemble_de_modeles": "Robustness is judged on the set of models compatible with the trial (pure integrator and integrator with a time constant, 99 % profile region), study F20: on a short trial a pure integrator is not distinguishable from an integrator with lag; the tuning is therefore slower than with the identified model alone.",
+ "cs.structure_integrateur_non_evaluee": "The integrator structure (a time constant not excluded by the trial) was not assessed for this study (recorded before identification version 1.4, or not computable): the tuning is judged on the pure-integrator model only and remains INDICATIVE. Re-run the identification to assess it.",
+ "cs.optimisation_indisponible_structure": "The optimized PI/PID is not offered: its optimization only covers the integrator's parameter box, narrower than the model set on which the tuning is judged."
 }
