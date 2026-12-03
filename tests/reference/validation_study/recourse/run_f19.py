@@ -111,11 +111,33 @@ def job(args):
     return row
 
 
+def all_cases():
+    """Liste canonique et ordonnée des cas de la campagne (indépendante des cas déjà calculés : le partage en lots est donc stable à la reprise)."""
+    return [(f, L, s, i) for i in range(START, START + COUNT) for f in FAMILIES for s in SNRS for L in LENGTHS]
+
+
 def main():
+    """Options d'infrastructure (aucun effet sur la chaîne, les graines ni les critères : la graine dépend de la seule clé du cas) :
+    --shard K/N lot indépendant (cas de rang ≡ K mod N) ; --max-seconds budget de temps (arrêt propre, reprise ultérieure) ;
+    --workers processus ; --keys FICHIER recalcule exactement ces clés (contrôle de reproductibilité) ; --list-keys liste canonique."""
+    import time
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out")
     parser.add_argument("--max", type=int, default=0)
+    parser.add_argument("--shard", default="0/1")
+    parser.add_argument("--max-seconds", type=float, default=0.0)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--keys")
+    parser.add_argument("--list-keys", action="store_true")
     options = parser.parse_args()
+    cases = all_cases()
+    if options.list_keys:
+        print(json.dumps([list(c) for c in cases]))
+        return
+    if not options.out:
+        parser.error("--out requis")
+    k, n_shards = (int(x) for x in options.shard.split("/"))
+    assert 0 <= k < n_shards
     out = Path(options.out)
     done = set()
     if out.exists():
@@ -123,16 +145,24 @@ def main():
             r = json.loads(line)
             if "crash" not in r:
                 done.add((r["family"], r["length"], r["snr"], r["index"]))
-    todo = [(f, L, s, i) for i in range(START, START + COUNT) for f in FAMILIES for s in SNRS for L in LENGTHS if (f, L, s, i) not in done]
+    if options.keys:
+        wanted = {tuple(x) for x in json.loads(Path(options.keys).read_text(encoding="utf-8"))}
+        todo = [c for c in cases if c in wanted and c not in done]
+    else:
+        todo = [c for rank, c in enumerate(cases) if rank % n_shards == k and c not in done]
     if options.max:
         todo = todo[:options.max]
     print(len(todo), "cas", flush=True)
-    with mp.Pool(4) as pool, out.open("a", encoding="utf-8") as handle:
-        for n, row in enumerate(pool.imap_unordered(job, todo, chunksize=2), 1):
+    deadline = time.time() + options.max_seconds if options.max_seconds else None
+    with mp.Pool(options.workers) as pool, out.open("a", encoding="utf-8") as handle:
+        for n, row in enumerate(pool.imap_unordered(job, todo, chunksize=1), 1):
             handle.write(json.dumps(row, default=float) + "\n")
             handle.flush()
             if n % 200 == 0:
                 print(n, flush=True)
+            if deadline and time.time() > deadline:
+                print("budget de temps atteint après", n, "cas ; reprise ultérieure", flush=True)
+                break
 
 
 if __name__ == "__main__":
