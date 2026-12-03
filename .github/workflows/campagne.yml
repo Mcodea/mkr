@@ -102,39 +102,41 @@ jobs:
           SHARDS=$(python3 -c "import json;print(json.load(open('$M'))['shards'])")
           if [ ${{ matrix.shard }} -ge $SHARDS ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           COMMIT=$(python3 -c "import json;print(json.load(open('$M'))['code_commit'])")
+          echo "RUNNER=$(python3 -c "import json;print(json.load(open('$M'))['runner'])")" >> "$GITHUB_ENV"
+          echo "SHARDS=$SHARDS" >> "$GITHUB_ENV"
           SEED=ctl/$(python3 -c "import json;print(json.load(open('$M'))['seed']['file'])")
           git -C ctl worktree add --detach ../code "$COMMIT"
           [ "$(git -C code rev-parse HEAD:engine)" = "$(python3 -c "import json;print(json.load(open('$M'))['engine_tree'])")" ] || { echo "moteur différent de celui pré-enregistré"; exit 1; }
           python3 -m pip install --only-binary=:all: -r code/engine/requirements.txt
           mkdir -p work prev
           NAME=camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}
-          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=$NAME&per_page=30" --jq '[.artifacts[] | select(.expired==false)] | sort_by(.created_at) | last | .id // empty')
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
           if [ -n "$ID" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > prev/a.zip && unzip -o -q prev/a.zip -d prev; echo "reprise depuis l'artefact $ID"; else echo "aucun artefact précédent"; fi
           python3 ctl/tools/campaign/campaign.py prepare --manifest $M --code code --shard ${{ matrix.shard }} --shards $SHARDS --out work/lot.jsonl prev/lot.jsonl $SEED
       - name: Calcul — tranche 1
         if: steps.prep.outputs.skip != '1'
-        run: python3 code/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['runner'])") --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['shards'])") --max-seconds 3000 --workers $(nproc)
+        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde 1
         if: always() && steps.prep.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}', path: work/lot.jsonl, overwrite: true, if-no-files-found: ignore }
+        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t1', path: work/lot.jsonl, if-no-files-found: ignore }
       - name: Calcul — tranche 2
         if: steps.prep.outputs.skip != '1'
-        run: python3 code/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['runner'])") --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['shards'])") --max-seconds 3000 --workers $(nproc)
+        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde 2
         if: always() && steps.prep.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}', path: work/lot.jsonl, overwrite: true, if-no-files-found: ignore }
+        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t2', path: work/lot.jsonl, if-no-files-found: ignore }
       - name: Calcul — tranche 3
         if: steps.prep.outputs.skip != '1'
-        run: python3 code/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['runner'])") --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['shards'])") --max-seconds 3000 --workers $(nproc)
+        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde finale
         if: always() && steps.prep.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}', path: work/lot.jsonl, overwrite: true, if-no-files-found: ignore }
+        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t3', path: work/lot.jsonl, if-no-files-found: ignore }
 
   merge:
     needs: [plan, seedcheck, shard]
@@ -160,7 +162,7 @@ jobs:
           mkdir -p lots
           for K in $(seq 0 $((SHARDS-1))); do
             NAME=camp-${{ matrix.campaign }}-shard-$K
-            ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=$NAME&per_page=30" --jq '[.artifacts[] | select(.expired==false)] | sort_by(.created_at) | last | .id // empty')
+            ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
             if [ -n "$ID" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > lots/$K.zip && mkdir -p lots/$K && unzip -o -q lots/$K.zip -d lots/$K; else echo "lot $K : aucun artefact"; fi
           done
           ls lots
