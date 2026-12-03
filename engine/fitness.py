@@ -47,7 +47,7 @@ def guided_payload(family, report, sample, variation, objective="balanced", prop
     errors = report.get("standardErrors")
     if family == "Integrateur" and report.get("uncertainty"):
         errors = report["uncertainty"]["equivalentStandardErrors"]
-    floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
+    floats = ({k: float(errors.get(k, 0.0)) for k in ("gain", "delaySeconds")} | dict(tauSeconds=0.0) if family == "Integrateur" else {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")}) if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
     if family == "SOPDT" and floats is not None and propagate_second and errors.get("secondTauSeconds") is not None:
         floats["secondTauSeconds"] = float(errors["secondTauSeconds"])                                    # F13 : incertitude du second pôle propagée (bras D1)
     if family == "Integrateur" and floats is not None:

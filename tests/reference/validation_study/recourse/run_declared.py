@@ -49,9 +49,10 @@ def tune(report, family, ts, variation):
     errors = report.get("standardErrors")
     if family == "Integrateur" and report.get("uncertainty"):
         errors = report["uncertainty"]["equivalentStandardErrors"]
-    floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
-    if family == "Integrateur" and floats is not None:
-        floats = dict(gain=floats.get("gain", 0.0), tauSeconds=0, delaySeconds=floats.get("delaySeconds", 0.0))
+    if family == "Integrateur" and errors:           # l'intégrateur publie (gain, retard) : l'erreur de la constante de temps est nulle par construction (erratum-harnais-integrateur.md)
+        floats = dict(gain=float(errors.get("gain", 0.0)), tauSeconds=0, delaySeconds=float(errors.get("delaySeconds", 0.0)))
+    else:
+        floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
     payload = dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]),
                    delaySeconds=float(report["delayIntervalSeconds"][1]), secondTauSeconds=float(report["secondTauSeconds"]) if family == "SOPDT" else None,
                    sampleSeconds=ts, standardErrors=floats, objective="balanced", derivativeFilterRatio=None,

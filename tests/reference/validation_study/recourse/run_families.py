@@ -38,7 +38,7 @@ MV_TOL = 1e-3 * AMPLITUDE
 
 def tune(report, family, ts):
     errors = report.get("standardErrors")
-    floats = {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")} if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
+    floats = ({k: float(errors.get(k, 0.0)) for k in ("gain", "delaySeconds")} | dict(tauSeconds=0.0) if family == "Integrateur" else {k: float(errors[k]) for k in ("gain", "tauSeconds", "delaySeconds")}) if errors else None        # les trois erreurs-types attendues par le réglage (celle du second pôle, publiée par SOPDT, est ignorée comme dans l'application)
     payload = dict(family=family, gain=float(report["gain"]), tauSeconds=None if family == "Integrateur" else float(report["tauSeconds"]), delaySeconds=float(report["delayIntervalSeconds"][1]),
                    secondTauSeconds=float(report["secondTauSeconds"]) if family == "SOPDT" else None, sampleSeconds=ts, standardErrors=floats, objective="balanced",
                    derivativeFilterRatio=None, processVariationPercent=None, optimise=False)

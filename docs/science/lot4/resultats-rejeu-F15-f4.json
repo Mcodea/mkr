@@ -1,0 +1,37 @@
+{
+ "generated": 900,
+ "crashes": 0,
+ "duplicates": 0,
+ "identification_errors": 145,
+ "outcomes": {
+  "abstained": 755
+ },
+ "N1_inept": {
+  "k": 0,
+  "n": 0,
+  "rate": null,
+  "ci": null
+ },
+ "N2_0.10-0.23": {
+  "cases": 259,
+  "recommended": 0,
+  "refused_or_abstained": 259,
+  "inept": 0
+ },
+ "N2_0.23-0.37": {
+  "cases": 274,
+  "recommended": 0,
+  "refused_or_abstained": 274,
+  "inept": 0
+ },
+ "N2_0.37-0.50": {
+  "cases": 222,
+  "recommended": 0,
+  "refused_or_abstained": 222,
+  "inept": 0
+ },
+ "inept_detail": [],
+ "verdict": {
+  "N1": false
+ }
+}

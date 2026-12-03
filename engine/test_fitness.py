@@ -76,6 +76,13 @@ class Fitness(unittest.TestCase):
         self.assertFalse(fitness.sign_inconsistent(base, report(0.3, gain=1.5)))
         self.assertFalse(fitness.sign_inconsistent(dict(gain=None), flipped))
 
+    def test_integrator_standard_errors_have_no_time_constant_and_never_crash_the_payload(self):
+        """Défaut du banc/du moteur d'étude (erratum-harnais-integrateur.md) : l'intégrateur publie (gain, retard) ; exiger tauSeconds levait KeyError (et, dans `assess`, un faux « tuning_unavailable »)."""
+        rep = dict(report(0.3), tauSeconds=None, secondTauSeconds=None, standardErrors=dict(gain=0.001, delaySeconds=0.3))
+        payload = fitness.guided_payload("Integrateur", rep, 1.0, 0.1)
+        self.assertEqual(payload["standardErrors"], dict(gain=0.001, tauSeconds=0.0, delaySeconds=0.3))
+        self.assertIsNone(payload["tauSeconds"])
+
     def test_select_keeps_the_simplest_usable_family(self):
         reports = dict(FOPDT=report(0.5), SOPDT=report(0.4))
         out = fitness.select(["FOPDT", "SOPDT"], reports, dict(FOPDT=dict(state="fit_for_control"), SOPDT=dict(state="insufficient_data")))
