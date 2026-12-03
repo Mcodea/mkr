@@ -1,0 +1,476 @@
+{
+ "cases": 3200,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 2840,
+ "unanalysable_identification_error": 360,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true}"
+ ],
+ "R1": {
+  "k": 47,
+  "n": 2715,
+  "rate": 0.01731123388581952,
+  "ci": [
+   0.012746662361943493,
+   0.022954410773783806
+  ]
+ },
+ "R1_verdict": false,
+ "R1_selected_counts": {
+  "Integrateur": 2579,
+  "IntegrateurInertie": 136
+ },
+ "R2_all_recommendations": {
+  "k": 47,
+  "n": 2715,
+  "rate": 0.01731123388581952,
+  "ci": [
+   0.012746662361943493,
+   0.022954410773783806
+  ]
+ },
+ "R1_A1_reference": {
+  "k": 21,
+  "n": 2455,
+  "rate": 0.008553971486761711,
+  "ci": [
+   0.005302616957798879,
+   0.013046077091945706
+  ]
+ },
+ "R3_V_inept_not_A1": [
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81007,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81009,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81011,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81013,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81030,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81032,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 50,
+   "index": 81033,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81051,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 50,
+   "index": 81051,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 50,
+   "index": 81051,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81055,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81059,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 50,
+   "index": 81062,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 50,
+   "index": 81073,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81073,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81087,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 50,
+   "index": 81089,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81091,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 50,
+   "index": 81109,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81112,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81118,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81130,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 50,
+   "index": 81155,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 50,
+   "index": 81172,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 3,
+   "snr": 20,
+   "index": 81175,
+   "selected": "Integrateur"
+  },
+  {
+   "family": "I2",
+   "length": 2,
+   "snr": 20,
+   "index": 81176,
+   "selected": "Integrateur"
+  }
+ ],
+ "R4_strata": {
+  "family": {
+   "I1": {
+    "cases": 1432,
+    "V_recommended": 1421,
+    "V_inept": 2,
+    "V_refused": 1,
+    "V_abstained": 10,
+    "A1_recommended": 1414,
+    "A1_inept": 2,
+    "A1_refused": 0
+   },
+   "I2": {
+    "cases": 1408,
+    "V_recommended": 1294,
+    "V_inept": 45,
+    "V_refused": 14,
+    "V_abstained": 100,
+    "A1_recommended": 1041,
+    "A1_inept": 19,
+    "A1_refused": 0
+   }
+  },
+  "snr": {
+   "20": {
+    "cases": 1384,
+    "V_recommended": 1349,
+    "V_inept": 35,
+    "V_refused": 5,
+    "V_abstained": 30,
+    "A1_recommended": 1274,
+    "A1_inept": 18,
+    "A1_refused": 0
+   },
+   "50": {
+    "cases": 1456,
+    "V_recommended": 1366,
+    "V_inept": 12,
+    "V_refused": 10,
+    "V_abstained": 80,
+    "A1_recommended": 1181,
+    "A1_inept": 3,
+    "A1_refused": 0
+   }
+  },
+  "length": {
+   "2": {
+    "cases": 711,
+    "V_recommended": 645,
+    "V_inept": 33,
+    "V_refused": 2,
+    "V_abstained": 64,
+    "A1_recommended": 575,
+    "A1_inept": 18,
+    "A1_refused": 0
+   },
+   "3": {
+    "cases": 699,
+    "V_recommended": 658,
+    "V_inept": 13,
+    "V_refused": 1,
+    "V_abstained": 40,
+    "A1_recommended": 582,
+    "A1_inept": 2,
+    "A1_refused": 0
+   },
+   "5": {
+    "cases": 705,
+    "V_recommended": 692,
+    "V_inept": 0,
+    "V_refused": 7,
+    "V_abstained": 6,
+    "A1_recommended": 628,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "8": {
+    "cases": 725,
+    "V_recommended": 720,
+    "V_inept": 1,
+    "V_refused": 5,
+    "V_abstained": 0,
+    "A1_recommended": 670,
+    "A1_inept": 1,
+    "A1_refused": 0
+   }
+  },
+  "family_length_snr": {
+   "I1/L2/SNR20": {
+    "cases": 173,
+    "V_recommended": 170,
+    "V_inept": 0,
+    "V_refused": 1,
+    "V_abstained": 2,
+    "A1_recommended": 169,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L2/SNR50": {
+    "cases": 187,
+    "V_recommended": 183,
+    "V_inept": 0,
+    "V_refused": 0,
+    "V_abstained": 4,
+    "A1_recommended": 182,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L3/SNR20": {
+    "cases": 164,
+    "V_recommended": 162,
+    "V_inept": 1,
+    "V_refused": 0,
+    "V_abstained": 2,
+    "A1_recommended": 162,
+    "A1_inept": 1,
+    "A1_refused": 0
+   },
+   "I1/L3/SNR50": {
+    "cases": 187,
+    "V_recommended": 186,
+    "V_inept": 0,
+    "V_refused": 0,
+    "V_abstained": 1,
+    "A1_recommended": 186,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L5/SNR20": {
+    "cases": 177,
+    "V_recommended": 176,
+    "V_inept": 0,
+    "V_refused": 0,
+    "V_abstained": 1,
+    "A1_recommended": 174,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L5/SNR50": {
+    "cases": 178,
+    "V_recommended": 178,
+    "V_inept": 0,
+    "V_refused": 0,
+    "V_abstained": 0,
+    "A1_recommended": 177,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L8/SNR20": {
+    "cases": 180,
+    "V_recommended": 180,
+    "V_inept": 0,
+    "V_refused": 0,
+    "V_abstained": 0,
+    "A1_recommended": 178,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I1/L8/SNR50": {
+    "cases": 186,
+    "V_recommended": 186,
+    "V_inept": 1,
+    "V_refused": 0,
+    "V_abstained": 0,
+    "A1_recommended": 186,
+    "A1_inept": 1,
+    "A1_refused": 0
+   },
+   "I2/L2/SNR20": {
+    "cases": 172,
+    "V_recommended": 154,
+    "V_inept": 27,
+    "V_refused": 1,
+    "V_abstained": 17,
+    "A1_recommended": 133,
+    "A1_inept": 16,
+    "A1_refused": 0
+   },
+   "I2/L2/SNR50": {
+    "cases": 179,
+    "V_recommended": 138,
+    "V_inept": 6,
+    "V_refused": 0,
+    "V_abstained": 41,
+    "A1_recommended": 91,
+    "A1_inept": 2,
+    "A1_refused": 0
+   },
+   "I2/L3/SNR20": {
+    "cases": 168,
+    "V_recommended": 162,
+    "V_inept": 7,
+    "V_refused": 0,
+    "V_abstained": 6,
+    "A1_recommended": 139,
+    "A1_inept": 1,
+    "A1_refused": 0
+   },
+   "I2/L3/SNR50": {
+    "cases": 180,
+    "V_recommended": 148,
+    "V_inept": 5,
+    "V_refused": 1,
+    "V_abstained": 31,
+    "A1_recommended": 95,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I2/L5/SNR20": {
+    "cases": 171,
+    "V_recommended": 167,
+    "V_inept": 0,
+    "V_refused": 2,
+    "V_abstained": 2,
+    "A1_recommended": 151,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I2/L5/SNR50": {
+    "cases": 179,
+    "V_recommended": 171,
+    "V_inept": 0,
+    "V_refused": 5,
+    "V_abstained": 3,
+    "A1_recommended": 126,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I2/L8/SNR20": {
+    "cases": 179,
+    "V_recommended": 178,
+    "V_inept": 0,
+    "V_refused": 1,
+    "V_abstained": 0,
+    "A1_recommended": 168,
+    "A1_inept": 0,
+    "A1_refused": 0
+   },
+   "I2/L8/SNR50": {
+    "cases": 180,
+    "V_recommended": 176,
+    "V_inept": 0,
+    "V_refused": 4,
+    "V_abstained": 0,
+    "A1_recommended": 138,
+    "A1_inept": 0,
+    "A1_refused": 0
+   }
+  }
+ }
+}
