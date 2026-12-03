@@ -83,6 +83,19 @@ class Fitness(unittest.TestCase):
         self.assertEqual(payload["standardErrors"], dict(gain=0.001, tauSeconds=0.0, delaySeconds=0.3))
         self.assertIsNone(payload["tauSeconds"])
 
+    def test_ipdt_without_standard_errors_never_receives_the_estimated_variation(self):
+        # erratum F19 : la variation estimée ne remplace pas l'incertitude de paramètres absente de l'IPDT (politique W8-IPDT)
+        bare = dict(report(0.3), standardErrors=None)
+        compatible = fitness.assess("IntegrateurInertie", bare, [], 1.0, swapped=report(0.3, gain=2.02), estimate_compatible=True)
+        self.assertEqual((compatible["state"], compatible["estimatedVariation"]), ("compatible", None))
+        refused = fitness.assess("IntegrateurInertie", bare, ["validation_rmse"], 1.0, swapped=report(0.3, gain=2.02))
+        self.assertEqual((refused["state"], refused["estimatedVariation"], refused["reason"]), ("insufficient_data", None, "ipdt_requires_parameter_uncertainty"))
+        quantified = fitness.assess("IntegrateurInertie", report(0.3), [], 1.0, swapped=report(0.3, gain=2.02), estimate_compatible=True)       # avec erreurs-types : inchangé
+        self.assertEqual(quantified["state"], "compatible")
+        self.assertIsNotNone(quantified["estimatedVariation"])
+        other = fitness.assess("FOPDT", bare, [], 1.0, swapped=report(0.3, gain=2.02), estimate_compatible=True)                                      # autres familles : inchangé
+        self.assertIsNotNone(other["estimatedVariation"])
+
     def test_select_keeps_the_simplest_usable_family(self):
         reports = dict(FOPDT=report(0.5), SOPDT=report(0.4))
         out = fitness.select(["FOPDT", "SOPDT"], reports, dict(FOPDT=dict(state="fit_for_control"), SOPDT=dict(state="insufficient_data")))
