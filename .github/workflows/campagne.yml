@@ -1,8 +1,9 @@
 name: Campagne scientifique
 
-# Exécution persistante et reprenable des campagnes longues (CLAUDE.md §7). Ne touche ni à la chaîne, ni aux graines, ni aux critères pré-enregistrés :
-# elle partage la liste canonique des cas en lots indépendants, sauvegarde chaque lot en artefact, reprend sans doublon et vérifie l'exhaustivité avant toute analyse.
-# Déclenchement : push d'un manifeste docs/science/lot4/campagnes/*.json (active = true) ou workflow_dispatch ; relais automatique si la campagne est incomplète.
+# Exécution persistante, parallèle et reprenable des campagnes longues (CLAUDE.md §7 bis). Ne touche ni à la chaîne, ni aux graines, ni aux critères pré-enregistrés :
+# partage la liste canonique des cas en lots indépendants, sauvegarde chaque lot en artefact (avec sa provenance), reprend sans doublon uniquement les artefacts
+# COMPATIBLES (même code épinglé, même arbre du moteur, mêmes dépendances), vérifie l'exhaustivité avant toute analyse, relance si la campagne est incomplète.
+# Déclenchement : push d'un manifeste docs/science/lot4/campagnes/*.json (active = true) ou workflow_dispatch (campaign = nom ; attempt = tentative).
 on:
   push:
     branches: ['claude/**']
@@ -11,6 +12,9 @@ on:
       - '.github/workflows/campagne.yml'
   workflow_dispatch:
     inputs:
+      campaign:
+        description: 'Campagne (nom du manifeste) ; vide = toutes les campagnes actives'
+        default: ''
       attempt:
         description: 'Numéro de tentative (relais automatique)'
         default: '1'
@@ -23,6 +27,10 @@ permissions:
   contents: read
   actions: write
 
+defaults:
+  run:
+    shell: bash          # -e -o pipefail : aucun code de sortie masqué par un tube
+
 env:
   GH_TOKEN: ${{ github.token }}
   MAX_ATTEMPTS: '8'
@@ -30,18 +38,32 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     outputs:
       campaigns: ${{ steps.p.outputs.campaigns }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: Tests de l'infrastructure (avant toute campagne)
+        run: |
+          python3 -m pip install --only-binary=:all: numpy==2.3.5
+          python3 -m unittest tools.campaign.test_campaign
       - id: p
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, glob
-          names = [m["campaign"] for m in (json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob("docs/science/lot4/campagnes/*.json"))) if m.get("active")]
+          import json, glob, os
+          wanted = os.environ.get("WANTED", "")
+          names = []
+          for f in sorted(glob.glob("docs/science/lot4/campagnes/*.json")):
+              m = json.load(open(f, encoding="utf-8"))
+              if (wanted and m["campaign"] == wanted) or (not wanted and m.get("active")):
+                  assert 1 <= m["shards"] <= 16, "shards ∈ [1, 16]"
+                  names.append(m["campaign"])
           print("campaigns=" + json.dumps(names))
           PY
+        env:
+          WANTED: ${{ github.event.inputs.campaign }}
 
   seedcheck:
     needs: plan
@@ -57,28 +79,27 @@ jobs:
         with: { fetch-depth: 0, path: ctl }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
-      - name: Code épinglé et contrôle de la graine (recalcul d'un échantillon reproductible)
+      - name: Manifeste
         run: |
-          M=ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json
-          COMMIT=$(python3 -c "import json;print(json.load(open('$M'))['code_commit'])")
-          git -C ctl worktree add --detach ../code "$COMMIT"
-          python3 -m pip install --only-binary=:all: -r code/engine/requirements.txt
-          python3 - <<PY
-          import json, hashlib, gzip, subprocess
-          m = json.load(open("$M"))
-          assert subprocess.check_output(["git", "-C", "code", "rev-parse", "HEAD:engine"], text=True).strip() == m["engine_tree"], "moteur différent de celui de la graine"
-          raw = gzip.open("ctl/" + m["seed"]["file"], "rb").read()
-          assert hashlib.sha256(raw).hexdigest() == m["seed"]["raw_sha256"], "empreinte de la graine"
-          assert len(raw.decode().splitlines()) == m["seed"]["lines"], "effectif de la graine"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          m = json.load(open("ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json", encoding="utf-8"))
+          print("CODE_COMMIT=" + m["code_commit"]); print("CODE8=" + m["code_commit"][:8]); print("SEEDFILE=" + m["seed"]["file"])
           PY
+      - name: Code épinglé et dépendances
+        run: |
+          git -C ctl worktree add --detach ../code "$CODE_COMMIT"
+          python3 -m pip install --only-binary=:all: -r code/engine/requirements.txt
+      - name: Contrôle de la graine (empreinte, effectif, recalcul d'un échantillon reproductible)
+        run: |
           mkdir -p work
-          python3 ctl/tools/campaign/campaign.py seedcheck --manifest $M --code code --seed ctl/$(python3 -c "import json;print(json.load(open('$M'))['seed']['file'])") --work work --workers $(nproc) | tee work/seedcheck.json
+          python3 ctl/tools/campaign/campaign.py seedcheck --manifest ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json --code code --seed ctl/$SEEDFILE --work work/sc --report work/seedcheck.json --workers "$(nproc)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: camp-${{ matrix.campaign }}-seedcheck
+          name: camp-${{ matrix.campaign }}-${{ env.CODE8 }}-seedcheck
           path: work/seedcheck.json
-          overwrite: true
+          if-no-files-found: error
 
   shard:
     needs: plan
@@ -95,48 +116,73 @@ jobs:
         with: { fetch-depth: 0, path: ctl }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
-      - name: Préparation (code épinglé, moteur, reprise depuis l'artefact précédent, graine)
-        id: prep
+      - name: Manifeste
+        id: man
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          m = json.load(open("ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json", encoding="utf-8"))
+          print("CODE_COMMIT=" + m["code_commit"]); print("CODE8=" + m["code_commit"][:8]); print("SEEDFILE=" + m["seed"]["file"])
+          print("RUNNER=" + m["runner"]); print("SHARDS=%d" % m["shards"]); print("SLICE=%d" % m.get("slice_seconds", 3000)); print("RUNNER_ARGS=" + " ".join(m.get("runner_args", [])))
+          PY
+          if [ ${{ matrix.shard }} -ge "$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['shards'])")" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Préparation (code épinglé, dépendances, provenance, reprise des seuls artefacts compatibles, graine)
+        if: steps.man.outputs.skip != '1'
         run: |
           M=ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json
-          SHARDS=$(python3 -c "import json;print(json.load(open('$M'))['shards'])")
-          if [ ${{ matrix.shard }} -ge $SHARDS ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          COMMIT=$(python3 -c "import json;print(json.load(open('$M'))['code_commit'])")
-          echo "RUNNER=$(python3 -c "import json;print(json.load(open('$M'))['runner'])")" >> "$GITHUB_ENV"
-          echo "SHARDS=$SHARDS" >> "$GITHUB_ENV"
-          SEED=ctl/$(python3 -c "import json;print(json.load(open('$M'))['seed']['file'])")
-          git -C ctl worktree add --detach ../code "$COMMIT"
-          [ "$(git -C code rev-parse HEAD:engine)" = "$(python3 -c "import json;print(json.load(open('$M'))['engine_tree'])")" ] || { echo "moteur différent de celui pré-enregistré"; exit 1; }
+          git -C ctl worktree add --detach ../code "$CODE_COMMIT"
           python3 -m pip install --only-binary=:all: -r code/engine/requirements.txt
           mkdir -p work prev
-          NAME=camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}
-          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
-          if [ -n "$ID" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > prev/a.zip && unzip -o -q prev/a.zip -d prev; echo "reprise depuis l'artefact $ID"; else echo "aucun artefact précédent"; fi
-          python3 ctl/tools/campaign/campaign.py prepare --manifest $M --code code --shard ${{ matrix.shard }} --shards $SHARDS --out work/lot.jsonl prev/lot.jsonl $SEED
+          python3 ctl/tools/campaign/campaign.py provenance --manifest $M --code code --shard ${{ matrix.shard }} --shards $SHARDS --run-id ${{ github.run_id }} --attempt ${{ github.run_attempt }} --out work/provenance.json > work/provenance.log
+          NAME=camp-${{ matrix.campaign }}-$CODE8-shard-${{ matrix.shard }}
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]+\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
+          if [ -n "$ID" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > prev.zip && unzip -o -q prev.zip -d prev; echo "reprise depuis l'artefact $ID"; else echo "aucun artefact précédent"; fi
+          python3 ctl/tools/campaign/campaign.py prepare --manifest $M --code code --shard ${{ matrix.shard }} --shards $SHARDS --out work/lot.jsonl --report work/prepare.json --prev prev ctl/$SEEDFILE
       - name: Calcul — tranche 1
-        if: steps.prep.outputs.skip != '1'
-        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
+        if: steps.man.outputs.skip != '1'
+        timeout-minutes: 75
+        run: python3 "$GITHUB_WORKSPACE/code/$RUNNER" --out "$GITHUB_WORKSPACE/work/lot.jsonl" --shard ${{ matrix.shard }}/$SHARDS --max-seconds $SLICE --workers "$(nproc)" $RUNNER_ARGS
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde 1
-        if: always() && steps.prep.outputs.skip != '1'
+        if: always() && steps.man.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t1', path: work/lot.jsonl, if-no-files-found: ignore }
+        with:
+          name: camp-${{ matrix.campaign }}-${{ env.CODE8 }}-shard-${{ matrix.shard }}-t1
+          path: |
+            work/lot.jsonl
+            work/provenance.json
+            work/prepare.json
+          if-no-files-found: ignore
       - name: Calcul — tranche 2
-        if: steps.prep.outputs.skip != '1'
-        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
+        if: steps.man.outputs.skip != '1'
+        timeout-minutes: 75
+        run: python3 "$GITHUB_WORKSPACE/code/$RUNNER" --out "$GITHUB_WORKSPACE/work/lot.jsonl" --shard ${{ matrix.shard }}/$SHARDS --max-seconds $SLICE --workers "$(nproc)" $RUNNER_ARGS
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde 2
-        if: always() && steps.prep.outputs.skip != '1'
+        if: always() && steps.man.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t2', path: work/lot.jsonl, if-no-files-found: ignore }
+        with:
+          name: camp-${{ matrix.campaign }}-${{ env.CODE8 }}-shard-${{ matrix.shard }}-t2
+          path: |
+            work/lot.jsonl
+            work/provenance.json
+            work/prepare.json
+          if-no-files-found: ignore
       - name: Calcul — tranche 3
-        if: steps.prep.outputs.skip != '1'
-        run: python3 ${{ github.workspace }}/code/$RUNNER --out ${{ github.workspace }}/work/lot.jsonl --shard ${{ matrix.shard }}/$SHARDS --max-seconds 3000 --workers $(nproc)
+        if: steps.man.outputs.skip != '1'
+        timeout-minutes: 75
+        run: python3 "$GITHUB_WORKSPACE/code/$RUNNER" --out "$GITHUB_WORKSPACE/work/lot.jsonl" --shard ${{ matrix.shard }}/$SHARDS --max-seconds $SLICE --workers "$(nproc)" $RUNNER_ARGS
         working-directory: code/tests/reference/validation_study/recourse
       - name: Sauvegarde finale
-        if: always() && steps.prep.outputs.skip != '1'
+        if: always() && steps.man.outputs.skip != '1'
         uses: actions/upload-artifact@v4
-        with: { name: 'camp-${{ matrix.campaign }}-shard-${{ matrix.shard }}-t3', path: work/lot.jsonl, if-no-files-found: ignore }
+        with:
+          name: camp-${{ matrix.campaign }}-${{ env.CODE8 }}-shard-${{ matrix.shard }}-t3
+          path: |
+            work/lot.jsonl
+            work/provenance.json
+            work/prepare.json
+          if-no-files-found: ignore
 
   merge:
     needs: [plan, seedcheck, shard]
@@ -152,57 +198,70 @@ jobs:
         with: { fetch-depth: 0, path: ctl }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
-      - name: Récupération des lots (derniers artefacts de chaque lot)
+      - name: Manifeste, code épinglé, dépendances
         run: |
-          M=ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json
-          COMMIT=$(python3 -c "import json;print(json.load(open('$M'))['code_commit'])")
-          SHARDS=$(python3 -c "import json;print(json.load(open('$M'))['shards'])")
-          git -C ctl worktree add --detach ../code "$COMMIT"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          m = json.load(open("ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json", encoding="utf-8"))
+          print("CODE_COMMIT=" + m["code_commit"]); print("CODE8=" + m["code_commit"][:8]); print("SHARDS=%d" % m["shards"])
+          PY
+          git -C ctl worktree add --detach ../code "$(python3 -c "import json;print(json.load(open('ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json'))['code_commit'])")"
           python3 -m pip install --only-binary=:all: -r code/engine/requirements.txt
-          mkdir -p lots
+      - name: Récupération des lots (artefact le plus récent de chaque lot, du code épinglé uniquement)
+        run: |
+          mkdir -p lots out
           for K in $(seq 0 $((SHARDS-1))); do
-            NAME=camp-${{ matrix.campaign }}-shard-$K
-            ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
-            if [ -n "$ID" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > lots/$K.zip && mkdir -p lots/$K && unzip -o -q lots/$K.zip -d lots/$K; else echo "lot $K : aucun artefact"; fi
+            NAME=camp-${{ matrix.campaign }}-$CODE8-shard-$K
+            ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and (.name|test(\"^$NAME-t[0-9]+\$\"))) | [.created_at,.id] | @tsv" | sort | tail -1 | cut -f2)
+            if [ -n "$ID" ]; then mkdir -p lots/$K && gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > lots/$K.zip && unzip -o -q lots/$K.zip -d lots/$K && echo "lot $K : artefact $ID"; else echo "lot $K : aucun artefact"; fi
           done
-          ls lots
-      - name: Vérification d'intégrité et d'exhaustivité (préalable obligatoire à toute analyse)
+      - name: Vérification d'intégrité, d'exhaustivité et de provenance (préalable obligatoire à toute analyse)
         id: verify
         continue-on-error: true
         run: |
-          python3 ctl/tools/campaign/campaign.py verify --manifest ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json --code code --report verify.json lots/*/lot.jsonl
-      - name: Contrôle de la graine
+          python3 ctl/tools/campaign/campaign.py verify --manifest ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json --code code --report out/verify.json --min-provenances $SHARDS --provenance lots/*/provenance.json lots/*/lot.jsonl
+      - name: Contrôle de la graine (résultat du job seedcheck, même code épinglé)
         id: seed
+        continue-on-error: true
         run: |
-          gh api "repos/${{ github.repository }}/actions/artifacts?name=camp-${{ matrix.campaign }}-seedcheck&per_page=10" --jq '[.artifacts[] | select(.expired==false)] | sort_by(.created_at) | last | .id // empty' > sid
-          [ -s sid ] && gh api "repos/${{ github.repository }}/actions/artifacts/$(cat sid)/zip" > s.zip && unzip -o -q s.zip -d seedcheck && cat seedcheck/seedcheck.json || { echo "contrôle de graine introuvable"; exit 1; }
-          python3 -c "import json;d=json.load(open('seedcheck/seedcheck.json'));assert d['mismatches']==0,d"
-      - name: Analyse pré-enregistrée (uniquement si vérification et graine OK)
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --paginate --jq ".artifacts[] | select(.expired==false and .workflow_run.id==${{ github.run_id }} and .name==\"camp-${{ matrix.campaign }}-$CODE8-seedcheck\") | .id" | head -1)
+          [ -n "$ID" ] || { echo "contrôle de graine introuvable pour cette exécution"; exit 1; }
+          gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > s.zip && unzip -o -q s.zip -d seedcheck
+          cp seedcheck/seedcheck.json out/seedcheck.json
+          python3 -c "import json,sys;d=json.load(open('out/seedcheck.json'));print('graine : ok =',d['ok'],', écarts =',d['mismatches'],', contrôlés =',d['checked']);sys.exit(0 if d['ok'] else 1)"
+      - name: Analyse pré-enregistrée (uniquement si vérification ET graine réussies)
         if: steps.verify.outcome == 'success' && steps.seed.outcome == 'success'
         run: |
           M=ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json
-          cat lots/*/lot.jsonl > ${{ matrix.campaign }}.jsonl
+          cat lots/*/lot.jsonl > out/${{ matrix.campaign }}.jsonl
           CWD=$(python3 -c "import json;print(json.load(open('$M'))['analysis']['cwd'])")
           CMD=$(python3 -c "import json;print(json.load(open('$M'))['analysis']['command'])")
-          CMD=${CMD//\{rows\}/$PWD/${{ matrix.campaign }}.jsonl}; CMD=${CMD//\{out\}/$PWD/${{ matrix.campaign }}_res.json}
-          (cd code/$CWD && eval "$CMD") | tee analyse.txt
-          gzip -9 -k ${{ matrix.campaign }}.jsonl
+          CMD=${CMD//\{rows\}/$PWD/out/${{ matrix.campaign }}.jsonl}; CMD=${CMD//\{out\}/$PWD/out/${{ matrix.campaign }}_res.json}
+          (cd code/$CWD && eval "$CMD") > out/analyse.log 2>&1 || { cat out/analyse.log; exit 1; }
+          cat out/analyse.log
+          gzip -9 -k out/${{ matrix.campaign }}.jsonl
+          for K in $(seq 0 $((SHARDS-1))); do cp lots/$K/provenance.json out/provenance-$K.json; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: camp-${{ matrix.campaign }}-final
+          name: camp-${{ matrix.campaign }}-${{ env.CODE8 }}-final-run${{ github.run_id }}
           path: |
-            verify.json
-            analyse.txt
-            ${{ matrix.campaign }}_res.json
-            ${{ matrix.campaign }}.jsonl.gz
-            seedcheck/seedcheck.json
-          overwrite: true
+            out/verify.json
+            out/seedcheck.json
+            out/analyse.log
+            out/${{ matrix.campaign }}_res.json
+            out/${{ matrix.campaign }}.jsonl.gz
+            out/provenance-*.json
           if-no-files-found: ignore
       - name: Relais si la campagne est incomplète
-        if: steps.verify.outcome != 'success'
+        if: steps.verify.outcome != 'success' && steps.seed.outcome == 'success'
         run: |
           N=${{ github.event.inputs.attempt || '1' }}
           if [ "$N" -ge "$MAX_ATTEMPTS" ]; then echo "nombre maximal de tentatives atteint ($N) : intervention requise"; exit 1; fi
-          gh workflow run campagne.yml --ref "${{ github.ref_name }}" -f attempt=$((N+1))
+          gh workflow run campagne.yml --ref "${{ github.ref_name }}" -f attempt=$((N+1)) -f campaign=${{ matrix.campaign }}
           echo "relais lancé (tentative $((N+1)))"
+      - name: Statut honnête de l'exécution
+        if: always()
+        run: |
+          echo "vérification : ${{ steps.verify.outcome }} ; graine : ${{ steps.seed.outcome }}"
+          [ "${{ steps.verify.outcome }}" = success ] && [ "${{ steps.seed.outcome }}" = success ]
