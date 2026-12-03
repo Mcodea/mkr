@@ -23,3 +23,5 @@ Protocole : `protocole-rejeu-politiques-adoptees-F15.md` (+ addendum 1, avant le
 
 ## Limites
 Rejeux sur indices neufs mais mêmes plantes synthétiques, bruit blanc/AR(1) des originaux ; le moteur actuel (et non celui de l'époque) est exécuté ; « confirmé » signifie « critères d'origine inchangés sur données neuves », pas qualification. W9/W9b (comparent les politiques), règle de la moitié IPDT (indépendante, test), W1–W7 (politiques par défaut) non rejoués.
+
+**Suivi (F16, `resultats-F1-integrateurs-profil-F16.md`)** : avec l'incertitude de profil de la production, les inaptes d'intégrateurs passent de 54/1 099 à 5/1 100 (borne 1,06 %) : l'écart F1 est en grande partie un artefact de banc ; résidu non démontré ≤ 1 %.
