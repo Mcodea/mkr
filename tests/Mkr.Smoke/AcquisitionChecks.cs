@@ -248,7 +248,9 @@ internal static class AcquisitionChecks
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var target = Target(((IPEndPoint)listener.LocalEndpoint).Port, 1, 0, false);
         var samples = new List<AcquiredSample>();
-        var capture = new PlcAcquisition().CaptureAsync(target, new AcquisitionPlan(2, 100), samples.Add, null, stop.Token);
+        // 1 s period: with 100 ms a cold runner (JIT, thread pool) could make the first exchange take >= 200 ms, so the engine rightly recorded slot 2 as an "overrun" and never sent the
+        // second request the peer waits for (EndOfStreamException, intermittent CI failures). The assertions below are unchanged.
+        var capture = new PlcAcquisition().CaptureAsync(target, new AcquisitionPlan(2, 1000), samples.Add, null, stop.Token);
         using var peer = await listener.AcceptTcpClientAsync(stop.Token);
         using var stream = peer.GetStream();
         byte[] request = new byte[12];
