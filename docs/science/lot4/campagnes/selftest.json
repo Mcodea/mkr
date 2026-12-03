@@ -1,0 +1,38 @@
+{
+  "campaign": "selftest",
+  "active": true,
+  "protocol": "infrastructure : démonstration sans calcul scientifique (CLAUDE.md §7 bis)",
+  "code_commit": "92ccda5b6a9ee68489715eaa9bad4ae79946ef6c",
+  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+  "runner": "tools/campaign/selftest_runner.py",
+  "runner_args": [
+    "--delay",
+    "15"
+  ],
+  "key_fields": [
+    "index"
+  ],
+  "row_required": [
+    "P0",
+    "P1",
+    "policies"
+  ],
+  "expected_cases": 64,
+  "shards": 4,
+  "slice_seconds": 50,
+  "seed": {
+    "file": "tools/campaign/selftest-graine.jsonl",
+    "raw_sha256": "2d3e34aad58841ac8b495404e7d5f3fc26d48e389dd5fbdb32d1c530af40ec9e",
+    "lines": 16,
+    "provenance": "généré par selftest_runner.py --shard 0/4 (valeurs déterministes)"
+  },
+  "seedcheck": {
+    "seed": 1,
+    "count": 5,
+    "float_tolerance": 1e-09
+  },
+  "analysis": {
+    "cwd": "tools/campaign",
+    "command": "cp {rows} {out}"
+  }
+}
