@@ -2,7 +2,7 @@
   "campaign": "selftest",
   "active": true,
   "protocol": "infrastructure : démonstration sans calcul scientifique (CLAUDE.md §7 bis)",
-  "code_commit": "f7b593e4976f9adebac92987aff8487bec0caf77",
+  "code_commit": "836d8ba3f366b2951d4c2e131194db1afce41be3",
   "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
   "runner": "tools/campaign/selftest_runner.py",
   "runner_args": [
