@@ -1,0 +1,288 @@
+{
+ "cases": 3200,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 2876,
+ "unanalysable_identification_error": 324,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true}"
+ ],
+ "S1_D0": {
+  "k": 35,
+  "n": 2738,
+  "rate": 0.012783053323593864,
+  "ci": [
+   0.008919579639549622,
+   0.01773366954954626
+  ]
+ },
+ "S1_D0_verdict": false,
+ "S2_D0_inept_not_D0": [],
+ "S1_D1": {
+  "k": 0,
+  "n": 2737,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.001346874193573597
+  ]
+ },
+ "S1_D1_verdict": true,
+ "S2_D1_inept_not_D0": [],
+ "S1_D2": {
+  "k": 5,
+  "n": 2657,
+  "rate": 0.001881821603312006,
+  "ci": [
+   0.0006112958255606188,
+   0.004386035373948504
+  ]
+ },
+ "S1_D2_verdict": true,
+ "S2_D2_inept_not_D0": [],
+ "S3": {
+  "D1": {
+   "D0_safe_recommendations": 2704,
+   "false_refusals": 2,
+   "D0_inept": 35,
+   "D0_inept_now_refused": 0,
+   "response_ratio_median": 2.4414062499999996
+  },
+  "D2": {
+   "D0_safe_recommendations": 2704,
+   "false_refusals": 51,
+   "D0_inept": 35,
+   "D0_inept_now_refused": 30,
+   "response_ratio_median": 1.0
+  }
+ },
+ "S3_S4_strata": {
+  "family": {
+   "I1": {
+    "cases": 1444,
+    "D0_rec": 1428,
+    "D1_rec": 1426,
+    "D2_rec": 1428,
+    "D0_inept": 2,
+    "D1_inept": 0,
+    "D2_inept": 2
+   },
+   "I2": {
+    "cases": 1432,
+    "D0_rec": 1311,
+    "D1_rec": 1311,
+    "D2_rec": 1230,
+    "D0_inept": 33,
+    "D1_inept": 0,
+    "D2_inept": 3
+   }
+  },
+  "snr": {
+   "20": {
+    "cases": 1412,
+    "D0_rec": 1368,
+    "D1_rec": 1366,
+    "D2_rec": 1310,
+    "D0_inept": 27,
+    "D1_inept": 0,
+    "D2_inept": 3
+   },
+   "50": {
+    "cases": 1464,
+    "D0_rec": 1371,
+    "D1_rec": 1371,
+    "D2_rec": 1348,
+    "D0_inept": 8,
+    "D1_inept": 0,
+    "D2_inept": 2
+   }
+  },
+  "length": {
+   "2": {
+    "cases": 705,
+    "D0_rec": 643,
+    "D1_rec": 643,
+    "D2_rec": 594,
+    "D0_inept": 25,
+    "D1_inept": 0,
+    "D2_inept": 2
+   },
+   "3": {
+    "cases": 715,
+    "D0_rec": 673,
+    "D1_rec": 673,
+    "D2_rec": 649,
+    "D0_inept": 8,
+    "D1_inept": 0,
+    "D2_inept": 1
+   },
+   "5": {
+    "cases": 726,
+    "D0_rec": 707,
+    "D1_rec": 707,
+    "D2_rec": 699,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "8": {
+    "cases": 730,
+    "D0_rec": 716,
+    "D1_rec": 714,
+    "D2_rec": 716,
+    "D0_inept": 2,
+    "D1_inept": 0,
+    "D2_inept": 2
+   }
+  },
+  "family_length_snr": {
+   "I1/L2/SNR20": {
+    "cases": 168,
+    "D0_rec": 164,
+    "D1_rec": 164,
+    "D2_rec": 164,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L2/SNR50": {
+    "cases": 184,
+    "D0_rec": 184,
+    "D1_rec": 184,
+    "D2_rec": 184,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L3/SNR20": {
+    "cases": 179,
+    "D0_rec": 175,
+    "D1_rec": 175,
+    "D2_rec": 175,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L3/SNR50": {
+    "cases": 174,
+    "D0_rec": 172,
+    "D1_rec": 172,
+    "D2_rec": 172,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L5/SNR20": {
+    "cases": 181,
+    "D0_rec": 180,
+    "D1_rec": 180,
+    "D2_rec": 180,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L5/SNR50": {
+    "cases": 185,
+    "D0_rec": 182,
+    "D1_rec": 182,
+    "D2_rec": 182,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L8/SNR20": {
+    "cases": 187,
+    "D0_rec": 187,
+    "D1_rec": 185,
+    "D2_rec": 187,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I1/L8/SNR50": {
+    "cases": 186,
+    "D0_rec": 184,
+    "D1_rec": 184,
+    "D2_rec": 184,
+    "D0_inept": 2,
+    "D1_inept": 0,
+    "D2_inept": 2
+   },
+   "I2/L2/SNR20": {
+    "cases": 169,
+    "D0_rec": 152,
+    "D1_rec": 152,
+    "D2_rec": 115,
+    "D0_inept": 21,
+    "D1_inept": 0,
+    "D2_inept": 2
+   },
+   "I2/L2/SNR50": {
+    "cases": 184,
+    "D0_rec": 143,
+    "D1_rec": 143,
+    "D2_rec": 131,
+    "D0_inept": 4,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I2/L3/SNR20": {
+    "cases": 177,
+    "D0_rec": 168,
+    "D1_rec": 168,
+    "D2_rec": 152,
+    "D0_inept": 6,
+    "D1_inept": 0,
+    "D2_inept": 1
+   },
+   "I2/L3/SNR50": {
+    "cases": 185,
+    "D0_rec": 158,
+    "D1_rec": 158,
+    "D2_rec": 150,
+    "D0_inept": 2,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I2/L5/SNR20": {
+    "cases": 178,
+    "D0_rec": 172,
+    "D1_rec": 172,
+    "D2_rec": 167,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I2/L5/SNR50": {
+    "cases": 182,
+    "D0_rec": 173,
+    "D1_rec": 173,
+    "D2_rec": 170,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I2/L8/SNR20": {
+    "cases": 173,
+    "D0_rec": 170,
+    "D1_rec": 170,
+    "D2_rec": 170,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   },
+   "I2/L8/SNR50": {
+    "cases": 184,
+    "D0_rec": 175,
+    "D1_rec": 175,
+    "D2_rec": 175,
+    "D0_inept": 0,
+    "D1_inept": 0,
+    "D2_inept": 0
+   }
+  }
+ },
+ "S3_D1_refusal_reasons": {
+  "no_tuning_meets_the_objective_on_the_uncertainty_set": 2
+ }
+}
