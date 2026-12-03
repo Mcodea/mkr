@@ -59,7 +59,7 @@ class Infrastructure(unittest.TestCase):
         return out
 
     def verify(self, lots, *extra):
-        return run("verify", "--manifest", self.manifest, "--code", self.code, "--provenance", *[d / "provenance.json" for d in lots.values()], "--min-provenances", 4, "--report", self.tmp / "v.json", *extra, *[d / "lot.jsonl" for d in lots.values()])
+        return run("verify", "--manifest", self.manifest, "--code", self.code, "--provenance", *[d / "provenance.json" for d in lots.values()], "--min-provenances", 4, "--report", self.tmp / "v.json", *extra, "--rows", *[d / "lot.jsonl" for d in lots.values()])
 
     def test_complete_campaign_is_verified_and_seed_rows_are_reused_without_duplicates(self):
         lots = self.lots()

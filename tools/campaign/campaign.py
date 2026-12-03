@@ -304,7 +304,7 @@ def main():
     common = lambda s: (s.add_argument("--manifest", required=True), s.add_argument("--code", required=True))   # noqa: E731
     s = sub.add_parser("provenance"); common(s); s.add_argument("--shard", type=int, default=-1); s.add_argument("--shards", type=int, default=0); s.add_argument("--run-id", default=""); s.add_argument("--attempt", default=""); s.add_argument("--out", required=True); s.set_defaults(f=cmd_provenance)
     s = sub.add_parser("prepare"); common(s); s.add_argument("--shard", type=int, required=True); s.add_argument("--shards", type=int, required=True); s.add_argument("--out", required=True); s.add_argument("--report"); s.add_argument("--prev", nargs="*"); s.add_argument("sources", nargs="*"); s.set_defaults(f=cmd_prepare)
-    s = sub.add_parser("verify"); common(s); s.add_argument("--report"); s.add_argument("--provenance", nargs="*"); s.add_argument("--min-provenances", type=int, default=0); s.add_argument("rows", nargs="+"); s.set_defaults(f=cmd_verify)
+    s = sub.add_parser("verify"); common(s); s.add_argument("--report"); s.add_argument("--provenance", nargs="*"); s.add_argument("--min-provenances", type=int, default=0); s.add_argument("--rows", nargs="+", required=True); s.set_defaults(f=cmd_verify)
     s = sub.add_parser("seedcheck"); common(s); s.add_argument("--seed", required=True); s.add_argument("--work", required=True); s.add_argument("--workers", type=int, default=2); s.add_argument("--report"); s.set_defaults(f=cmd_seedcheck)
     s = sub.add_parser("freeze"); s.add_argument("--key-fields", default="family,length,snr,index"); s.add_argument("rows"); s.set_defaults(f=cmd_freeze)
     a = p.parse_args()

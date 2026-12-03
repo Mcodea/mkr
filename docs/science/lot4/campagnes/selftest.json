@@ -7,7 +7,7 @@
   "runner": "tools/campaign/selftest_runner.py",
   "runner_args": [
     "--delay",
-    "15"
+    "40"
   ],
   "key_fields": [
     "index"
@@ -19,7 +19,7 @@
   ],
   "expected_cases": 64,
   "shards": 4,
-  "slice_seconds": 50,
+  "slice_seconds": 40,
   "seed": {
     "file": "tools/campaign/selftest-graine.jsonl",
     "raw_sha256": "2d3e34aad58841ac8b495404e7d5f3fc26d48e389dd5fbdb32d1c530af40ec9e",

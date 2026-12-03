@@ -219,7 +219,7 @@ jobs:
         id: verify
         continue-on-error: true
         run: |
-          python3 ctl/tools/campaign/campaign.py verify --manifest ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json --code code --report out/verify.json --min-provenances $SHARDS --provenance lots/*/provenance.json lots/*/lot.jsonl
+          python3 ctl/tools/campaign/campaign.py verify --manifest ctl/docs/science/lot4/campagnes/${{ matrix.campaign }}.json --code code --report out/verify.json --min-provenances $SHARDS --provenance lots/*/provenance.json --rows lots/*/lot.jsonl
       - name: Contrôle de la graine (résultat du job seedcheck, même code épinglé)
         id: seed
         continue-on-error: true
@@ -258,7 +258,7 @@ jobs:
         run: |
           N=${{ github.event.inputs.attempt || '1' }}
           if [ "$N" -ge "$MAX_ATTEMPTS" ]; then echo "nombre maximal de tentatives atteint ($N) : intervention requise"; exit 1; fi
-          gh workflow run campagne.yml --ref "${{ github.ref_name }}" -f attempt=$((N+1)) -f campaign=${{ matrix.campaign }}
+          gh workflow run campagne.yml --repo ${{ github.repository }} --ref "${{ github.ref_name }}" -f attempt=$((N+1)) -f campaign=${{ matrix.campaign }}
           echo "relais lancé (tentative $((N+1)))"
       - name: Statut honnête de l'exécution
         if: always()
