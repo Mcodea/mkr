@@ -1,6 +1,6 @@
 {
   "campaign": "selftest",
-  "active": true,
+  "active": false,
   "protocol": "infrastructure : démonstration sans calcul scientifique (CLAUDE.md §7 bis)",
   "code_commit": "836d8ba3f366b2951d4c2e131194db1afce41be3",
   "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
