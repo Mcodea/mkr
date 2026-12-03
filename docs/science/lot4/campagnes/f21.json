@@ -1,0 +1,21 @@
+{
+  "campaign": "f21",
+  "active": true,
+  "protocol": "docs/science/lot4/protocole-confirmation-structure-F21.md",
+  "code_commit": "3c10dc1f597ea3dc17f3534eb41bc4ad3eff208b",
+  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+  "runner": "tests/reference/validation_study/recourse/run_f21.py",
+  "key_fields": ["family", "length", "snr", "index"],
+  "expected_cases": 3200,
+  "shards": 16,
+  "slice_seconds": 3000,
+  "seed": {
+    "file": "docs/science/lot4/donnees-recourse/f21-graine-locale.jsonl.gz",
+    "raw_sha256": "65123e4625980afc067c6b6428a99339e9cf5534937985a13c18e4a7f9f26b7a",
+    "gz_sha256": "3380bc7d4aa3dd1b868b4f80189470fd54b631baf5fed2bb701c99ae5a5d359f",
+    "lines": 464,
+    "provenance": "calculée dans le conteneur de développement (Python 3.13, numpy 2.3.5, scipy 1.17.0) avec le même moteur (arbre engine = engine_tree, identique à ee1969e) et les mêmes graines ; 356 cas étaient calculés au moment de la demande, 464 à l'arrêt du processus local ; reprise après redémarrage du conteneur sans doublon"
+  },
+  "seedcheck": {"seed": 21, "count": 16, "float_tolerance": 1e-6},
+  "analysis": {"cwd": "tests/reference/validation_study/recourse", "command": "python analyze_f19.py {rows} {out}"}
+}
