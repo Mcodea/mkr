@@ -135,6 +135,7 @@ def cmd_prepare(a):
         d = Path(item).resolve()
         prov = d / "provenance.json"
         if not (d / "lot.jsonl").exists():
+            rejected.append(dict(source=str(d), reason="lot.jsonl absent"))
             continue
         if not prov.exists():
             rejected.append(dict(source=str(d), reason="provenance.json absent"))
@@ -144,7 +145,10 @@ def cmd_prepare(a):
             rejected.append(dict(source=str(d), reason="provenance incompatible", fields=diff))
         else:
             sources.append(d / "lot.jsonl")
-    sources += [Path(s) for s in a.sources]                          # graine : sa compatibilité est établie par `seedcheck`, pas par provenance
+    for seed in a.seed:
+        if not Path(seed).resolve().exists():
+            raise SystemExit(f"graine introuvable : {seed}")                 # jamais ignorée en silence
+    sources += [Path(s) for s in a.seed]                             # graine : sa compatibilité est établie par `seedcheck`, pas par provenance
     seen, lines, ignored = set(), [], 0
     for source, number, row in read_rows(sources):
         if row is None or "crash" in row or any(f not in row for f in m["key_fields"]):
@@ -303,7 +307,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     common = lambda s: (s.add_argument("--manifest", required=True), s.add_argument("--code", required=True))   # noqa: E731
     s = sub.add_parser("provenance"); common(s); s.add_argument("--shard", type=int, default=-1); s.add_argument("--shards", type=int, default=0); s.add_argument("--run-id", default=""); s.add_argument("--attempt", default=""); s.add_argument("--out", required=True); s.set_defaults(f=cmd_provenance)
-    s = sub.add_parser("prepare"); common(s); s.add_argument("--shard", type=int, required=True); s.add_argument("--shards", type=int, required=True); s.add_argument("--out", required=True); s.add_argument("--report"); s.add_argument("--prev", nargs="*"); s.add_argument("sources", nargs="*"); s.set_defaults(f=cmd_prepare)
+    s = sub.add_parser("prepare"); common(s); s.add_argument("--shard", type=int, required=True); s.add_argument("--shards", type=int, required=True); s.add_argument("--out", required=True); s.add_argument("--report"); s.add_argument("--prev", nargs="*", default=[]); s.add_argument("--seed", action="append", default=[]); s.set_defaults(f=cmd_prepare)
     s = sub.add_parser("verify"); common(s); s.add_argument("--report"); s.add_argument("--provenance", nargs="*"); s.add_argument("--min-provenances", type=int, default=0); s.add_argument("--rows", nargs="+", required=True); s.set_defaults(f=cmd_verify)
     s = sub.add_parser("seedcheck"); common(s); s.add_argument("--seed", required=True); s.add_argument("--work", required=True); s.add_argument("--workers", type=int, default=2); s.add_argument("--report"); s.set_defaults(f=cmd_seedcheck)
     s = sub.add_parser("freeze"); s.add_argument("--key-fields", default="family,length,snr,index"); s.add_argument("rows"); s.set_defaults(f=cmd_freeze)

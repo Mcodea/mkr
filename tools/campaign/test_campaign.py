@@ -53,7 +53,7 @@ class Infrastructure(unittest.TestCase):
             d = self.tmp / f"lot{k}"
             d.mkdir(exist_ok=True)
             self.assertEqual(run("provenance", "--manifest", self.manifest, "--code", self.code, "--shard", k, "--shards", 4, "--out", d / "provenance.json").returncode, 0)
-            self.assertEqual(run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", k, "--shards", 4, "--out", d / "lot.jsonl", "--report", d / "prepare.json", str(self.seed)).returncode, 0)
+            self.assertEqual(run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", k, "--shards", 4, "--out", d / "lot.jsonl", "--report", d / "prepare.json", "--seed", self.seed).returncode, 0)
             subprocess.run([sys.executable, str(self.code / "selftest_runner.py"), "--out", str(d / "lot.jsonl"), "--shard", f"{k}/4", "--delay", "0"], check=True)
             out[k] = d
         return out
@@ -87,7 +87,7 @@ class Infrastructure(unittest.TestCase):
         nxt.mkdir(exist_ok=True)
         (nxt / "lot.jsonl").write_text(lot.read_text(encoding="utf-8"), encoding="utf-8")
         (nxt / "provenance.json").write_text(prov.read_text(encoding="utf-8"), encoding="utf-8")
-        r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 1, "--shards", 4, "--out", d / "resumed.jsonl", "--report", d / "p.json", "--prev", nxt)
+        r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 1, "--shards", 4, "--out", d / "resumed.jsonl", "--report", d / "p.json", "--prev", nxt, "--seed", self.seed)
         self.assertEqual(r.returncode, 0, r.stderr)
         report = json.loads((d / "p.json").read_text(encoding="utf-8"))
         self.assertEqual(report["already_acquired"], part)
@@ -95,6 +95,22 @@ class Infrastructure(unittest.TestCase):
         subprocess.run([sys.executable, str(self.code / "selftest_runner.py"), "--out", str(d / "resumed.jsonl"), "--shard", "1/4", "--delay", "0"], check=True)
         keys = [json.loads(l)["index"] for l in (d / "resumed.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual((len(keys), len(set(keys))), (16, 16))
+
+    def test_seed_and_previous_artifacts_are_combined_and_a_missing_seed_is_an_error(self):
+        d = self.tmp / "combo"
+        (d / "prev").mkdir(parents=True, exist_ok=True)
+        run("provenance", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "prev" / "provenance.json")
+        first = self.seed.read_text(encoding="utf-8").splitlines()[:3]
+        (d / "prev" / "lot.jsonl").write_text("\n".join(first) + "\n", encoding="utf-8")
+        r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "lot.jsonl", "--report", d / "p.json", "--prev", d / "prev", "--seed", self.seed)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        report = json.loads((d / "p.json").read_text(encoding="utf-8"))
+        self.assertEqual((report["already_acquired"], report["to_compute"]), (16, 0))            # la graine complète les 3 lignes de l'artefact, sans doublon
+        self.assertEqual(len((d / "lot.jsonl").read_text(encoding="utf-8").splitlines()), 16)
+        r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "x.jsonl", "--seed", d / "absente.jsonl")
+        self.assertNotEqual(r.returncode, 0)                                                      # une graine introuvable n'est jamais ignorée
+        r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "y.jsonl", "--report", d / "py.json", "--prev", d / "vide")
+        self.assertEqual(json.loads((d / "py.json").read_text(encoding="utf-8"))["rejected_sources"][0]["reason"], "lot.jsonl absent")
 
     def test_incompatible_artifact_is_rejected_never_silently_reused(self):
         d = self.tmp / "incompat"
