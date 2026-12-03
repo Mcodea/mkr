@@ -31,3 +31,6 @@ Ordre (criticité décisionnelle) : (1) W8-IPDT2, (2) F4, (3) F5, (4) F6 puis F7
 
 ## Limites
 Même synthétique et mêmes plantes que l'original ; seuls les politiques changent ; ≠ qualification industrielle. Une campagne non terminée n'est pas présentée comme réexaminée.
+
+## Addendum 1 (2026-12-03, AVANT l'exécution du bras témoin) — le rejeu mélange politiques ET évolution du moteur
+Le rejeu F15 exécute le **moteur actuel** ; les campagnes anciennes (F1, F2…) ont été mesurées sur le moteur de leur époque (avant IPDT, orientation v3, W8…). Un écart de verdict au rejeu peut donc venir de l'évolution du moteur et non des politiques : l'affirmation « seules les politiques changent » du protocole est **inexacte** pour ces campagnes. Correctif : **bras témoin** = même banc, mêmes indices décalés, moteur actuel, politiques **historiques** (`run_replay.py --policies historical`) pour toute campagne présentant un écart de verdict défavorable (F1, F2). Critère : l'effet des politiques est le contraste rejeu adopté − témoin historique, évalué par les **mêmes critères figés** ; un écart de verdict est imputé aux politiques seulement s'il apparaît entre ces deux bras ; sinon il est imputé à l'évolution du moteur et publié comme tel. Aucun seuil modifié.

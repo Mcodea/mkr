@@ -12,7 +12,7 @@ name, analyzer, original, replay = sys.argv[1:5]
 expected = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5].isdigit() else None
 rows = [json.loads(l) for l in Path(replay).read_text(encoding="utf-8").splitlines()]
 policies = {json.dumps(r.get("policies"), sort_keys=True) for r in rows}
-integrity = dict(rows=len(rows), expected=expected, complete=expected is None or len(rows) == expected, policies=sorted(policies), allAdopted=policies == {json.dumps(dict(coloredNoise="effective_dof", noiseAwareResiduals=True), sort_keys=True)})
+integrity = dict(rows=len(rows), expected=expected, complete=expected is None or len(rows) == expected, policies=sorted(policies), allAdopted=policies == {json.dumps(dict(coloredNoise="effective_dof", noiseAwareResiduals=True), sort_keys=True)}, allHistorical=policies == {json.dumps(dict(coloredNoise="white", noiseAwareResiduals=False), sort_keys=True)})
 out = ROOT / "docs" / "science" / "lot4" / f"resultats-rejeu-F15-{name}.json"
 extra = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 subprocess.run([sys.executable, str(Path(__file__).parent / analyzer), replay, str(out)] + extra, check=True, stdout=subprocess.DEVNULL)

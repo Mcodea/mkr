@@ -17,7 +17,14 @@ import validation_gate  # noqa: E402
 LITERAL_STARTS = ((r"\(23000, 150\)", 23000, "({}, 150)"), (r"start = 13000 if", 13000, "start = {} if"))
 
 
+POLICY = "adopted"                                                  # "historical" : bras témoin de l'addendum 1 du protocole F15
+
+
 def adopt_policies():
+    if POLICY == "historical":
+        fopdt.COLORED_NOISE_POLICY = "white"
+        validation_gate.NOISE_AWARE_RESIDUALS = False
+        return
     fopdt.COLORED_NOISE_POLICY = "effective_dof"
     validation_gate.NOISE_AWARE_RESIDUALS = True
     assert fopdt.COLORED_NOISE_POLICY == "effective_dof" and validation_gate.NOISE_AWARE_RESIDUALS is True
@@ -43,7 +50,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("bench")
     parser.add_argument("--offset", type=int, default=40000)
+    parser.add_argument("--policies", choices=("adopted", "historical"), default="adopted")
     options, rest = parser.parse_known_args()
+    global POLICY
+    POLICY = options.policies
     bench = load(options.bench, options.offset)
     adopt_policies()
     original = bench.job
