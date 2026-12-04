@@ -1,0 +1,24 @@
+{
+ "campaign": "f21",
+ "checked": 16,
+ "mismatches": 0,
+ "tolerance": 1e-06,
+ "problems": [],
+ "detail": [],
+ "provenance": {
+  "campaign": "f21",
+  "code_commit": "3c10dc1f597ea3dc17f3534eb41bc4ad3eff208b",
+  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+  "runner": "tests/reference/validation_study/recourse/run_f21.py",
+  "runner_sha256": "f7809e4f9a7aabdafca646219c5fa7480e10ef04b3d02b2599cf5e8388b26b92",
+  "dependencies": {
+   "numpy": "2.3.5",
+   "scipy": "1.17.0",
+   "openpyxl": "3.1.5",
+   "et-xmlfile": "2.0.0",
+   "tzdata": "2025.2"
+  },
+  "python": "3.12"
+ },
+ "ok": true
+}
