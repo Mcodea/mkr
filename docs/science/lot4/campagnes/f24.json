@@ -1,6 +1,6 @@
 {
   "campaign": "f24",
-  "active": true,
+  "active": false,
   "protocol": "docs/science/lot4/protocole-compromis-par-objectif-F24.md",
   "code_commit": "a4a98e49e5d6975425142f04708e3d223a13771d",
   "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
