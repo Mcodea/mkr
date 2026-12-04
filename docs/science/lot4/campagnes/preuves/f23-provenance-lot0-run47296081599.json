@@ -1,0 +1,20 @@
+{
+ "campaign": "f23",
+ "code_commit": "a8072c1e67f8d275bcc9dcd056eccccf93ad2083",
+ "dependencies": {
+  "et-xmlfile": "2.0.0",
+  "numpy": "2.3.5",
+  "openpyxl": "3.1.5",
+  "scipy": "1.17.0",
+  "tzdata": "2025.2"
+ },
+ "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+ "github_attempt": "1",
+ "github_run_id": "47296081599",
+ "python": "3.12",
+ "runner": "tests/reference/validation_study/recourse/run_f23.py",
+ "runner_sha256": "9202657c7e72f39f0319913e3b2c74d5b1b39afd7c30888387c2cceb1a3bc419",
+ "shard": 0,
+ "shards": 16,
+ "slice_seconds": 3000
+}
