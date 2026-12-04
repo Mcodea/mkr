@@ -19,3 +19,6 @@ Si A2 désigne `validation_residuals` comme motif dominant (> 50 % des abstentio
 
 ## Limites
 Synthétique, AR(1) 0,9 gaussien, I1/I2 ; diagnostic seulement ; ≠ qualification industrielle.
+
+## Addendum 1 (2026-12-04, avant le banc et l'exécution)
+Les motifs de rejet sont lus dans `family_comparison.compare(...)["candidates"][famille]` (`rejectionReasons`, `validationRmse`, `validationResidualLagOne`, `samples`), c'est-à-dire avec le profil de bruit automatique de la chaîne de production, **pas** par un appel de `validation_gate.reasons` sans bruit. Cas à candidat unique : `reasons(report, criteria, automatic_noise(trials))`. Critères A1–A4 inchangés. Le rejet `parameter_bound` / `short_horizon` (FOPDT) est ajouté aux motifs comptés en A2.
