@@ -1,0 +1,37 @@
+{
+ "campaign": "f26",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-abstentions-bruit-colore-F26.md",
+ "code_commit": "1599f32bd6e4c69ee04f5e19366e03f0434cc38e",
+ "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+ "runner": "tests/reference/validation_study/recourse/run_f26.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 1200,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 26,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f26.py {rows} {out}"
+ },
+ "row_required": [
+  "white",
+  "ar09",
+  "policies"
+ ]
+}

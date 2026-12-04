@@ -1,37 +1,37 @@
 {
-  "campaign": "f25",
-  "active": true,
-  "protocol": "docs/science/lot4/protocole-integrateurs-bruit-colore-F25.md",
-  "code_commit": "884ce1743aa712ca61608f12e3d40f40679c061d",
-  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
-  "runner": "tests/reference/validation_study/recourse/run_f25.py",
-  "key_fields": [
-    "family",
-    "length",
-    "snr",
-    "index"
-  ],
-  "expected_cases": 4800,
-  "shards": 16,
-  "slice_seconds": 3000,
-  "seed": {
-    "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
-    "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "lines": 0,
-    "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
-  },
-  "seedcheck": {
-    "seed": 25,
-    "count": 0,
-    "float_tolerance": 1e-06
-  },
-  "analysis": {
-    "cwd": "tests/reference/validation_study/recourse",
-    "command": "python analyze_f19.py {rows} {out}"
-  },
-  "row_required": [
-    "P0",
-    "P1",
-    "policies"
-  ]
+ "campaign": "f25",
+ "active": false,
+ "protocol": "docs/science/lot4/protocole-integrateurs-bruit-colore-F25.md",
+ "code_commit": "884ce1743aa712ca61608f12e3d40f40679c061d",
+ "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+ "runner": "tests/reference/validation_study/recourse/run_f25.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 4800,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 25,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f19.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
 }
