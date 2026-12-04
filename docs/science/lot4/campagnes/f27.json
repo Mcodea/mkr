@@ -11,7 +11,7 @@
   "snr",
   "index"
  ],
- "expected_cases": 1800,
+ "expected_cases": 3600,
  "shards": 16,
  "slice_seconds": 3000,
  "seed": {

@@ -21,3 +21,6 @@ La variance de Fisher `1/(n−3)` suppose des observations indépendantes. Pour 
 
 ## Limites
 Synthétique, AR(1) 0,9 et blanc uniquement, I1/I2, bruit gaussien ; la formule de Bartlett est asymptotique et suppose un bruit AR(1) (le résidu du modèle contient aussi une erreur de structure) ; ≠ qualification industrielle. Une couverture accrue n'est pas une preuve de justesse : seule S1–S3 l'établit.
+
+## Addendum 1 (2026-12-04, avant le banc exécuté et avant toute donnée)
+Erratum arithmétique : 150 indices × 24 cellules (2 familles × 3 SNR × 4 longueurs) = **3 600 cas** (et non 1 800) ; chaque cas est évalué en 2 bruits × 2 portes. Les 150 indices (89000–89149) sont conservés (puissance de S1 : au moins 367 recommandations robustes en AR(1)). Critères, plan et décision préalable inchangés.
