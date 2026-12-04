@@ -1,6 +1,6 @@
 {
  "campaign": "f26",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-abstentions-bruit-colore-F26.md",
  "code_commit": "1599f32bd6e4c69ee04f5e19366e03f0434cc38e",
  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",

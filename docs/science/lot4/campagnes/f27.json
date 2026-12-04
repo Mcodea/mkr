@@ -1,0 +1,39 @@
+{
+ "campaign": "f27",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-porte-residus-bruit-colore-F27.md",
+ "code_commit": "02f8383b986226e4673b1f72f9d647db7f7f96f8",
+ "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+ "runner": "tests/reference/validation_study/recourse/run_f27.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 1800,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 27,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f27.py {rows} {out}"
+ },
+ "row_required": [
+  "white_G1",
+  "white_G2",
+  "ar09_G1",
+  "ar09_G2",
+  "policies"
+ ]
+}
