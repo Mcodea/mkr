@@ -28,3 +28,6 @@ Référence P0 (sans D1) : 8/840 inaptes (0,95 %) [0,41 ; 1,87 %]. Les 8 inaptes
 R1 et R2 satisfaits ⇒ **D1 confirmé en bruit AR(1) 0,9 et SNR 200 (synthétique)**. Aucune modification moteur. Piste ouverte : cause des 78 % d'abstentions en bruit coloré (porte), à instruire par protocole distinct.
 
 Données : `donnees-recourse/f25.jsonl.gz` ; chiffres : `resultats-integrateurs-bruit-colore-F25.json`.
+
+## Note exploratoire (non pré-enregistrée, aucune décision n'en dépend) — origine des abstentions
+Diagnostic sur 24 cas abstenus tirés au hasard (graine 1), porte relue famille par famille : les rejets dominants sont `validation_residuals` et `validation_rmse` pour Intégrateur, IntegrateurInertie et FOPDT ; FOPDT est de plus rejeté par `parameter_bound` et `short_horizon`. L'écart-type de l'AR(1) généré est le même (σ marginal) que celui du bruit blanc : l'abstention n'est donc pas due à un bruit plus fort mais à la structure corrélée, que la porte à résidus tenant compte du bruit (W9b, validé sur d'autres familles) ne compense pas pour les intégrateurs. Hypothèse **non testée** ; à instruire par un protocole distinct sur indices neufs avant toute modification (aucun seuil ne sera assoupli pour augmenter la couverture).
