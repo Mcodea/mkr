@@ -1,0 +1,162 @@
+{
+ "cases": 3200,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 2752,
+ "unanalysable_identification_error": 328,
+ "abstained": 120,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true}"
+ ],
+ "T1_robust": {
+  "k": 0,
+  "n": 2709,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.0013607858977186874
+  ],
+  "verdict": true,
+  "inept_cases": []
+ },
+ "refusals_robust": 43,
+ "recommended_robust": 2709,
+ "T1_balanced": {
+  "k": 0,
+  "n": 2733,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.0013488441393086903
+  ],
+  "verdict": true,
+  "inept_cases": []
+ },
+ "refusals_balanced": 19,
+ "recommended_balanced": 2733,
+ "T1_performance": {
+  "k": 0,
+  "n": 2733,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.0013488441393086903
+  ],
+  "verdict": true,
+  "inept_cases": []
+ },
+ "refusals_performance": 19,
+ "recommended_performance": 2733,
+ "T3_iae_performance_over_balanced": {
+  "n": 2664,
+  "median": 0.8364954374808454,
+  "p10": 0.7327096223436841,
+  "p90": 0.8724940546120638,
+  "max": 0.9037020705804156
+ },
+ "T3_iae_balanced_over_robust": {
+  "n": 2345,
+  "median": 0.6856676374869952,
+  "p10": 0.6393950602052481,
+  "p90": 0.7599398783666949,
+  "max": 0.8289423822056763
+ },
+ "T3_iae_performance_over_robust": {
+  "n": 2345,
+  "median": 0.5659191018102584,
+  "p10": 0.48831890450002585,
+  "p90": 0.619416069752437,
+  "max": 0.6947178635924606
+ },
+ "T3_order_respected": {
+  "k": 2345,
+  "n": 2345,
+  "rate": 1.0,
+  "ci": [
+   0.9984281537235439,
+   1.0
+  ]
+ },
+ "strata_inept": {
+  "I1/L2/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L2/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L3/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L3/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L5/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L5/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L8/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I1/L8/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L2/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L2/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L3/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L3/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L5/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L5/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L8/SNR20": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  },
+  "I2/L8/SNR50": {
+   "robust": 0,
+   "balanced": 0,
+   "performance": 0
+  }
+ }
+}
