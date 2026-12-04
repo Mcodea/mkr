@@ -1,6 +1,6 @@
 {
   "campaign": "f21",
-  "active": true,
+  "active": false,
   "protocol": "docs/science/lot4/protocole-confirmation-structure-F21.md",
   "code_commit": "3c10dc1f597ea3dc17f3534eb41bc4ad3eff208b",
   "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
