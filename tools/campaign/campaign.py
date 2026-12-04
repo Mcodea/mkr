@@ -134,6 +134,8 @@ def cmd_prepare(a):
     for item in a.prev or []:                                       # dossiers d'artefacts précédents : lot.jsonl + provenance.json
         d = Path(item).resolve()
         prov = d / "provenance.json"
+        if not d.exists() or not any(d.iterdir()):
+            continue                                                  # aucun artefact précédent : situation normale d'un premier lancement
         if not (d / "lot.jsonl").exists():
             rejected.append(dict(source=str(d), reason="lot.jsonl absent"))
             continue

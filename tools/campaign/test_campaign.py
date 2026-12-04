@@ -110,7 +110,11 @@ class Infrastructure(unittest.TestCase):
         r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "x.jsonl", "--seed", d / "absente.jsonl")
         self.assertNotEqual(r.returncode, 0)                                                      # une graine introuvable n'est jamais ignorée
         r = run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "y.jsonl", "--report", d / "py.json", "--prev", d / "vide")
-        self.assertEqual(json.loads((d / "py.json").read_text(encoding="utf-8"))["rejected_sources"][0]["reason"], "lot.jsonl absent")
+        self.assertEqual(json.loads((d / "py.json").read_text(encoding="utf-8"))["rejected_sources"], [])           # dossier inexistant ou vide : premier lancement, pas une anomalie
+        (d / "incomplet").mkdir(exist_ok=True)
+        (d / "incomplet" / "provenance.json").write_text("{}", encoding="utf-8")
+        run("prepare", "--manifest", self.manifest, "--code", self.code, "--shard", 0, "--shards", 4, "--out", d / "z.jsonl", "--report", d / "pz.json", "--prev", d / "incomplet")
+        self.assertEqual(json.loads((d / "pz.json").read_text(encoding="utf-8"))["rejected_sources"][0]["reason"], "lot.jsonl absent")
 
     def test_incompatible_artifact_is_rejected_never_silently_reused(self):
         d = self.tmp / "incompat"

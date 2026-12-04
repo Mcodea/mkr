@@ -3,7 +3,7 @@
 Protocole `protocole-securite-SOPDT-chaine-production-F23.md` (figé avant l'analyseur `recourse/analyze_f23.py` ; aucun critère modifié). Chiffres : `resultats-securite-SOPDT-chaine-production-F23.json` ; données : `donnees-recourse/f23.jsonl.gz` (5 994 lignes).
 
 ## Exécution et intégrité (satisfaites avant toute analyse)
-Infrastructure de campagnes, run GitHub Actions 47296081599, code épinglé `574a6fe`-précédent (`code_commit` du manifeste `campagnes/f23.json`), arbre `engine` `1578500e`, Python 3.12, numpy 2.3.5, scipy 1.17.0 : 16 lots, **5 994 attendus = 5 994 distincts**, 0 manquant, 0 doublon, 0 contradiction, 0 plantage, 0 structure invalide, politiques adoptées homogènes, 16/16 provenances compatibles, aucune graine locale (tout calculé sur runner) (`campagnes/preuves/`). Cas inanalysables (erreur d'identification) : 459 ; abstentions du moteur : 1 975 ; analysables 5 535.
+Infrastructure de campagnes, run GitHub Actions 47296081599, code épinglé `a8072c1e` (`code_commit` du manifeste `campagnes/f23.json`), arbre `engine` `1578500e`, Python 3.12, numpy 2.3.5, scipy 1.17.0 : 16 lots, **5 994 attendus = 5 994 distincts**, 0 manquant, 0 doublon, 0 contradiction, 0 plantage, 0 structure invalide, politiques adoptées homogènes, 16/16 provenances compatibles, aucune graine locale (tout calculé sur runner) (`campagnes/preuves/`). Cas inanalysables (erreur d'identification) : 459 ; abstentions du moteur : 1 975 ; analysables 5 535.
 
 ## Critères figés
 | Critère | Résultat | Verdict |
