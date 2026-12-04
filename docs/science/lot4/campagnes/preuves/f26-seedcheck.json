@@ -1,0 +1,24 @@
+{
+ "campaign": "f26",
+ "checked": 0,
+ "mismatches": 0,
+ "tolerance": 1e-06,
+ "problems": [],
+ "detail": [],
+ "provenance": {
+  "campaign": "f26",
+  "code_commit": "1599f32bd6e4c69ee04f5e19366e03f0434cc38e",
+  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
+  "runner": "tests/reference/validation_study/recourse/run_f26.py",
+  "runner_sha256": "e094df16844e4a73fa0c4cda1da712fdd80d90b115f47408042beba226b84229",
+  "dependencies": {
+   "numpy": "2.3.5",
+   "scipy": "1.17.0",
+   "openpyxl": "3.1.5",
+   "et-xmlfile": "2.0.0",
+   "tzdata": "2025.2"
+  },
+  "python": "3.12"
+ },
+ "ok": true
+}
