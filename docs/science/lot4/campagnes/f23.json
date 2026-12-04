@@ -1,6 +1,6 @@
 {
   "campaign": "f23",
-  "active": true,
+  "active": false,
   "protocol": "docs/science/lot4/protocole-securite-SOPDT-chaine-production-F23.md",
   "code_commit": "a8072c1e67f8d275bcc9dcd056eccccf93ad2083",
   "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
