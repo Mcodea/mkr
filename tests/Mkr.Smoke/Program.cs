@@ -227,6 +227,7 @@ try
             ALTER TABLE projects DROP COLUMN loop_tag;
             ALTER TABLE projects DROP COLUMN controlled_quantity;
             ALTER TABLE projects DROP COLUMN operating_point;
+            DROP TABLE trial_events;
             DROP TABLE configuration_versions;
             DROP TABLE arx_studies;
             DROP TABLE audit_events;
