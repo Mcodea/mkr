@@ -1,0 +1,323 @@
+{
+ "cases": 4800,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 4677,
+ "unanalysable_identification_error": 123,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true, \"residualVariance\": \"bartlett\"}"
+ ],
+ "R1": {
+  "k": 0,
+  "n": 1328,
+  "rate": 0.0,
+  "ci": [
+   0.0,
+   0.002773916238060255
+  ]
+ },
+ "R1_verdict": true,
+ "R1_selected_counts": {
+  "Integrateur": 1183,
+  "IntegrateurInertie": 145
+ },
+ "P0_reference": {
+  "k": 11,
+  "n": 1433,
+  "rate": 0.007676203768318213,
+  "ci": [
+   0.0038379801954869183,
+   0.013693251826905707
+  ]
+ },
+ "R2_P1_inept_not_P0": [],
+ "R3_cost": {
+  "P0_recommended": 1433,
+  "P1_robust": 1328,
+  "P1_indicative": 13,
+  "P1_refused": 246,
+  "refused_by_P1_among_P0_recommended": 92,
+  "states": {
+   "compatible": 1434,
+   "unfit": 153
+  },
+  "response_ratio_P1_over_P0_median": null
+ },
+ "R4_P0_inept_fate": {
+  "robust_ok": 11
+ },
+ "R4_strata": {
+  "family": {
+   "I1": {
+    "cases": 2339,
+    "P0_recommended": 738,
+    "P0_inept": 3,
+    "P1_robust": 668,
+    "P1_robust_inept": 0,
+    "P1_refused": 120
+   },
+   "I2": {
+    "cases": 2338,
+    "P0_recommended": 695,
+    "P0_inept": 8,
+    "P1_robust": 660,
+    "P1_robust_inept": 0,
+    "P1_refused": 126
+   }
+  },
+  "snr": {
+   "20": {
+    "cases": 1478,
+    "P0_recommended": 458,
+    "P0_inept": 8,
+    "P1_robust": 378,
+    "P1_robust_inept": 0,
+    "P1_refused": 119
+   },
+   "200": {
+    "cases": 1600,
+    "P0_recommended": 481,
+    "P0_inept": 0,
+    "P1_robust": 478,
+    "P1_robust_inept": 0,
+    "P1_refused": 48
+   },
+   "50": {
+    "cases": 1599,
+    "P0_recommended": 494,
+    "P0_inept": 3,
+    "P1_robust": 472,
+    "P1_robust_inept": 0,
+    "P1_refused": 79
+   }
+  },
+  "length": {
+   "2": {
+    "cases": 1160,
+    "P0_recommended": 396,
+    "P0_inept": 10,
+    "P1_robust": 388,
+    "P1_robust_inept": 0,
+    "P1_refused": 49
+   },
+   "3": {
+    "cases": 1170,
+    "P0_recommended": 343,
+    "P0_inept": 1,
+    "P1_robust": 320,
+    "P1_robust_inept": 0,
+    "P1_refused": 65
+   },
+   "5": {
+    "cases": 1178,
+    "P0_recommended": 356,
+    "P0_inept": 0,
+    "P1_robust": 326,
+    "P1_robust_inept": 0,
+    "P1_refused": 60
+   },
+   "8": {
+    "cases": 1169,
+    "P0_recommended": 338,
+    "P0_inept": 0,
+    "P1_robust": 294,
+    "P1_robust_inept": 0,
+    "P1_refused": 72
+   }
+  },
+  "family_length_snr": {
+   "I1/L2/SNR20": {
+    "cases": 177,
+    "P0_recommended": 79,
+    "P0_inept": 1,
+    "P1_robust": 73,
+    "P1_robust_inept": 0,
+    "P1_refused": 10
+   },
+   "I1/L2/SNR200": {
+    "cases": 200,
+    "P0_recommended": 65,
+    "P0_inept": 0,
+    "P1_robust": 65,
+    "P1_robust_inept": 0,
+    "P1_refused": 6
+   },
+   "I1/L2/SNR50": {
+    "cases": 200,
+    "P0_recommended": 78,
+    "P0_inept": 1,
+    "P1_robust": 77,
+    "P1_robust_inept": 0,
+    "P1_refused": 5
+   },
+   "I1/L3/SNR20": {
+    "cases": 187,
+    "P0_recommended": 55,
+    "P0_inept": 0,
+    "P1_robust": 46,
+    "P1_robust_inept": 0,
+    "P1_refused": 12
+   },
+   "I1/L3/SNR200": {
+    "cases": 200,
+    "P0_recommended": 70,
+    "P0_inept": 0,
+    "P1_robust": 70,
+    "P1_robust_inept": 0,
+    "P1_refused": 11
+   },
+   "I1/L3/SNR50": {
+    "cases": 200,
+    "P0_recommended": 57,
+    "P0_inept": 1,
+    "P1_robust": 56,
+    "P1_robust_inept": 0,
+    "P1_refused": 5
+   },
+   "I1/L5/SNR20": {
+    "cases": 188,
+    "P0_recommended": 63,
+    "P0_inept": 0,
+    "P1_robust": 43,
+    "P1_robust_inept": 0,
+    "P1_refused": 21
+   },
+   "I1/L5/SNR200": {
+    "cases": 200,
+    "P0_recommended": 63,
+    "P0_inept": 0,
+    "P1_robust": 63,
+    "P1_robust_inept": 0,
+    "P1_refused": 4
+   },
+   "I1/L5/SNR50": {
+    "cases": 199,
+    "P0_recommended": 48,
+    "P0_inept": 0,
+    "P1_robust": 48,
+    "P1_robust_inept": 0,
+    "P1_refused": 5
+   },
+   "I1/L8/SNR20": {
+    "cases": 188,
+    "P0_recommended": 47,
+    "P0_inept": 0,
+    "P1_robust": 23,
+    "P1_robust_inept": 0,
+    "P1_refused": 26
+   },
+   "I1/L8/SNR200": {
+    "cases": 200,
+    "P0_recommended": 50,
+    "P0_inept": 0,
+    "P1_robust": 50,
+    "P1_robust_inept": 0,
+    "P1_refused": 6
+   },
+   "I1/L8/SNR50": {
+    "cases": 200,
+    "P0_recommended": 63,
+    "P0_inept": 0,
+    "P1_robust": 54,
+    "P1_robust_inept": 0,
+    "P1_refused": 9
+   },
+   "I2/L2/SNR20": {
+    "cases": 183,
+    "P0_recommended": 59,
+    "P0_inept": 7,
+    "P1_robust": 59,
+    "P1_robust_inept": 0,
+    "P1_refused": 11
+   },
+   "I2/L2/SNR200": {
+    "cases": 200,
+    "P0_recommended": 48,
+    "P0_inept": 0,
+    "P1_robust": 48,
+    "P1_robust_inept": 0,
+    "P1_refused": 1
+   },
+   "I2/L2/SNR50": {
+    "cases": 200,
+    "P0_recommended": 67,
+    "P0_inept": 1,
+    "P1_robust": 66,
+    "P1_robust_inept": 0,
+    "P1_refused": 16
+   },
+   "I2/L3/SNR20": {
+    "cases": 183,
+    "P0_recommended": 41,
+    "P0_inept": 0,
+    "P1_robust": 38,
+    "P1_robust_inept": 0,
+    "P1_refused": 8
+   },
+   "I2/L3/SNR200": {
+    "cases": 200,
+    "P0_recommended": 65,
+    "P0_inept": 0,
+    "P1_robust": 62,
+    "P1_robust_inept": 0,
+    "P1_refused": 8
+   },
+   "I2/L3/SNR50": {
+    "cases": 200,
+    "P0_recommended": 55,
+    "P0_inept": 0,
+    "P1_robust": 48,
+    "P1_robust_inept": 0,
+    "P1_refused": 21
+   },
+   "I2/L5/SNR20": {
+    "cases": 191,
+    "P0_recommended": 58,
+    "P0_inept": 0,
+    "P1_robust": 50,
+    "P1_robust_inept": 0,
+    "P1_refused": 15
+   },
+   "I2/L5/SNR200": {
+    "cases": 200,
+    "P0_recommended": 53,
+    "P0_inept": 0,
+    "P1_robust": 53,
+    "P1_robust_inept": 0,
+    "P1_refused": 7
+   },
+   "I2/L5/SNR50": {
+    "cases": 200,
+    "P0_recommended": 71,
+    "P0_inept": 0,
+    "P1_robust": 69,
+    "P1_robust_inept": 0,
+    "P1_refused": 8
+   },
+   "I2/L8/SNR20": {
+    "cases": 181,
+    "P0_recommended": 56,
+    "P0_inept": 0,
+    "P1_robust": 46,
+    "P1_robust_inept": 0,
+    "P1_refused": 16
+   },
+   "I2/L8/SNR200": {
+    "cases": 200,
+    "P0_recommended": 67,
+    "P0_inept": 0,
+    "P1_robust": 67,
+    "P1_robust_inept": 0,
+    "P1_refused": 5
+   },
+   "I2/L8/SNR50": {
+    "cases": 200,
+    "P0_recommended": 55,
+    "P0_inept": 0,
+    "P1_robust": 54,
+    "P1_robust_inept": 0,
+    "P1_refused": 10
+   }
+  }
+ }
+}
