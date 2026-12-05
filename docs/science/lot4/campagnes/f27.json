@@ -1,6 +1,6 @@
 {
  "campaign": "f27",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-porte-residus-bruit-colore-F27.md",
  "code_commit": "02f8383b986226e4673b1f72f9d647db7f7f96f8",
  "engine_tree": "1578500e34b4c0aaa0531180eb015a7b6ff40179",
