@@ -94,7 +94,7 @@
                     </Border>
                 </Grid>
                 <Grid Grid.Row="4" Margin="2,3,0,0" MinHeight="18">
-                    <TextBlock x:Name="PlotLegend" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MkrMuted}" FontSize="11"/>
+                    <TextBlock x:Name="PlotLegend" TextWrapping="Wrap" Foreground="{DynamicResource MkrMuted}" FontSize="11"/>
                     <TextBlock x:Name="CursorText" Visibility="Collapsed" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="11"/>
                 </Grid>
             </Grid>
@@ -144,10 +144,10 @@
                                 </Style>
                             </DataGrid.ColumnHeaderStyle>
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{local:Loc ui.modele_2}" Binding="{Binding Family}" Width="1.2*"/>
-                                <DataGridTextColumn Header="{local:Loc ui.fit}" Binding="{Binding Fit}" Width="*"/>
-                                <DataGridTextColumn Header="RMSE" Binding="{Binding Rmse}" Width="*"/>
-                                <DataGridTextColumn Header="{local:Loc ui.decision}" Binding="{Binding Decision}" Width="1.3*"/>
+                                <DataGridTextColumn Header="{local:Loc ui.modele_2}" Binding="{Binding Family}" Width="Auto"/>
+                                <DataGridTextColumn Header="{local:Loc ui.fit}" Binding="{Binding Fit}" Width="Auto"/>
+                                <DataGridTextColumn Header="RMSE" Binding="{Binding Rmse}" Width="Auto"/>
+                                <DataGridTextColumn Header="{local:Loc ui.decision}" Binding="{Binding Decision}" Width="*" MinWidth="70"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Expander>

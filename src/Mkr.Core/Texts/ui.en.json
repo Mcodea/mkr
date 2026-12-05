@@ -520,5 +520,7 @@
  "ui.contenu_de_l_etape": "Step content",
  "ui.conclusion_du_projet": "Project conclusion",
  "ui.orienter_avant_identification": "Orient before identification",
- "ui.orientation_aide": "Orientation of the estimation trial: acquisition mode (open or closed loop), process dynamics and plausible families. Click 'Orient'; nothing is imposed."
+ "ui.orientation_aide": "Orientation of the estimation trial: acquisition mode (open or closed loop), process dynamics and plausible families. Click 'Orient'; nothing is imposed.",
+ "ui.parametres_avances_experts": "Advanced parameters (experts)",
+ "ui.variation_avancee_aide": "Optional, reserved for justified physical information. With no value, ORIAS estimates the process variation itself from the tests."
 }

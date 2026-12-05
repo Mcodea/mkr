@@ -22,14 +22,21 @@
                         <ComboBoxItem Tag="balanced" Content="{local:Loc ui.equilibre_ms_1_7}"/>
                         <ComboBoxItem Tag="performance" Content="{local:Loc ui.performance_ms_2_0_plus}"/>
                     </ComboBox>
-                    <Label Content="{local:Loc ui.variation_du_procede}" Target="{Binding ElementName=Variation}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                    <TextBox x:Name="Variation" Width="60" VerticalAlignment="Center" AutomationProperties.Name="{local:Loc ui.variation_attendue_du_procede_en}"
-                             ToolTip="{local:Loc ui.facultatif_ecart_attendu_du_gain}"/>
                     <Button x:Name="Compute" Content="{local:Loc ui.calculer_le_reglage_guide}" Click="Calculate" Margin="14,0,0,0" Style="{StaticResource MkrPrimaryButton}" VerticalAlignment="Center"/>
                     <Button x:Name="CopyButton" Content="{local:Loc ui.copier_le_resultat}" IsEnabled="False" Click="Copy" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     <Button x:Name="CloseButton" Content="{local:Loc ui.fermer}" Click="CloseView" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </WrapPanel>
                 <TextBlock x:Name="ObjectiveHelp" TextWrapping="Wrap" Foreground="{DynamicResource MkrMuted}" Margin="0,4,0,0"/>
+                <Expander x:Name="AdvancedPanel" IsExpanded="False" Header="{local:Loc ui.parametres_avances_experts}" Margin="0,4,0,0" Foreground="{DynamicResource MkrMuted}">
+                    <StackPanel Margin="0,4,0,0">
+                        <WrapPanel>
+                            <Label Content="{local:Loc ui.variation_du_procede}" Target="{Binding ElementName=Variation}" VerticalAlignment="Center"/>
+                            <TextBox x:Name="Variation" Width="60" VerticalAlignment="Center" AutomationProperties.Name="{local:Loc ui.variation_attendue_du_procede_en}"
+                                     ToolTip="{local:Loc ui.facultatif_ecart_attendu_du_gain}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{local:Loc ui.variation_avancee_aide}" TextWrapping="Wrap" Foreground="{DynamicResource MkrMuted}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Expander>
             </StackPanel>
         </Border>
         <StackPanel Grid.Row="1" Margin="0,6,0,0">
