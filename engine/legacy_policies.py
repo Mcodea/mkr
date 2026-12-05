@@ -6,6 +6,7 @@ import validation_gate
 def use_historical():
     fopdt.COLORED_NOISE_POLICY = "white"
     validation_gate.NOISE_AWARE_RESIDUALS = False
+    validation_gate.RESIDUAL_VARIANCE = "fisher"
 
 
 import contextlib
@@ -14,9 +15,9 @@ import contextlib
 @contextlib.contextmanager
 def historical():
     """Politiques historiques le temps d'un bloc, puis restauration (évite toute fuite d'état entre études ou tests exécutés dans un même processus)."""
-    saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS)
+    saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE)
     use_historical()
     try:
         yield
     finally:
-        fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS = saved
+        fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE = saved

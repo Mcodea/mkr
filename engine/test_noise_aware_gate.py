@@ -32,8 +32,45 @@ class NoiseAwareGate(unittest.TestCase):
         n_v, n_b, rho = 300, 200, 0.7
         threshold = math.tanh(math.atanh(rho) + 2.3263478740408408 * math.sqrt(1 / (n_v - 3) + 1 / (n_b - 3)))
         noise = dict(lagOne=rho, samples=n_b)
+        saved = vg.RESIDUAL_VARIANCE
+        vg.RESIDUAL_VARIANCE = "fisher"                                                    # politique historique 1.1.0 (F28) : assertions inchangées
+        try:
+            self.assertFalse(vg.residuals_exceed_noise(threshold - 1e-4, n_v, noise))
+            self.assertTrue(vg.residuals_exceed_noise(threshold + 1e-4, n_v, noise))
+        finally:
+            vg.RESIDUAL_VARIANCE = saved
+
+    def test_bartlett_threshold_matches_a_manual_computation_and_is_the_default(self):
+        """F28 : variance de atanh(r1) sous AR(1) = (1/(n-3) + 1/(m-3)) / (1 - rho^2) (Bartlett 1946)."""
+        self.assertEqual(vg.RESIDUAL_VARIANCE, "bartlett")
+        self.assertEqual(vg.VERSION, "1.2.0")
+        n_v, n_b, rho = 300, 200, 0.7
+        threshold = math.tanh(math.atanh(rho) + 2.3263478740408408 * math.sqrt((1 / (n_v - 3) + 1 / (n_b - 3)) / (1 - rho ** 2)))
+        noise = dict(lagOne=rho, samples=n_b)
         self.assertFalse(vg.residuals_exceed_noise(threshold - 1e-4, n_v, noise))
         self.assertTrue(vg.residuals_exceed_noise(threshold + 1e-4, n_v, noise))
+
+    def test_bartlett_equals_fisher_for_uncorrelated_noise_and_is_never_stricter(self):
+        saved = vg.RESIDUAL_VARIANCE
+        try:
+            for rho in (0.0, 0.3, -0.5, 0.9):
+                for lag in (-0.2, 0.0, 0.1, 0.4, 0.95):
+                    noise = dict(lagOne=rho, samples=150)
+                    vg.RESIDUAL_VARIANCE = "fisher"
+                    strict = vg.residuals_exceed_noise(lag, 250, noise)
+                    vg.RESIDUAL_VARIANCE = "bartlett"
+                    adopted = vg.residuals_exceed_noise(lag, 250, noise)
+                    self.assertTrue(strict or not adopted)                                 # G2 n'ajoute jamais de rejet à G1
+                    if rho == 0.0:
+                        self.assertEqual(strict, adopted)
+        finally:
+            vg.RESIDUAL_VARIANCE = saved
+
+    def test_historical_policies_select_the_fisher_variance_and_restore(self):
+        import legacy_policies
+        with legacy_policies.historical():
+            self.assertEqual(vg.RESIDUAL_VARIANCE, "fisher")
+        self.assertEqual(vg.RESIDUAL_VARIANCE, "bartlett")
 
     def test_noise_profile_needs_40_baseline_points_and_matches_the_sample_autocorrelation(self):
         import base64

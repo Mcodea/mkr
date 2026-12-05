@@ -9,7 +9,7 @@ from scipy.stats import f as fisher
 
 from fopdt import is_round_off, residual_lag_bound
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 # Default acceptance criteria are derived from the measured pre-step noise only (never from a fit),
 # so that thresholds are fixed before the model is seen.
 NOISE_MULTIPLE = 2.0          # RMSE of a correct model on white noise is close to sigma.
@@ -47,6 +47,10 @@ NOISE_MINIMUM_SAMPLES = 40
 # W9b (protocole `protocole-bruit-colore-W9b.md`, G1 adopté) : la porte compare la corrélation des résidus à celle du bruit mesuré sur les paliers (>= 40 points). False = critère historique (reproduction des études antérieures).
 NOISE_AWARE_RESIDUALS = True
 Z_ONE_SIDED_99 = 2.3263478740408408
+# F27/F28 (protocoles `protocole-porte-residus-bruit-colore-F27.md`, `protocole-integration-porte-bartlett-F28.md`) : variance de atanh(r1) du test de corrélation des résidus.
+# "bartlett" (adopté) : sous un bruit AR(1) de coefficient rho, Var(r1) ~ (1 - rho^2)/n (Bartlett 1946 ; Box, Jenkins, Reinsel §2.1.6), donc Var(atanh r1) ~ 1/(n (1 - rho^2)) ; égale la variance de Fisher à rho = 0.
+# "fisher" : variance 1/(n - 3), valable pour des observations indépendantes (version 1.1.0, reproduction des études antérieures).
+RESIDUAL_VARIANCE = "bartlett"
 
 
 def automatic_noise(trials):
@@ -65,7 +69,10 @@ def residuals_exceed_noise(lag, samples, noise):
     r = min(max(lag, -0.999), 0.999)
     if samples <= 3 or noise["samples"] <= 3:
         return True
-    return math.atanh(r) - math.atanh(rho) > Z_ONE_SIDED_99 * math.sqrt(1.0 / (samples - 3) + 1.0 / (noise["samples"] - 3))
+    variance = 1.0 / (samples - 3) + 1.0 / (noise["samples"] - 3)
+    if RESIDUAL_VARIANCE == "bartlett":
+        variance /= 1.0 - rho * rho
+    return math.atanh(r) - math.atanh(rho) > Z_ONE_SIDED_99 * math.sqrt(variance)
 
 
 def declared_tolerance(report, variation):
