@@ -123,3 +123,13 @@ public static class TrialEventChain
         catch (System.Text.Json.JsonException) { return false; }
     }
 }
+
+/// <summary>Persistent, append-only trial event journal (ADR 0014). A failure to record is never swallowed.</summary>
+public interface ITrialEventLog
+{
+    /// <summary>Appends the next event of a session (the first must be session_started); refuses an unknown kind or a forbidden transition.</summary>
+    TrialEvent Record(Guid projectId, Guid sessionId, string kind, DateTimeOffset sourceTime, string detail);
+    IReadOnlyList<TrialEvent> ListEvents(Guid sessionId);
+    IReadOnlyList<Guid> Sessions(Guid projectId);
+    TrialEventVerification VerifyEvents(Guid sessionId);
+}

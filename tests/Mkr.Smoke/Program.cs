@@ -699,7 +699,7 @@ try
             verify.Open();
             using var query = verify.CreateCommand();
             query.CommandText = "PRAGMA user_version";
-            Require((long)query.ExecuteScalar()! == 12, "The database was migrated to version 12 (study table of version 9, audit log of version 10, ARX studies of version 11, configuration history of version 12).");
+            Require((long)query.ExecuteScalar()! == 13, "The database was migrated to version 13 (study table of version 9, audit log of version 10, ARX studies of version 11, configuration history of version 12, trial event journal of version 13).");
             query.CommandText = "PRAGMA foreign_key_check";
             using var violations = query.ExecuteReader();
             Require(!violations.Read(), "The migrated database has no orphan reference.");

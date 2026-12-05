@@ -6,12 +6,12 @@ using Mkr.Core;
 
 namespace Mkr.Infrastructure;
 
-public sealed class SqliteProjectStore : IProjectStore, IImportStore, IIdentificationStore, IPiStore, IAuditLog, IConfigurationHistory
+public sealed class SqliteProjectStore : IProjectStore, IImportStore, IIdentificationStore, IPiStore, IAuditLog, IConfigurationHistory, ITrialEventLog
 {
     private readonly string _connectionString;
 
     /// <summary>Newest schema this build understands (PRAGMA user_version).</summary>
-    public const long CurrentSchemaVersion = 12;
+    public const long CurrentSchemaVersion = 13;
 
     /// <summary>
     /// A project database older than the current schema is copied, with the SQLite online backup API (consistent even while the file is
@@ -153,6 +153,7 @@ public sealed class SqliteProjectStore : IProjectStore, IImportStore, IIdentific
             case 10:
             case 11:
             case 12:
+            case 13:
                 break;
             default:
                 throw new InvalidDataException($"Version SQLite MKR non prise en charge : {version}.");
@@ -163,6 +164,7 @@ public sealed class SqliteProjectStore : IProjectStore, IImportStore, IIdentific
         MigrateToVersion10(path);
         MigrateToVersion11(path);
         MigrateToVersion12(path);
+        MigrateToVersion13(path);
     }
 
     /// <summary>
@@ -287,6 +289,109 @@ public sealed class SqliteProjectStore : IProjectStore, IImportStore, IIdentific
             """;
         command.ExecuteNonQuery();
         transaction.Commit();
+    }
+
+    /// <summary>
+    /// Migration 13 (ADR 0014): additive, append-only journal of trial events (process facts of an acquisition session: start, step, saturation, mode,
+    /// communication loss, interruption, resumption, end), distinct from the audit log of user actions. No existing table is modified. UPDATE and DELETE are
+    /// refused by triggers; every session has its own hash chain. Rollback: restore the project database backup; an older MKR refuses user_version 13.
+    /// </summary>
+    private static void MigrateToVersion13(string path)
+    {
+        var connectionString = new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, ForeignKeys = true }.ToString();
+        using var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "PRAGMA user_version";
+        if ((long)command.ExecuteScalar()! != 12)
+            return;
+        command.CommandText = """
+            CREATE TABLE trial_events (
+                project_id TEXT NOT NULL REFERENCES projects(id),
+                session_id TEXT NOT NULL,
+                sequence INTEGER NOT NULL CHECK(sequence >= 1),
+                kind TEXT NOT NULL,
+                source_time TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                detail TEXT NOT NULL CHECK(json_valid(detail)),
+                previous_hash TEXT NOT NULL,
+                hash TEXT NOT NULL,
+                PRIMARY KEY (session_id, sequence)
+            );
+            CREATE INDEX trial_events_project ON trial_events(project_id, session_id, sequence);
+            CREATE TRIGGER trial_events_no_update BEFORE UPDATE ON trial_events BEGIN SELECT RAISE(ABORT, 'trial_events est en ajout seul'); END;
+            CREATE TRIGGER trial_events_no_delete BEFORE DELETE ON trial_events BEGIN SELECT RAISE(ABORT, 'trial_events est en ajout seul'); END;
+            PRAGMA user_version = 13;
+            """;
+        command.ExecuteNonQuery();
+        transaction.Commit();
+    }
+
+    public TrialEvent Record(Guid projectId, Guid sessionId, string kind, DateTimeOffset sourceTime, string detail)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction(deferred: false);
+        var previous = ReadSession(connection, transaction, sessionId).LastOrDefault();
+        if (previous is not null && previous.ProjectId != projectId)
+            throw new InvalidOperationException("Cette session appartient à un autre projet.");
+        var next = TrialEventChain.Next(previous, projectId, sessionId, kind, sourceTime, DateTimeOffset.UtcNow, detail);
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            INSERT INTO trial_events (project_id, session_id, sequence, kind, source_time, recorded_at, detail, previous_hash, hash)
+            SELECT $project, $session, $sequence, $kind, $source, $recorded, $detail, $prev, $hash
+            WHERE EXISTS (SELECT 1 FROM projects WHERE id = $project)
+            """;
+        command.Parameters.AddWithValue("$project", projectId.ToString());
+        command.Parameters.AddWithValue("$session", sessionId.ToString());
+        command.Parameters.AddWithValue("$sequence", next.Sequence);
+        command.Parameters.AddWithValue("$kind", next.Kind);
+        command.Parameters.AddWithValue("$source", next.SourceTime.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$recorded", next.RecordedAt.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$detail", next.Detail);
+        command.Parameters.AddWithValue("$prev", next.PreviousHash);
+        command.Parameters.AddWithValue("$hash", next.Hash);
+        if (command.ExecuteNonQuery() != 1) throw new InvalidDataException("Projet inconnu : événement d'essai refusé.");
+        transaction.Commit();
+        return next;
+    }
+
+    public IReadOnlyList<TrialEvent> ListEvents(Guid sessionId)
+    {
+        using var connection = Open();
+        return ReadSession(connection, null, sessionId);
+    }
+
+    public IReadOnlyList<Guid> Sessions(Guid projectId)
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT session_id FROM trial_events WHERE project_id=$project GROUP BY session_id ORDER BY MIN(recorded_at), session_id";
+        command.Parameters.AddWithValue("$project", projectId.ToString());
+        var sessions = new List<Guid>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read()) sessions.Add(Guid.Parse(reader.GetString(0)));
+        return sessions;
+    }
+
+    public TrialEventVerification VerifyEvents(Guid sessionId) => TrialEventChain.Verify(ListEvents(sessionId));
+
+    private static List<TrialEvent> ReadSession(SqliteConnection connection, SqliteTransaction? transaction, Guid sessionId)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "SELECT project_id, sequence, kind, source_time, recorded_at, detail, previous_hash, hash FROM trial_events WHERE session_id=$session ORDER BY sequence";
+        command.Parameters.AddWithValue("$session", sessionId.ToString());
+        var events = new List<TrialEvent>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+            events.Add(new TrialEvent(Guid.Parse(reader.GetString(0)), sessionId, reader.GetInt64(1), reader.GetString(2),
+                DateTimeOffset.Parse(reader.GetString(3), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind),
+                DateTimeOffset.Parse(reader.GetString(4), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind),
+                reader.GetString(5), reader.GetString(6), reader.GetString(7)));
+        return events;
     }
 
     public ConfigurationRecord? Apply(Guid projectId, ConfigurationFacet facet, string fingerprint, string actor, string? reason)

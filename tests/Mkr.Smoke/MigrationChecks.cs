@@ -1,10 +1,11 @@
 using Microsoft.Data.Sqlite;
+using Mkr.Core;
 using Mkr.Infrastructure;
 
 /// <summary>
-/// LOT 1 (audit 2026-12-05, point 2): project databases written by every historical schema generation v8–v11 must open, migrate
+/// LOT 1 (audit 2026-12-05, point 2): project databases written by every historical schema generation v8–v12 must open, migrate
 /// to <see cref="SqliteProjectStore.CurrentSchemaVersion"/>, keep every row, and leave a backup that still holds the original schema.
-/// v8 is built from the historical DDL (migrations 1–8) with data in every table of that generation. v9–v11 are derived from the
+/// v8 is built from the historical DDL (migrations 1–8) with data in every table of that generation. v9–v12 are derived from the
 /// migrated database by removing exactly the tables later migrations added (migrations 10, 11 and 12 are purely additive) and
 /// restoring the version number; the v9 rebuild of identification_studies is therefore exercised from the real v8 fixture.
 /// </summary>
@@ -24,16 +25,17 @@ internal static class MigrationChecks
         new SqliteProjectStore(v8);
         AssertMigrated(v8, 8, expected, require);
         var tables = TableNames(v8);
-        require(tables.IsSupersetOf(["audit_events", "arx_studies", "configuration_versions"]), "Migrating v8 creates the audit, ARX and configuration-history tables.");
+        require(tables.IsSupersetOf(["audit_events", "arx_studies", "configuration_versions", "trial_events"]), "Migrating v8 creates the audit, ARX, configuration-history and trial-event tables.");
         require(ReadScalar(v8, "SELECT sql FROM sqlite_master WHERE name = 'identification_studies'").Contains("TrainingWindow", StringComparison.Ordinal),
             "Migration 9 rebuilt identification_studies with the window-aware CHECK.");
 
-        // v9, v10, v11: remove what the later migrations added, restore the version, reopen.
+        // v9, v10, v11, v12: remove what the later migrations added, restore the version, reopen.
         foreach (var (version, dropped) in new (int, string[])[]
                  {
-                     (9, ["audit_events", "arx_studies", "configuration_versions"]),
-                     (10, ["arx_studies", "configuration_versions"]),
-                     (11, ["configuration_versions"])
+                     (9, ["audit_events", "arx_studies", "configuration_versions", "trial_events"]),
+                     (10, ["arx_studies", "configuration_versions", "trial_events"]),
+                     (11, ["configuration_versions", "trial_events"]),
+                     (12, ["trial_events"])
                  })
         {
             var path = Path.Combine(root.FullName, $"v{version}.db");
@@ -58,6 +60,33 @@ internal static class MigrationChecks
             command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'audit_events_no_%'";
             require((long)command.ExecuteScalar()! == 2, "The migrated audit log keeps its append-only triggers.");
         }
+
+        // ADR 0014: a trial session interrupted (application closed) and reopened keeps its journal, and the journal refuses edits and deletions.
+        var journalPath = Path.Combine(root.FullName, "v12.db");
+        var project = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        var session = Guid.Parse("00000000-0000-0000-0000-0000000000e1");
+        var at = new DateTimeOffset(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
+        var log = (ITrialEventLog)new SqliteProjectStore(journalPath);
+        log.Record(project, session, TrialEventKinds.SessionStarted, at, "{}");
+        log.Record(project, session, TrialEventKinds.StepDetected, at.AddSeconds(30), "{\"amplitude\":2.5}");
+        var reopened = (ITrialEventLog)new SqliteProjectStore(journalPath);
+        require(reopened.ListEvents(session).Count == 2 && reopened.VerifyEvents(session).Intact, "A reopened project database keeps the trial journal of an interrupted session, intact.");
+        reopened.Record(project, session, TrialEventKinds.Interrupted, at.AddSeconds(31), "{\"lastSample\":30}");
+        reopened.Record(project, session, TrialEventKinds.Resumed, at.AddSeconds(90), "{\"fromSample\":31}");
+        require(reopened.ListEvents(session).Count == 4 && reopened.VerifyEvents(session).Intact && reopened.Sessions(project).SequenceEqual([session]),
+            "Resuming appends to the same session, with a contiguous sequence and an intact chain.");
+        bool refusedEdit = false, refusedDelete = false, refusedOrder = false;
+        using (var connection = Open(journalPath))
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE trial_events SET detail = '{}'";
+            try { command.ExecuteNonQuery(); } catch (SqliteException) { refusedEdit = true; }
+            command.CommandText = "DELETE FROM trial_events";
+            try { command.ExecuteNonQuery(); } catch (SqliteException) { refusedDelete = true; }
+        }
+        try { reopened.Record(project, session, TrialEventKinds.SessionStarted, at, "{}"); } catch (InvalidOperationException) { refusedOrder = true; }
+        require(refusedEdit && refusedDelete, "The trial journal refuses UPDATE and DELETE (triggers).");
+        require(refusedOrder, "The journal refuses an event that breaks the session lifecycle.");
 
         // A database from the future is refused, not misread.
         var future = Path.Combine(root.FullName, "future.db");
