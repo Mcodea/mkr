@@ -1,0 +1,27 @@
+{
+ "campaign": "f28b",
+ "expected": 2400,
+ "distinct": 2400,
+ "missing": 0,
+ "extra": 0,
+ "duplicates": 0,
+ "contradictory": 0,
+ "crashes": 0,
+ "invalid_structure": 0,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAwareResiduals\": true, \"residualVariance\": \"bartlett\"}"
+ ],
+ "provenances": 16,
+ "code_commit": "2c821cb4fba9e8e29471cc888112a7b7852f6662",
+ "engine_tree": "ec3ec36e2f72d426f8234c5a53e275e25446719f",
+ "dependencies": {
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "openpyxl": "3.1.5",
+  "et-xmlfile": "2.0.0",
+  "tzdata": "2025.2"
+ },
+ "python": "3.12",
+ "complete": true,
+ "errors": []
+}

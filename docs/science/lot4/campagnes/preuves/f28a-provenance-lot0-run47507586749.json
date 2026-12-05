@@ -1,0 +1,20 @@
+{
+ "campaign": "f28a",
+ "code_commit": "2c821cb4fba9e8e29471cc888112a7b7852f6662",
+ "dependencies": {
+  "et-xmlfile": "2.0.0",
+  "numpy": "2.3.5",
+  "openpyxl": "3.1.5",
+  "scipy": "1.17.0",
+  "tzdata": "2025.2"
+ },
+ "engine_tree": "ec3ec36e2f72d426f8234c5a53e275e25446719f",
+ "github_attempt": "1",
+ "github_run_id": "47507586749",
+ "python": "3.12",
+ "runner": "tests/reference/validation_study/recourse/run_f28a.py",
+ "runner_sha256": "e818ef5131955b6543902c50f7140e8edffb6a6107c20f7c8ccdbfd3f6d12680",
+ "shard": 0,
+ "shards": 16,
+ "slice_seconds": 3000
+}
