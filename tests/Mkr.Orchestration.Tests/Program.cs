@@ -628,6 +628,78 @@ Check("advisor: every combination yields a conclusion WITH an explanation and an
     return count == 3 * 4 * 5 * 8;
 });
 
+// ADR 0014, tranche 1: trial event journal (pure model).
+{
+    var proj = Guid.Parse("00000000-0000-0000-0000-0000000000f1");
+    var sess = Guid.Parse("00000000-0000-0000-0000-0000000000f2");
+    var at = new DateTimeOffset(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
+    TrialEvent Ev(TrialEvent? prev, string kind, string detail = "{}") => TrialEventChain.Next(prev, proj, sess, kind, at, at.AddSeconds(1), detail);
+    List<TrialEvent> Session(params string[] kinds)
+    {
+        var list = new List<TrialEvent>(); TrialEvent? prev = null;
+        foreach (var k in kinds) { prev = Ev(prev, k); list.Add(prev); }
+        return list;
+    }
+    bool Refused(Func<object> action) { try { action(); return false; } catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return true; } }
+    var normal = Session(TrialEventKinds.SessionStarted, TrialEventKinds.StepDetected, TrialEventKinds.SaturationEntered, TrialEventKinds.SaturationLeft,
+        TrialEventKinds.ModeChanged, TrialEventKinds.CommunicationLost, TrialEventKinds.CommunicationRestored, TrialEventKinds.Interrupted,
+        TrialEventKinds.Resumed, TrialEventKinds.SessionEnded);
+
+    Check("journal d'essai : une session complète (10 types) est intègre, séquence 1..10", () =>
+        TrialEventChain.Verify(normal) is { Intact: true, Events: 10 } && normal.Select(e => e.Sequence).SequenceEqual(Enumerable.Range(1, 10).Select(i => (long)i)));
+    Check("journal d'essai : la vérification ne dépend pas de l'ordre de lecture", () => TrialEventChain.Verify(Enumerable.Reverse(normal)).Intact);
+    Check("journal d'essai : modifier le détail d'un événement rompt la chaîne à cet événement", () =>
+    {
+        var forged = normal.ToList(); forged[3] = forged[3] with { Detail = "{\"x\":1}" };
+        var v = TrialEventChain.Verify(forged);
+        return !v.Intact && v.FirstBrokenSequence == 4;
+    });
+    Check("journal d'essai : supprimer un événement du milieu est détecté (séquence non contiguë)", () =>
+    {
+        var cut = normal.Where(e => e.Sequence != 5).ToList();
+        var v = TrialEventChain.Verify(cut);
+        return !v.Intact && v.FirstBrokenSequence == 6 && v.Problem == "séquence non contiguë";
+    });
+    Check("journal d'essai : modifier l'instant source ou le type est détecté", () =>
+        !TrialEventChain.Verify(normal.Select((e, i) => i == 2 ? e with { SourceTime = e.SourceTime.AddSeconds(1) } : e)).Intact
+        && !TrialEventChain.Verify(normal.Select((e, i) => i == 2 ? e with { Kind = TrialEventKinds.StepDetected } : e)).Intact);
+    Check("journal d'essai : un événement d'une autre session ne se chaîne pas", () =>
+        Refused(() => TrialEventChain.Next(normal[0], proj, Guid.NewGuid(), TrialEventKinds.StepDetected, at, at, "{}")));
+    Check("journal d'essai : type inconnu, détail non objet, premier événement autre que session_started : refusés", () =>
+        Refused(() => Ev(null, "inconnu")) && Refused(() => Ev(null, TrialEventKinds.StepDetected))
+        && Refused(() => Ev(normal[0], TrialEventKinds.StepDetected, "pas du json")) && Refused(() => Ev(normal[0], TrialEventKinds.StepDetected, "[1]")));
+    Check("journal d'essai : rien après session_ended ; resumed seulement après interrupted ; pas de second session_started", () =>
+        Refused(() => Ev(normal[^1], TrialEventKinds.StepDetected)) && Refused(() => Ev(normal[0], TrialEventKinds.Resumed))
+        && Refused(() => Ev(normal[0], TrialEventKinds.SessionStarted)));
+    Check("journal d'essai : après interrupted seuls resumed et session_ended sont possibles", () =>
+    {
+        var interrupted = Session(TrialEventKinds.SessionStarted, TrialEventKinds.Interrupted)[^1];
+        return Refused(() => Ev(interrupted, TrialEventKinds.StepDetected)) && !Refused(() => Ev(interrupted, TrialEventKinds.Resumed))
+            && !Refused(() => Ev(interrupted, TrialEventKinds.SessionEnded));
+    });
+    Check("journal d'essai : un journal forgé violant le cycle de vie est détecté même avec des empreintes cohérentes", () =>
+    {
+        // chain recomputed by an attacker: step after session_ended
+        var last = normal[^1];
+        var fake = new TrialEvent(proj, sess, 11, TrialEventKinds.StepDetected, at, at, "{}", last.Hash,
+            TrialEventChain.Compute(proj, sess, 11, TrialEventKinds.StepDetected, at, at, "{}", last.Hash));
+        var v = TrialEventChain.Verify(normal.Append(fake));
+        return !v.Intact && v.FirstBrokenSequence == 11 && v.Problem == "transition interdite";
+    });
+    Check("journal d'essai : reconstitution requise seulement pour une session ouverte (ni terminée ni interrompue)", () =>
+        !TrialEventChain.NeedsReconstitution(null) && TrialEventChain.NeedsReconstitution(Session(TrialEventKinds.SessionStarted, TrialEventKinds.StepDetected)[^1])
+        && !TrialEventChain.NeedsReconstitution(Session(TrialEventKinds.SessionStarted, TrialEventKinds.Interrupted)[^1])
+        && !TrialEventChain.NeedsReconstitution(normal[^1]));
+    Check("journal d'essai : empreinte déterministe et sensible à chaque champ", () =>
+    {
+        var a = TrialEventChain.Compute(proj, sess, 1, "step_detected", at, at, "{}", AuditHash.Genesis);
+        return a == TrialEventChain.Compute(proj, sess, 1, "step_detected", at, at, "{}", AuditHash.Genesis)
+            && a != TrialEventChain.Compute(proj, sess, 2, "step_detected", at, at, "{}", AuditHash.Genesis)
+            && a != TrialEventChain.Compute(proj, sess, 1, "step_detected", at, at, "{\"a\":1}", AuditHash.Genesis)
+            && a != TrialEventChain.Compute(Guid.NewGuid(), sess, 1, "step_detected", at, at, "{}", AuditHash.Genesis);
+    });
+}
+
 Console.WriteLine(failures == 0 ? "Orchestration (dépendances) : tous les contrôles passent." : $"{failures} contrôle(s) en échec.");
 return failures == 0 ? 0 : 1;
 
