@@ -133,3 +133,23 @@ public interface ITrialEventLog
     IReadOnlyList<Guid> Sessions(Guid projectId);
     TrialEventVerification VerifyEvents(Guid sessionId);
 }
+
+/// <summary>Binds one session of the journal to the callback an acquisition expects (kind, source time, JSON detail).</summary>
+public sealed class TrialJournalSession(ITrialEventLog log, Guid projectId, Guid sessionId)
+{
+    public Guid SessionId { get; } = sessionId;
+
+    public void Record(string kind, DateTimeOffset sourceTime, string detail) => log.Record(projectId, SessionId, kind, sourceTime, detail);
+
+    /// <summary>
+    /// Reopens an interrupted session: appends <c>resumed</c> (refused unless the last event is <c>interrupted</c>). A session left open by an abnormal stop
+    /// (neither ended nor interrupted) first receives a reconstitution <c>interrupted</c>, marked as such, so the sequence stays truthful.
+    /// </summary>
+    public void Resume(DateTimeOffset sourceTime, string detail)
+    {
+        var last = log.ListEvents(SessionId).LastOrDefault();
+        if (TrialEventChain.NeedsReconstitution(last))
+            log.Record(projectId, SessionId, TrialEventKinds.Interrupted, sourceTime, "{\"reconstituted\":true,\"cause\":\"abnormal_stop\"}");
+        log.Record(projectId, SessionId, TrialEventKinds.Resumed, sourceTime, detail);
+    }
+}

@@ -1,6 +1,6 @@
 # ADR 0014 — Journal persistant d'événements d'essai
 
-Statut : **proposée, tranche 1 à implémenter** (aucune modification de l'interface). Origine : `docs/science/lot1/DOSSIER.md` (critère 8 : « une étude interrompue puis rouverte retrouve ses données brutes et son journal d'événements ») ; écart n°3 de `docs/science/lot1/AUDIT-ECARTS-2026-12-05.md`.
+Statut : **tranches 1 et 2 faites (CI Windows 81f9bb2 success), tranche 3 : moteur d'acquisition branché (rappel `trialEvent`), branchement de la fenêtre d'acquisition à faire** (aucune modification de l'interface à ce stade). Origine : `docs/science/lot1/DOSSIER.md` (critère 8 : « une étude interrompue puis rouverte retrouve ses données brutes et son journal d'événements ») ; écart n°3 de `docs/science/lot1/AUDIT-ECARTS-2026-12-05.md`.
 
 ## Contexte
 Le moteur d'acquisition enregistre aujourd'hui des statistiques (trous, dépassements de créneau) dans le résultat d'une capture, mais **aucun journal d'événements d'essai n'est persistant** : démarrage, échelon détecté, saturation, changement de mode, perte de communication, interruption et reprise ne survivent pas à la fermeture de l'application. Une étude interrompue puis rouverte ne peut pas être reconstituée ni auditée. Le journal d'audit existant (`audit_events`, migration 10) trace des **actions de l'utilisateur** ; il ne doit pas être mélangé avec des **faits de procédé** horodatés à la source.
@@ -23,7 +23,8 @@ Le moteur d'acquisition enregistre aujourd'hui des statistiques (trous, dépasse
 ## Plan par tranches
 - **Tranche 1** : modèle pur dans le cœur (`TrialEvent`, types fermés, empreinte, vérification de chaîne) ; tests exécutables sous Linux (`tests/Mkr.Orchestration.Tests`), mutation vérifiée.
 - **Tranche 2** : migration 13 (additive), `ITrialEventLog` dans `SqliteProjectStore`, test de migration depuis 8–12 (extension de `MigrationChecks`), test de réouverture d'une session interrompue.
-- **Tranche 3** : branchement de l'acquisition (`PlcAcquisition`) sur le journal ; reprise ; affichage décidé séparément (autorisation requise).
+- **Tranche 3a (faite)** : `PlcAcquisition.CaptureAsync` publie, par un rappel optionnel `trialEvent`, `session_started`, `communication_lost` (jamais pour un simple dépassement de créneau), `communication_restored`, `mode_changed` (mode lu, jamais écrit), puis `interrupted` (arrêt opérateur) ou `session_ended` (autres arrêts, avec la cause) ; un échec du rappel n'est jamais avalé ; `TrialJournalSession` (liaison à une session, reprise avec reconstitution d'un arrêt brutal). 6 contrôles dans `tests/Mkr.Communication.Tests`, mutation vérifiée.
+- **Tranche 3b (à faire)** : branchement de `AcquisitionWindow` (création d'une session par capture, reprise) ; conduite à tenir si le journal ne peut pas être écrit (arrêt de la capture avec message : un texte d'erreur FR/EN à ajouter, à valider) ; `step_detected`, `saturation_entered/left` proviennent de l'analyse des données (diagnostic moteur), pas de l'acquisition : à brancher séparément ; affichage du journal : autorisation requise.
 
 ## Conséquences et risques
 - Volumétrie : un événement par transition, pas par échantillon ; aucune croissance proportionnelle à la durée d'un essai.

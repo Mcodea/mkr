@@ -117,10 +117,11 @@ public interface IReadOnlyAcquisition
     /// <summary>
     /// Reads only. Never issues write, force, control or program operations.
     /// <paramref name="gapClosed"/> is called, when set, just before the first reading that follows a gap.
+    /// <paramref name="trialEvent"/> (kind, source time, JSON detail) receives the process facts of the trial journal (ADR 0014); an exception it throws is never swallowed.
     /// </summary>
     Task<AcquisitionResult> CaptureAsync(AcquisitionTarget target, AcquisitionPlan plan,
         Action<AcquiredSample> received, IProgress<AcquisitionProgress>? progress, CancellationToken cancellationToken,
-        Action<AcquisitionGap>? gapClosed = null);
+        Action<AcquisitionGap>? gapClosed = null, Action<string, DateTimeOffset, string>? trialEvent = null);
 }
 
 /// <summary>

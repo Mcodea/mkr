@@ -617,6 +617,83 @@ else
     }
 }
 
+// ---------- ADR 0014: the acquisition feeds the trial journal ----------
+{
+    var project = Guid.Parse("00000000-0000-0000-0000-0000000000f1");
+    var session = Guid.Parse("00000000-0000-0000-0000-0000000000f2");
+    var modeTarget = Modbus(502) with { Mode = new(6, PlcDataType.Int16), ManualModeValue = 1 };
+
+    async Task<(List<TrialEvent> Events, AcquisitionResult Result)> Journal(Func<AcquisitionTarget, IPlcReader> factory, int samples, CancellationToken token = default, Action<string>? onFact = null)
+    {
+        var events = new List<TrialEvent>();
+        var result = await new PlcAcquisition(factory).CaptureAsync(modeTarget, new AcquisitionPlan(samples, 100, 10), _ => { }, null, token, null,
+            (kind, at, detail) =>
+            {
+                onFact?.Invoke(kind);
+                events.Add(TrialEventChain.Next(events.LastOrDefault(), project, session, kind, at, DateTimeOffset.UtcNow, detail));
+            });
+        return (events, result);
+    }
+
+    await Check("journal: mode change and communication loss/restoration are recorded in order, chain intact", async () =>
+    {
+        // reading (manual), reading (auto), recoverable timeout, reading (auto)
+        var script = new object[] { new PlcReading(1, 2, 3, 1), new PlcReading(1, 2, 3, 0), new PlcReadException("timeout", "t", true), new PlcReading(1, 2, 3, 0) };
+        var cursor = new int[1];
+        var (events, result) = await Journal(_ => new ScriptedReader(script, cursor), 4);
+        var kinds = events.Select(e => e.Kind).ToArray();
+        Assert(kinds.SequenceEqual([TrialEventKinds.SessionStarted, TrialEventKinds.ModeChanged, TrialEventKinds.CommunicationLost,
+            TrialEventKinds.CommunicationRestored, TrialEventKinds.SessionEnded]), "événements inattendus : " + string.Join(",", kinds));
+        Assert(TrialEventChain.Verify(events).Intact, "chaîne rompue");
+        Assert(result.StopReason == "sample_limit" && events[^1].Detail.Contains("sample_limit"), "arrêt non consigné");
+        Assert(events[2].Detail.Contains("timeout"), "cause de la perte non consignée");
+    });
+
+    await Check("journal: an overrun slot alone is not a communication loss", async () =>
+    {
+        var script = new object[] { new PlcReading(1, 2, 3, 0), new PlcReading(1, 2, 3, 0), new PlcReading(1, 2, 3, 0) };
+        var (events, result) = await Journal(_ => new ScriptedReader(script, new int[1], delayMs: 150), 4);
+        Assert(result.Statistics.MissedSamples > 0 && result.Statistics.Gaps.All(g => g.Reason == "overrun"), "le scénario ne produit pas de dépassement");
+        Assert(events.All(e => e.Kind is TrialEventKinds.SessionStarted or TrialEventKinds.SessionEnded), "événement parasite : " + string.Join(",", events.Select(e => e.Kind)));
+    });
+
+    await Check("journal: an operator stop is an interruption (resumable), not an end", async () =>
+    {
+        using var stop = new CancellationTokenSource();
+        var script = new object[] { new PlcReading(1, 2, 3, 0), new PlcReading(1, 2, 3, 0) };
+        var (events, result) = await Journal(_ => new ScriptedReader(script, new int[1]), 1000, stop.Token, kind => { if (kind == TrialEventKinds.SessionStarted) stop.CancelAfter(350); });
+        Assert(result.StopReason == "operator_stop" && events[^1].Kind == TrialEventKinds.Interrupted, "arrêt opérateur non consigné comme interruption");
+        Assert(TrialEventChain.Verify(events).Intact && !TrialEventChain.NeedsReconstitution(events[^1]), "journal incohérent après interruption");
+        // the same session can be resumed
+        Assert(TrialEventChain.Next(events[^1], project, session, TrialEventKinds.Resumed, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, "{}").Sequence == events.Count + 1, "reprise refusée");
+    });
+
+    await Check("journal: a configuration refusal ends the session with its reason", async () =>
+    {
+        var script = new object[] { new PlcReadException("illegal_address", "adresse", false) };
+        var (events, result) = await Journal(_ => new ScriptedReader(script, new int[1]), 3);
+        Assert(events[^1].Kind == TrialEventKinds.SessionEnded && events[^1].Detail.Contains("illegal_address") && result.StopReason == "illegal_address", "refus non consigné");
+    });
+
+    await Check("journal: a failing journal is never swallowed by the acquisition", async () =>
+    {
+        bool thrown = false;
+        try
+        {
+            await new PlcAcquisition(_ => new ScriptedReader([new PlcReading(1, 2, 3, 0)], new int[1])).CaptureAsync(modeTarget, new AcquisitionPlan(1, 100, 10), _ => { }, null, default, null,
+                (_, _, _) => throw new IOException("journal indisponible"));
+        }
+        catch (IOException) { thrown = true; }
+        Assert(thrown, "l'échec d'écriture du journal a été avalé");
+    });
+
+    await Check("journal: without a callback the acquisition behaves as before", async () =>
+    {
+        var result = await new PlcAcquisition(_ => new ScriptedReader([new PlcReading(1, 2, 3, 0)], new int[1])).CaptureAsync(modeTarget, new AcquisitionPlan(1, 100, 10), _ => { }, null, default);
+        Assert(result.StopReason == "sample_limit" && result.Statistics.Received == 1, "comportement modifié sans journal");
+    });
+}
+
 Console.WriteLine($"{passed} réussite(s), {failures.Count} échec(s).");
 return failures.Count == 0 ? 0 : 1;
 
@@ -639,4 +716,18 @@ static string FindRoot()
 internal sealed class SynchronousProgress(Action<AcquisitionProgress> report) : IProgress<AcquisitionProgress>
 {
     public void Report(AcquisitionProgress value) => report(value);
+}
+
+// Scripted PLC reader for the journal checks: each ReadAsync returns the next reading or throws the next exception; the last item repeats.
+sealed class ScriptedReader(object[] script, int[] cursor, int delayMs = 0) : IPlcReader
+{
+    public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+    public async Task<PlcReading> ReadAsync(CancellationToken token)
+    {
+        if (delayMs > 0) await Task.Delay(delayMs, token);
+        var item = script[Math.Min(cursor[0]++, script.Length - 1)];
+        if (item is Exception error) throw error;
+        return (PlcReading)item;
+    }
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

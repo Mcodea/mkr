@@ -17,7 +17,7 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
 
     public async Task<AcquisitionResult> CaptureAsync(AcquisitionTarget target, AcquisitionPlan plan,
         Action<AcquiredSample> received, IProgress<AcquisitionProgress>? progress, CancellationToken cancellationToken,
-        Action<AcquisitionGap>? gapClosed = null)
+        Action<AcquisitionGap>? gapClosed = null, Action<string, DateTimeOffset, string>? trialEvent = null)
     {
         if (PlcDecoding.Validate(target, plan, maximumSamples) is { } invalid) throw new ArgumentException(invalid);
         var clock = Stopwatch.StartNew();
@@ -33,6 +33,11 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
         double? lastRoundTrip = null;
         string reason = "sample_limit";
         IPlcReader? reader = null;
+        // ADR 0014: process facts for the trial journal. A failure of the callback is never swallowed (it propagates to the caller).
+        bool communicationLost = false;
+        bool? previousInManual = null;
+        void Fact(string kind, string detail) => trialEvent?.Invoke(kind, DateTimeOffset.UtcNow, detail);
+        string Json(object value) => System.Text.Json.JsonSerializer.Serialize(value);
 
         void Report(AcquisitionState state, int scheduled) => progress?.Report(new(state, receivedCount, plan.Samples, missed,
             clock.Elapsed, TimeSpan.FromMilliseconds(Math.Max(0, plan.Samples - scheduled) * (double)plan.PeriodMs),
@@ -41,6 +46,11 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
         void Miss(int index, string why)
         {
             missed++;
+            if (why != "overrun" && !communicationLost)
+            {
+                communicationLost = true;
+                Fact(TrialEventKinds.CommunicationLost, Json(new { reason = why, slot = index }));
+            }
             gap ??= (startUtc + index * period, why, 0, clock.Elapsed);
             gap = gap.Value with { Count = gap.Value.Count + 1 };
         }
@@ -58,6 +68,7 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
 
         try
         {
+            Fact(TrialEventKinds.SessionStarted, Json(new { samples = plan.Samples, periodMs = plan.PeriodMs, target = target.Describe() }));
             Report(AcquisitionState.Connecting, 0);
             for (int index = 0; index < plan.Samples; index++)
             {
@@ -91,11 +102,19 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
                     var reading = await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
                     var roundTrip = clock.Elapsed - sent;
                     CloseGap();
+                    if (communicationLost)
+                    {
+                        communicationLost = false;
+                        Fact(TrialEventKinds.CommunicationRestored, Json(new { slot = index }));
+                    }
                     lastRoundTrip = roundTrip.TotalMilliseconds;
                     roundTrips.Add(lastRoundTrip.Value);
                     receivedCount++;
                     bool? inManual = reading.Mode is { } rawMode ? rawMode == target.ManualModeValue : null;
                     if (inManual == false) notManual++;
+                    if (inManual is { } now && previousInManual is { } before && now != before)
+                        Fact(TrialEventKinds.ModeChanged, Json(new { rawMode = reading.Mode, manual = now, slot = index }));
+                    if (inManual is not null) previousInManual = inManual;
                     received(new AcquiredSample(sentUtc + roundTrip / 2,
                         PlcDecoding.Scale(reading.Sp, target.Sp), PlcDecoding.Scale(reading.Pv, target.Pv), PlcDecoding.Scale(reading.Mv, target.Mv),
                         lastRoundTrip.Value, reading.Sp, reading.Pv, reading.Mv, reading.Mode, inManual));
@@ -140,6 +159,9 @@ public sealed class PlcAcquisition(Func<AcquisitionTarget, IPlcReader>? factory 
             if (reader is not null) await reader.DisposeAsync().ConfigureAwait(false);
         }
         CloseGap();
+        // An operator stop is an interruption (the session can be resumed); every other stop ends the session with its reason.
+        Fact(reason == "operator_stop" ? TrialEventKinds.Interrupted : TrialEventKinds.SessionEnded,
+            Json(new { stopReason = reason, received = receivedCount, missed }));
         var statistics = new AcquisitionStatistics(plan.Samples, receivedCount, missed, reconnections,
             roundTrips.Count > 0 ? roundTrips.Average() : 0, roundTrips.Count > 0 ? roundTrips.Max() : 0,
             maximumLateness, gaps.ToArray(), notManual);
