@@ -123,6 +123,7 @@ try
     migrated.SaveLoopBrief(project.Id, brief);
     Require(new SqliteProjectStore(legacyPath).ReadLoopBrief(project.Id) == brief, "Loop definition survives reopening.");
     Require(directory.GetFiles("legacy.db.backup-*").Length == 1, "Reopening a database already at the current schema makes no further backup.");
+    MigrationChecks.Run(directory, Require);
     var raw = Encoding.UTF8.GetBytes("t;mesure\r\n2025-01-01T00:00:00Z;2\r\n2025-01-01T00:00:01Z;4\r\n");
     var preview = await engine.InspectAsync(raw, ";", default);
     Require(preview.RowCount == 2 && preview.Quality is null, "CSV inspection returns unmodified fields.");
