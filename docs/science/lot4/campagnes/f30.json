@@ -1,0 +1,37 @@
+{
+ "campaign": "f30",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-motifs-abstention-residuels-F30.md",
+ "code_commit": "b41a3a78520ec50a2a826a6d3a3c3826a16461d0",
+ "engine_tree": "ec3ec36e2f72d426f8234c5a53e275e25446719f",
+ "runner": "tests/reference/validation_study/recourse/run_f30.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 1200,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 29,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f30.py {rows} {out}"
+ },
+ "row_required": [
+  "white",
+  "ar09",
+  "policies"
+ ]
+}
