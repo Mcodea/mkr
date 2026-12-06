@@ -5,7 +5,7 @@ Protocole : `protocole-motifs-abstention-residuels-F30.md`, pré-enregistré ava
 ## Exécution et intégrité
 Run 47586356629 (GitHub Actions, code épinglé b41a3a7, arbre `engine` ec3ec36e, 16 lots). Artefact `camp-f30-b41a3a78-final-run47586356629` (id 15960279124, SHA-256 `56a5bac5…` identique au condensat GitHub). `verify` : 1 200/1 200 cas, 0 manquant, 0 doublon, 0 plantage, 16 provenances conformes, politique `bartlett` dans 100 % des lignes. Contrôle de graine : 0 cas (pas de graine locale). **Reproductibilité** : 10 cas (graine 3013) recalculés localement, **0 écart** (`campagnes/preuves/f30-recalcul-*.json*`). Données : `donnees-recourse/f30.jsonl.gz` ; chiffres : `resultats-motifs-abstention-residuels-F30.json`.
 
-**Défavorable à signaler** : 135 cas sur 1 200 (11,3 %) ne sont pas analysables car l'identification d'un des deux bruits a échoué avant la porte (`fit_baseline` 95, `fit_response` 57, répartis sur les deux bruits) ; les critères sont évalués sur 1 065 cas à deux bras complets. La cause de ces échecs n'est pas instruite ici.
+**Défavorable à signaler** : 135 cas sur 1 200 (11,3 %) ne sont pas analysables car l'identification d'un des deux bruits a échoué avant la porte (événements par bras : `fit_baseline` 95, `fit_response` 57, sur les deux bruits ; un cas peut échouer dans les deux bras) ; les critères sont évalués sur 1 065 cas à deux bras complets. La cause de ces échecs n'est pas instruite ici.
 
 ## Résultats (1 065 cas analysables)
 | Critère | Résultat |
