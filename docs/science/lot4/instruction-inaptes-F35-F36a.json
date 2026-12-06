@@ -1,0 +1,604 @@
+{
+ "cas": [
+  {
+   "campagne": "f35a",
+   "cle": [
+    "P6",
+    8,
+    20,
+    94087
+   ],
+   "verite": "P6",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.05,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.93,
+   "variationEstimee": 0.072,
+   "variationMinimaleSure": 0.13,
+   "ratioCouverture": 2.4,
+   "msSommets": 1.87,
+   "msInterieur": 1.81,
+   "retardModeleMax": 11.883461723274527,
+   "retardVrai": 12.434489553682644
+  },
+  {
+   "campagne": "f35a",
+   "cle": [
+    "P6",
+    8,
+    20,
+    94132
+   ],
+   "verite": "P6",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.06,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 2.06,
+   "variationEstimee": 0.085,
+   "variationMinimaleSure": 0.14,
+   "ratioCouverture": 2.4,
+   "msSommets": 1.91,
+   "msInterieur": 1.84,
+   "retardModeleMax": 24.642227194305466,
+   "retardVrai": 24.679355278672126
+  },
+  {
+   "campagne": "f35a",
+   "cle": [
+    "P6",
+    8,
+    20,
+    94155
+   ],
+   "verite": "P6",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.05,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 2.0,
+   "variationEstimee": 0.044,
+   "variationMinimaleSure": 0.06,
+   "ratioCouverture": 1.6,
+   "msSommets": 1.97,
+   "msInterieur": 1.94,
+   "retardModeleMax": 76.34476577966188,
+   "retardVrai": 79.2417901072313
+  },
+  {
+   "campagne": "f35a",
+   "cle": [
+    "P6",
+    8,
+    20,
+    94189
+   ],
+   "verite": "P6",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.01,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.92,
+   "variationEstimee": 0.088,
+   "variationMinimaleSure": 0.13,
+   "ratioCouverture": 2.3,
+   "msSommets": 1.88,
+   "msInterieur": 1.81,
+   "retardModeleMax": 1.4789341351570564,
+   "retardVrai": 1.5636496796613517
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P6",
+    3,
+    50,
+    95046
+   ],
+   "verite": "P6",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 2.55,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.36,
+   "variationEstimee": 0.107,
+   "variationMinimaleSure": 0.19,
+   "ratioCouverture": 3.8,
+   "msSommets": 1.63,
+   "msInterieur": 1.58,
+   "retardModeleMax": 0.3413497219155074,
+   "retardVrai": 0.7611950187709675
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P6",
+    3,
+    50,
+    95046
+   ],
+   "verite": "P6",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 3.36,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.44,
+   "variationEstimee": 0.107,
+   "variationMinimaleSure": 0.27,
+   "ratioCouverture": 4.4,
+   "msSommets": 1.79,
+   "msInterieur": 1.72,
+   "retardModeleMax": 0.3413497219155074,
+   "retardVrai": 0.7611950187709675
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P6",
+    3,
+    20,
+    95047
+   ],
+   "verite": "P6",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.21,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.29,
+   "variationEstimee": 0.431,
+   "variationMinimaleSure": null,
+   "ratioCouverture": 0.3,
+   "msSommets": 1.7,
+   "msInterieur": 1.55,
+   "retardModeleMax": 1.7958908008322292,
+   "retardVrai": 2.7859490604811925
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    5,
+    20,
+    95063
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.29,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.73,
+   "variationEstimee": 0.084,
+   "variationMinimaleSure": 0.18,
+   "ratioCouverture": 3.7,
+   "msSommets": 1.82,
+   "msInterieur": 1.77,
+   "retardModeleMax": 18.930558441273554,
+   "retardVrai": 35.735690338705076
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    20,
+    95069
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "robust",
+   "ms": 6.53,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.23,
+   "variationEstimee": 0.062,
+   "variationMinimaleSure": 0.3,
+   "ratioCouverture": 15.4,
+   "msSommets": 1.31,
+   "msInterieur": 1.3,
+   "retardModeleMax": 0.11000000000000032,
+   "retardVrai": 1.0173721525531383
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    20,
+    95069
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 2.47,
+   "classe": "instable",
+   "msMemeBoiteVraisParametres": 1.41,
+   "variationEstimee": 0.062,
+   "variationMinimaleSure": 0.5,
+   "ratioCouverture": 18.7,
+   "msSommets": 1.57,
+   "msInterieur": 1.55,
+   "retardModeleMax": 0.11000000000000032,
+   "retardVrai": 1.0173721525531383
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    20,
+    95069
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 1.58,
+   "classe": "instable",
+   "msMemeBoiteVraisParametres": 1.59,
+   "variationEstimee": 0.062,
+   "variationMinimaleSure": null,
+   "ratioCouverture": 18.7,
+   "msSommets": 1.7,
+   "msInterieur": 1.67,
+   "retardModeleMax": 0.11000000000000032,
+   "retardVrai": 1.0173721525531383
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    5,
+    20,
+    95082
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 2.24,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.2,
+   "variationEstimee": 0.373,
+   "variationMinimaleSure": 0.39,
+   "ratioCouverture": 1.0,
+   "msSommets": 1.58,
+   "msInterieur": 1.44,
+   "retardModeleMax": 0.05500000000000016,
+   "retardVrai": 0.6417587870894005
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    5,
+    20,
+    95082
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.73,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.24,
+   "variationEstimee": 0.373,
+   "variationMinimaleSure": 0.49,
+   "ratioCouverture": 1.0,
+   "msSommets": 1.77,
+   "msInterieur": 1.57,
+   "retardModeleMax": 0.05500000000000016,
+   "retardVrai": 0.6417587870894005
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    50,
+    95083
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 2.52,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.34,
+   "variationEstimee": 0.049,
+   "variationMinimaleSure": 0.19,
+   "ratioCouverture": 8.1,
+   "msSommets": 1.52,
+   "msInterieur": 1.5,
+   "retardModeleMax": 0.5180000000000105,
+   "retardVrai": 1.8913826061289492
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    50,
+    95083
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 5.03,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.49,
+   "variationEstimee": 0.049,
+   "variationMinimaleSure": 0.31,
+   "ratioCouverture": 10.4,
+   "msSommets": 1.78,
+   "msInterieur": 1.75,
+   "retardModeleMax": 0.5180000000000105,
+   "retardVrai": 1.8913826061289492
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P6",
+    5,
+    20,
+    95099
+   ],
+   "verite": "P6",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.13,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.77,
+   "variationEstimee": 0.126,
+   "variationMinimaleSure": 0.17,
+   "ratioCouverture": 1.7,
+   "msSommets": 1.84,
+   "msInterieur": 1.75,
+   "retardModeleMax": 2.9400000384944214,
+   "retardVrai": 3.7899740036503635
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    20,
+    95104
+   ],
+   "verite": "P2",
+   "modele": "FOPDT",
+   "objectif": "performance",
+   "ms": 2.18,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.41,
+   "variationEstimee": 0.155,
+   "variationMinimaleSure": 0.24,
+   "ratioCouverture": 1.4,
+   "msSommets": 1.81,
+   "msInterieur": 1.66,
+   "retardModeleMax": 2.711547802360603,
+   "retardVrai": 8.145856531855017
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    3,
+    20,
+    95117
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.02,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.84,
+   "variationEstimee": 0.029,
+   "variationMinimaleSure": 0.07,
+   "ratioCouverture": 2.0,
+   "msSommets": 1.93,
+   "msInterieur": 1.92,
+   "retardModeleMax": 5.62894962329164,
+   "retardVrai": 6.318980274377805
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    3,
+    20,
+    95136
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "robust",
+   "ms": 2.54,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.25,
+   "variationEstimee": 0.061,
+   "variationMinimaleSure": 0.22,
+   "ratioCouverture": 8.6,
+   "msSommets": 1.29,
+   "msInterieur": 1.28,
+   "retardModeleMax": 0.3092063529065324,
+   "retardVrai": 2.639100766799524
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    3,
+    20,
+    95136
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 7.92,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.41,
+   "variationEstimee": 0.061,
+   "variationMinimaleSure": 0.4,
+   "ratioCouverture": 8.6,
+   "msSommets": 1.56,
+   "msInterieur": 1.54,
+   "retardModeleMax": 0.3092063529065324,
+   "retardVrai": 2.639100766799524
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P3",
+    3,
+    20,
+    95136
+   ],
+   "verite": "P3",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 39.72,
+   "classe": "instable",
+   "msMemeBoiteVraisParametres": 1.55,
+   "variationEstimee": 0.061,
+   "variationMinimaleSure": 0.5,
+   "ratioCouverture": 8.6,
+   "msSommets": 1.69,
+   "msInterieur": 1.67,
+   "retardModeleMax": 0.3092063529065324,
+   "retardVrai": 2.639100766799524
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    50,
+    95140
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "balanced",
+   "ms": 2.24,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.27,
+   "variationEstimee": 0.176,
+   "variationMinimaleSure": 0.2,
+   "ratioCouverture": 2.4,
+   "msSommets": 1.55,
+   "msInterieur": 1.49,
+   "retardModeleMax": 0.137,
+   "retardVrai": 0.6030093818657281
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    5,
+    50,
+    95140
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.86,
+   "classe": "majeure",
+   "msMemeBoiteVraisParametres": 1.32,
+   "variationEstimee": 0.176,
+   "variationMinimaleSure": 0.3,
+   "ratioCouverture": 2.7,
+   "msSommets": 1.7,
+   "msInterieur": 1.62,
+   "retardModeleMax": 0.137,
+   "retardVrai": 0.6030093818657281
+  },
+  {
+   "campagne": "f35b",
+   "cle": [
+    "P2",
+    3,
+    20,
+    95203
+   ],
+   "verite": "P2",
+   "modele": "SOPDT",
+   "objectif": "performance",
+   "ms": 2.09,
+   "classe": "marginal",
+   "msMemeBoiteVraisParametres": 1.5,
+   "variationEstimee": 0.185,
+   "variationMinimaleSure": 0.21,
+   "ratioCouverture": 1.4,
+   "msSommets": 1.87,
+   "msInterieur": 1.76,
+   "retardModeleMax": 18.658251259146677,
+   "retardVrai": 28.01797324168104
+  }
+ ],
+ "comptes": {
+  "performance": {
+   "marginal": 10,
+   "majeure": 4,
+   "instable": 2
+  },
+  "balanced": {
+   "majeure": 3,
+   "instable": 1,
+   "marginal": 2
+  },
+  "robust": {
+   "majeure": 2
+  }
+ },
+ "contrefactuels": {
+  "P6_blanc": {
+   "V1": [
+    25,
+    11
+   ],
+   "V2": [
+    21,
+    1
+   ],
+   "V3": [
+    0,
+    0
+   ],
+   "V4": [
+    29,
+    0
+   ]
+  },
+  "P3_ar1": {
+   "V1": [
+    30,
+    0
+   ],
+   "V2": [
+    19,
+    0
+   ],
+   "V3": [
+    0,
+    0
+   ],
+   "V4": [
+    20,
+    0
+   ]
+  },
+  "P2_ar1": {
+   "V1": [
+    29,
+    0
+   ],
+   "V2": [
+    17,
+    1
+   ],
+   "V3": [
+    27,
+    0
+   ],
+   "V4": [
+    29,
+    0
+   ]
+  },
+  "note": "[recommandés, inaptes] ; V1 réglage F35 ; V2 nouvelles graines de bruit ; V3 SNR 5000 (abstentions : P6 57/64, P3 31/32) ; V4 modèle structurel adapté (voir protocole F36a)"
+ }
+}
