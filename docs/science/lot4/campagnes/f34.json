@@ -1,0 +1,37 @@
+{
+ "campaign": "f34",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-securite-par-objectif-bruit-colore-F34.md",
+ "code_commit": "93e2bd3907f64ddd89609f0353c9ed9c0955eb46",
+ "engine_tree": "ed72c0f0ed2acb1b6892a2a29c2b2650e5ece0e0",
+ "runner": "tests/reference/validation_study/recourse/run_f34.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 4800,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 24,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f24.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
+}
