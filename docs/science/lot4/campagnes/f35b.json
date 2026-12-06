@@ -1,6 +1,6 @@
 {
  "campaign": "f35b",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-securite-par-objectif-SOPDT-F35.md",
  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",

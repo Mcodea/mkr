@@ -1,0 +1,322 @@
+[
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 0,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 1,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 10,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 11,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 12,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 13,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 14,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 15,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 2,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 3,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 4,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 5,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 6,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 7,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 8,
+  "shards": 16,
+  "slice_seconds": 3000
+ },
+ {
+  "campaign": "f35b",
+  "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+  "dependencies": {
+   "et-xmlfile": "2.0.0",
+   "numpy": "2.3.5",
+   "openpyxl": "3.1.5",
+   "scipy": "1.17.0",
+   "tzdata": "2025.2"
+  },
+  "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+  "github_attempt": "1",
+  "github_run_id": "47652471376",
+  "python": "3.12",
+  "runner": "tests/reference/validation_study/recourse/run_f35b.py",
+  "runner_sha256": "ee9de86ee9251b87e7fd3cc657895363a663d5403e313c85588d44450a71eae0",
+  "shard": 9,
+  "shards": 16,
+  "slice_seconds": 3000
+ }
+]
