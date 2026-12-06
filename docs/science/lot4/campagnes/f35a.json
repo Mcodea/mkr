@@ -1,0 +1,37 @@
+{
+ "campaign": "f35a",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-securite-par-objectif-SOPDT-F35.md",
+ "code_commit": "ff7766a27759a8aec5cf9e8c9b0b11e5f1d65bfc",
+ "engine_tree": "38a23da5cba3ea696e3d39341496ab60ac7cef5a",
+ "runner": "tests/reference/validation_study/recourse/run_f35a.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 5994,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 24,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f24.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
+}
