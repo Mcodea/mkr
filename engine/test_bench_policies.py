@@ -155,6 +155,40 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_f35_benches_cover_the_self_regulating_cells_with_new_indices_and_each_noise(self):
+        """F35 : P2/P3/P6 x SNR 20/50/200 x L 3/5/8, indices neufs (94000 blanc, 95000 AR(1)), production 1.3.0 ; hooks restaurés."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f19                                                          # noqa: E401
+            names = ("adopt", "job", "p1", "START", "COUNT", "FAMILIES", "SNRS", "LENGTHS")
+            original = {n: getattr(run_f19, n) for n in names}
+            original_build = run_f19.bench.build
+            for module, start, noise in (("run_f35a", 94000, "white"), ("run_f35b", 95000, "ar09")):
+                seen = []
+                run_f19.bench.build = lambda family, length, snr, noise_, index, seen=seen: seen.append(noise_)
+                __import__(module)
+                self.assertEqual((run_f19.START, run_f19.COUNT, run_f19.FAMILIES, run_f19.SNRS, run_f19.LENGTHS), (start, 222, ("P2", "P3", "P6"), (20, 50, 200), (3, 5, 8)))
+                run_f19.bench.build("P2", 3, 20, "white", start)
+                self.assertEqual(seen, [noise if noise == "ar09" else "white"])
+                run_f19.adopt()
+                self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", "1.3.0"))
+                run_f19.bench.build = original_build
+                for n, v in original.items():
+                    setattr(run_f19, n, v)
+                for name in (module, "run_f24", "run_f31_common", "run_f28_common"):
+                    sys.modules.pop(name, None)
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            if "run_f19" in sys.modules and "original" in locals():
+                module = sys.modules["run_f19"]
+                for n, v in original.items():
+                    setattr(module, n, v)
+                module.bench.build = original_build
+            for name in ("run_f35a", "run_f35b", "run_f24", "run_f31_common", "run_f28_common"):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
     def test_half_rule_bench_is_independent_of_the_policies(self):
         """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
         source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
