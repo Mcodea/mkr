@@ -1,0 +1,24 @@
+{
+ "campaign": "f33",
+ "checked": 0,
+ "mismatches": 0,
+ "tolerance": 1e-06,
+ "problems": [],
+ "detail": [],
+ "provenance": {
+  "campaign": "f33",
+  "code_commit": "fdc7458b08bbaa461ce18ef15e14bf6e9d1af957",
+  "engine_tree": "54c6fb170af1cdf423b8fdd151ae93e887c374da",
+  "runner": "tests/reference/validation_study/recourse/run_f33.py",
+  "runner_sha256": "9d1aa437a857cbc8262d075aa6a7fb1ceba507d265a770d0a94335059ac3ee28",
+  "dependencies": {
+   "numpy": "2.3.5",
+   "scipy": "1.17.0",
+   "openpyxl": "3.1.5",
+   "et-xmlfile": "2.0.0",
+   "tzdata": "2025.2"
+  },
+  "python": "3.12"
+ },
+ "ok": true
+}

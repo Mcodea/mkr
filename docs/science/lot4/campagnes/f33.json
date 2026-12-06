@@ -1,6 +1,6 @@
 {
  "campaign": "f33",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-rejeu-compromis-par-objectif-sous-1.3.0-F33.md",
  "code_commit": "fdc7458b08bbaa461ce18ef15e14bf6e9d1af957",
  "engine_tree": "54c6fb170af1cdf423b8fdd151ae93e887c374da",
