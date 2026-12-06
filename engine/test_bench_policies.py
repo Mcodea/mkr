@@ -189,6 +189,31 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_f36b_candidate_boxes_are_never_narrower_than_the_current_chain(self):
+        """F36b : chaque candidat n'élargit la boîte qu'autour du nominal de la chaîne actuelle (jamais moins prudent) ; composante muette = charge utile identique."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f36b_common as common
+            base = dict(family="SOPDT", gain=2.0, tauSeconds=10.0, delaySeconds=3.0, secondTauSeconds=4.0, sampleSeconds=0.5,
+                        standardErrors=dict(gain=0.05, tauSeconds=0.4, delaySeconds=0.1), objective="balanced", derivativeFilterRatio=None, processVariationPercent=5.0, optimise=False)
+            other = dict(base, gain=2.2, tauSeconds=11.0, delaySeconds=2.5, secondTauSeconds=3.0)
+            widths = common._widths(base)
+            self.assertEqual(common._enlarged(base, [None, None, None, None])["standardErrors"], dict(gain=widths[0] / 2, tauSeconds=widths[1] / 2, delaySeconds=widths[2] / 2))
+            extra = common.envelope_extra(base, other)
+            enlarged = common._enlarged(base, extra)
+            new = common._widths(enlarged)
+            for before, after in zip(widths[:3], new[:3]):
+                self.assertGreaterEqual(after, before - 1e-12)
+            self.assertGreaterEqual(new[0], abs(other["gain"] - base["gain"]) + common._widths(other)[0] - 1e-12)      # la boîte de M' est contenue autour du nominal de M
+            self.assertEqual((enlarged["gain"], enlarged["tauSeconds"], enlarged["delaySeconds"]), (base["gain"], base["tauSeconds"], base["delaySeconds"]))
+            self.assertIn("secondTauSeconds", enlarged["standardErrors"])
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            for name in ("run_f36b_common",):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
     def test_half_rule_bench_is_independent_of_the_policies(self):
         """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
         source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
