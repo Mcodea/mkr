@@ -108,6 +108,28 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_f33_bench_replays_f24_under_the_production_gate_with_the_original_keys(self):
+        """F33 : rejeu de F24 sous l'état de production 1.3.0 (Bartlett + K1) ; mêmes indices que F24 ; p1 par objectif restauré."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f19                                                          # noqa: E401
+            original = (run_f19.adopt, run_f19.job, run_f19.p1, run_f19.START, run_f19.COUNT)
+            import run_f33, run_f31_common                                          # noqa: E401
+            self.assertEqual((run_f19.START, run_f19.COUNT), (86000, 200))
+            self.assertIs(run_f19.adopt, run_f31_common.adopt_f31)
+            self.assertEqual(run_f31_common.MODE, "marriott_pope")
+            run_f19.adopt()
+            self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", "1.3.0"))
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            if "run_f19" in sys.modules and "original" in locals():
+                module = sys.modules["run_f19"]
+                module.adopt, module.job, module.p1, module.START, module.COUNT = original
+            for name in ("run_f33", "run_f24", "run_f31_common", "run_f28_common"):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
     def test_half_rule_bench_is_independent_of_the_policies(self):
         """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
         source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
