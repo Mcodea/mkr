@@ -1,0 +1,119 @@
+{
+ "campaigns": "f31a+f31b",
+ "seed": 3113,
+ "keys": [
+  [
+   "I2",
+   2,
+   50,
+   92003
+  ],
+  [
+   "I2",
+   2,
+   20,
+   92027
+  ],
+  [
+   "I2",
+   5,
+   200,
+   92033
+  ],
+  [
+   "I1",
+   2,
+   20,
+   92034
+  ],
+  [
+   "I1",
+   8,
+   50,
+   92066
+  ],
+  [
+   "I1",
+   5,
+   20,
+   92073
+  ],
+  [
+   "I2",
+   3,
+   20,
+   92077
+  ],
+  [
+   "I1",
+   5,
+   20,
+   92088
+  ],
+  [
+   "I2",
+   3,
+   50,
+   92090
+  ],
+  [
+   "I1",
+   2,
+   200,
+   92095
+  ]
+ ],
+ "compared_per_campaign": 10,
+ "discrete_mismatches": 0,
+ "float_fields_above_1e-6": [
+  {
+   "campaign": "f31a",
+   "key": [
+    "I1",
+    2,
+    200,
+    92095
+   ],
+   "field": "white/gate/IntegrateurInertie/validationResidualLagOne",
+   "local": 0.0020701855587247414,
+   "artifact": 0.0020701496814583384
+  },
+  {
+   "campaign": "f31b",
+   "key": [
+    "I2",
+    2,
+    50,
+    92003
+   ],
+   "field": "white/gate/IntegrateurInertie/validationResidualLagOne",
+   "local": 0.06749225786521763,
+   "artifact": 0.06749161332037708
+  },
+  {
+   "campaign": "f31b",
+   "key": [
+    "I1",
+    8,
+    50,
+    92066
+   ],
+   "field": "white/gate/IntegrateurInertie/validationResidualLagOne",
+   "local": -0.00015781012293562802,
+   "artifact": -0.00015780889512981478
+  },
+  {
+   "campaign": "f31b",
+   "key": [
+    "I1",
+    2,
+    200,
+    92095
+   ],
+   "field": "white/gate/IntegrateurInertie/validationResidualLagOne",
+   "local": 0.0020701855587247414,
+   "artifact": 0.0020701496814583384
+  }
+ ],
+ "note": "aucune différence discrète (sélection, issues, motifs de rejet) sur 20 cas recalculés ; 4 valeurs flottantes d'un diagnostic (autocorrélation des résidus, IntegrateurInertie, bruit blanc) diffèrent de 1,2e-8 à 6,4e-7 en absolu (relatif jusqu'à 1,7e-5), au-delà de la tolérance 1e-6 des campagnes précédentes ; cause non établie (numpy 2.3.5 et scipy 1.17.0 identiques à l'exécuteur ; Python 3.13 local contre 3.12)"
+}
