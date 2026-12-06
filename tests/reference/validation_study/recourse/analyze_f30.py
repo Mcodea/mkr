@@ -1,4 +1,4 @@
-"""Critères B1-B4 (analyse de F26 réutilisée) de `protocole-motifs-abstention-residuels-F30.md` (figé ; critères B1–B4, motifs de F26 étendus). Usage : python analyze_f30.py f26.jsonl [sortie.json]"""
+"""Critères B1-B4 (analyse de F26 réutilisée) de `protocole-motifs-abstention-residuels-F30.md` (figé ; critères B1–B4, motifs de F26 étendus). Usage : python analyze_f30.py f30.jsonl [sortie.json]"""
 import collections
 import json
 import sys
@@ -44,6 +44,18 @@ inept = lambda r, a: rec(r, a) and bool(r["ar09"][a]["inept"])               # n
 p0 = [r for r in ok if rec(r, "P0")]
 rob = [r for r in ok if rec(r, "P1") and r["ar09"]["P1"].get("robust")]
 res["A4"] = dict(P0_recommended=prop(sum(inept(r, "P0") for r in p0), len(p0)), P1_robust=prop(sum(inept(r, "P1") for r in rob), len(rob)))
+# B2 (protocole F30) : pour CHAQUE motif, part des abstentions AR(1) où il est le seul bloquant (le retirer laisserait une famille acceptée).
+all_motifs = sorted({m for r in ar_abs for s_ in reasons_of(r).values() for m in s_})
+res["B2_sole_blocker"] = {m: dict(count=sum(accepted_without(r, m) for r in ar_abs), share=(sum(accepted_without(r, m) for r in ar_abs) / len(ar_abs)) if ar_abs else None) for m in all_motifs}
+res["B2_dominant_sole_blocker_over_50pc"] = [m for m, v in res["B2_sole_blocker"].items() if v["share"] is not None and v["share"] > 0.5]
+# B3 : cellules (famille, SNR, L) à abstention AR(1) >= 90 %.
+cells = collections.defaultdict(lambda: [0, 0])
+for r in ok:
+    c = cells[(r["family"], r["snr"], r["length"])]
+    c[1] += 1
+    c[0] += abst(r, "ar09")
+res["B3_cells_abstention_ge_90pc"] = [dict(family=k[0], snr=k[1], length=k[2], abstained=v[0], n=v[1]) for k, v in sorted(cells.items()) if v[1] and v[0] / v[1] >= 0.9]
+res["B3_cells_total"] = len(cells)
 res["strata_ar09_abstention"] = {key: {str(v): prop(sum(abst(r, "ar09") for r in ok if r[key] == v), sum(r[key] == v for r in ok)) for v in sorted({r[key] for r in ok})} for key in ("family", "snr", "length")}
 text = json.dumps(res, indent=1, default=float)
 print(text)
