@@ -130,6 +130,31 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_f34_bench_uses_ar1_noise_new_indices_and_the_production_gate(self):
+        """F34 : bruit AR(1) 0,9 imposé au constructeur d'essais, indices neufs 93000-93199 (aucun recouvrement avec les bancs antérieurs), état de production 1.3.0 ; hooks restaurés."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f19                                                          # noqa: E401
+            original = (run_f19.adopt, run_f19.job, run_f19.p1, run_f19.START, run_f19.COUNT, run_f19.SNRS, run_f19.bench.build)
+            seen = []
+            run_f19.bench.build = lambda family, length, snr, noise, index: seen.append(noise)
+            import run_f34, run_f31_common                                          # noqa: E401
+            self.assertEqual((run_f19.START, run_f19.COUNT, run_f19.SNRS), (93000, 200, (20, 50, 200)))
+            run_f19.bench.build("I1", 2, 20, "white", 93000)
+            self.assertEqual(seen, ["ar09"])
+            self.assertEqual(run_f31_common.MODE, "marriott_pope")
+            run_f19.adopt()
+            self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", "1.3.0"))
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            if "run_f19" in sys.modules and "original" in locals():
+                module = sys.modules["run_f19"]
+                module.adopt, module.job, module.p1, module.START, module.COUNT, module.SNRS, module.bench.build = original
+            for name in ("run_f34", "run_f24", "run_f31_common", "run_f28_common"):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
     def test_half_rule_bench_is_independent_of_the_policies(self):
         """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
         source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
