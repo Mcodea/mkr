@@ -1,0 +1,37 @@
+{
+ "campaign": "f32a",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-non-regression-profil-bruit-F32.md",
+ "code_commit": "b4992cc52ae5c0110a96e51a6b2da06a56cd816a",
+ "engine_tree": "73b8260905059f8571d3ede9904747fed84fc33d",
+ "runner": "tests/reference/validation_study/recourse/run_f32a.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 5994,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 29,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f23.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
+}

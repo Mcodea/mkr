@@ -1,6 +1,6 @@
 {
  "campaign": "f31b",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-correction-biais-profil-bruit-F31.md",
  "code_commit": "012df93e47b075c080c9b20b9005fe3b29fc9d2d",
  "engine_tree": "8e4d841661e573b8be3b1e4727c4c0e03db92a52",
