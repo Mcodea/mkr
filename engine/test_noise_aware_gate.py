@@ -1,4 +1,5 @@
 import math
+import os
 import unittest
 
 import numpy as np
@@ -43,7 +44,7 @@ class NoiseAwareGate(unittest.TestCase):
     def test_bartlett_threshold_matches_a_manual_computation_and_is_the_default(self):
         """F28 : variance de atanh(r1) sous AR(1) = (1/(n-3) + 1/(m-3)) / (1 - rho^2) (Bartlett 1946)."""
         self.assertEqual(vg.RESIDUAL_VARIANCE, "bartlett")
-        self.assertEqual(vg.VERSION, "1.2.0")
+        self.assertEqual(vg.VERSION, "1.3.0")
         n_v, n_b, rho = 300, 200, 0.7
         threshold = math.tanh(math.atanh(rho) + 2.3263478740408408 * math.sqrt((1 / (n_v - 3) + 1 / (n_b - 3)) / (1 - rho ** 2)))
         noise = dict(lagOne=rho, samples=n_b)
@@ -93,11 +94,17 @@ class NoiseAwareGate(unittest.TestCase):
             self.assertEqual(out is None, expected_none)
             if out:
                 manual = sum(np.dot(x[:-1] - x.mean(), x[1:] - x.mean()) for x in (ea, eb)) / sum(np.dot(x - x.mean(), x - x.mean()) for x in (ea, eb))
-                self.assertAlmostEqual(out["lagOne"], manual, places=9)
+                self.assertAlmostEqual(out["lagOne"], vg.corrected_autocorrelation(manual, out["samples"]), places=9)      # défaut 1.3.0 : estimateur corrigé du biais (K1)
+                saved = vg.NOISE_AUTOCORRELATION
+                vg.NOISE_AUTOCORRELATION = "raw"
+                try:
+                    self.assertAlmostEqual(vg.noise_profile(dict(training=a, validation=b, mvTolerance=0.01, pvTolerance=1.0))["lagOne"], manual, places=9)       # historique : autocorrélation empirique
+                finally:
+                    vg.NOISE_AUTOCORRELATION = saved
 
 
 class NoiseAutocorrelationCorrection(unittest.TestCase):
-    """F31 (protocole `protocole-correction-biais-profil-bruit-F31.md`) : candidat K1 non adopté ; par défaut l'estimateur est inchangé."""
+    """F31 (protocole `protocole-correction-biais-profil-bruit-F31.md`) : K1 adopté par défaut en 1.3.0 (protocole F32) ; « raw » reste disponible (études historiques)."""
 
     def setUp(self):
         self.saved = vg.NOISE_AUTOCORRELATION
@@ -105,7 +112,12 @@ class NoiseAutocorrelationCorrection(unittest.TestCase):
     def tearDown(self):
         vg.NOISE_AUTOCORRELATION = self.saved
 
-    def test_default_is_the_unchanged_estimator(self):
+    def test_default_is_the_corrected_estimator_and_raw_is_the_unchanged_one(self):
+        import subprocess, sys                    # processus propre : un import de banc dans la suite complète installe les politiques historiques
+        fresh = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r); import validation_gate as g; print(g.NOISE_AUTOCORRELATION, g.VERSION)" % os.path.dirname(os.path.abspath(__file__))], capture_output=True, text=True, check=True)
+        self.assertEqual(fresh.stdout.split(), ["marriott_pope", "1.3.0"])
+        vg.NOISE_AUTOCORRELATION = "marriott_pope"
+        self.assertEqual(vg.corrected_autocorrelation(0.69, 40), 0.74 / 0.85)
         vg.NOISE_AUTOCORRELATION = "raw"
         for raw in (-0.4, 0.0, 0.69, 0.95):
             self.assertEqual(vg.corrected_autocorrelation(raw, 40), raw)

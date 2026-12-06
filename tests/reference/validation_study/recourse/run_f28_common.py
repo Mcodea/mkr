@@ -10,7 +10,8 @@ def adopt_f28():
     _adopt()
     vg = f.validation_gate
     vg.RESIDUAL_VARIANCE = "bartlett"
-    assert f.fopdt.COLORED_NOISE_POLICY == "effective_dof" and vg.NOISE_AWARE_RESIDUALS is True and vg.RESIDUAL_VARIANCE == "bartlett" and vg.VERSION == "1.2.0"
+    vg.NOISE_AUTOCORRELATION = "raw"            # F28 a été exécuté avec l'estimateur historique (K1 adopté ensuite en 1.3.0)
+    assert f.fopdt.COLORED_NOISE_POLICY == "effective_dof" and vg.NOISE_AWARE_RESIDUALS is True and vg.RESIDUAL_VARIANCE == "bartlett" and vg.VERSION in ("1.2.0", "1.3.0")
 
 
 def job_f28(args):

@@ -9,7 +9,7 @@ from scipy.stats import f as fisher
 
 from fopdt import is_round_off, residual_lag_bound
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"   # 1.3.0 (F31/F32) : profil de bruit corrigé du biais de petit échantillon par défaut (NOISE_AUTOCORRELATION = "marriott_pope") ; 1.2.0 : variance de Bartlett par défaut (F28)
 # Default acceptance criteria are derived from the measured pre-step noise only (never from a fit),
 # so that thresholds are fixed before the model is seen.
 NOISE_MULTIPLE = 2.0          # RMSE of a correct model on white noise is close to sigma.
@@ -45,9 +45,9 @@ def noise_profile(trials):
 
 
 def corrected_autocorrelation(raw, samples):
-    """F31 (candidat K1, protocole `protocole-correction-biais-profil-bruit-F31.md`, NON adopté) : correction du biais de l'autocorrélation de rang 1 mesurée par palier (moyenne retranchée).
+    """F31/F32 (K1, protocoles `protocole-correction-biais-profil-bruit-F31.md` et `protocole-non-regression-profil-bruit-F32.md`, adopté en 1.3.0) : correction du biais de l'autocorrélation de rang 1 mesurée par palier (moyenne retranchée).
     Pour une série AR(1) de n points, E[r1] ~ rho - (1 + 3 rho)/n (Kendall 1954 ; Marriott & Pope 1954 ; Box, Jenkins, Reinsel §2.1.6) ; inversion : rho = (r1 + 1/n_p)/(1 - 3/n_p),
-    n_p = points moyens par palier (deux paliers d'avant l'échelon : samples / 2). "raw" (défaut) renvoie l'estimateur inchangé."""
+    n_p = points moyens par palier (deux paliers d'avant l'échelon : samples / 2). "raw" (historique, reproduction des études antérieures) renvoie l'estimateur inchangé ; "marriott_pope" est le défaut."""
     if NOISE_AUTOCORRELATION != "marriott_pope":
         return raw
     plateau = samples / 2.0
@@ -57,8 +57,8 @@ def corrected_autocorrelation(raw, samples):
 
 
 NOISE_MINIMUM_SAMPLES = 40
-# F31 (non adopté) : "raw" = estimateur historique ; "marriott_pope" = candidat K1 corrigé du biais de petit échantillon.
-NOISE_AUTOCORRELATION = "raw"
+# F31/F32 (adopté en 1.3.0) : "marriott_pope" = K1, estimateur corrigé du biais de petit échantillon ; "raw" = estimateur historique (legacy_policies).
+NOISE_AUTOCORRELATION = "marriott_pope"
 # W9b (protocole `protocole-bruit-colore-W9b.md`, G1 adopté) : la porte compare la corrélation des résidus à celle du bruit mesuré sur les paliers (>= 40 points). False = critère historique (reproduction des études antérieures).
 NOISE_AWARE_RESIDUALS = True
 Z_ONE_SIDED_99 = 2.3263478740408408

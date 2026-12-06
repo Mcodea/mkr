@@ -70,7 +70,7 @@ class BenchPolicies(unittest.TestCase):
                 run_f31_common.install(mode)
                 validation_gate.NOISE_AUTOCORRELATION = "marriott_pope" if mode == "raw" else "raw"     # état arbitraire laissé par un import
                 run_f31_common.adopt_f31()
-                self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), (mode, "bartlett", "1.2.0"))
+                self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), (mode, "bartlett", validation_gate.VERSION))
         finally:
             fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
             if "run_f19" in sys.modules and "original_hooks" in locals():
@@ -93,7 +93,7 @@ class BenchPolicies(unittest.TestCase):
             self.assertEqual(run_f31_common.MODE, "marriott_pope")
             self.assertIs(run_f19.adopt, run_f31_common.adopt_f31)
             run_f19.adopt()
-            self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", "1.2.0"))
+            self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", validation_gate.VERSION))
             self.assertEqual((run_f32c.f.START, run_f32c.f.COUNT), (84000, 200))
         finally:
             fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved

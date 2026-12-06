@@ -11,7 +11,7 @@ _adopt_f28, _job_f28 = common.adopt_f28, common.job_f28
 def adopt_f31():
     _adopt_f28()
     f.validation_gate.NOISE_AUTOCORRELATION = MODE
-    assert MODE in ("raw", "marriott_pope") and f.validation_gate.NOISE_AUTOCORRELATION == MODE and f.validation_gate.VERSION == "1.2.0"
+    assert MODE in ("raw", "marriott_pope") and f.validation_gate.NOISE_AUTOCORRELATION == MODE and f.validation_gate.VERSION in ("1.2.0", "1.3.0")
 
 
 def job_f31(args):
