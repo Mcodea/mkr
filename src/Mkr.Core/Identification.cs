@@ -26,11 +26,13 @@ public sealed record IntegratorUncertainty(string Basis, double[] DelayIntervalS
 /// n'est pas distinguable d'un intégrateur avec constante de temps sur un essai court). Absent des études enregistrées avant elle (réglage alors présenté comme indicatif).</summary>
 public sealed record IntegratorStructure(string Basis, double Gain, double TauSeconds, double DelaySeconds, double GainStandardError, double[] TauIntervalSeconds, double[] DelayIntervalSeconds);
 
+/// <remarks>DelayUncertaintyHalfWidthSeconds (F36b/F36c) : demi-largeur de la boîte de retard issue de la vraisemblance de profil (FOPDT/SOPDT), autour de <see cref="TuningDelaySeconds"/> ; absente (null) des études
+/// enregistrées avant elle : le réglage guidé applique alors la boîte antérieure (aucune modification des projets existants).</remarks>
 public sealed record IdentificationResult(string AlgorithmVersion, double Gain, double? TauSeconds, double DelaySeconds,
     double? TauLowerSeconds, double? TauUpperSeconds, double DelayUpperSeconds, string[] Warnings,
     FitDiagnostics Training, FitDiagnostics Validation, FitStandardErrors? StandardErrors = null,
     double? SecondTauSeconds = null, BroidaEvidence? BroidaEvidence = null, double[]? DelayIntervalSeconds = null,
-    IntegratorUncertainty? Uncertainty = null, IntegratorStructure? Structure = null)
+    IntegratorUncertainty? Uncertainty = null, IntegratorStructure? Structure = null, double? DelayUncertaintyHalfWidthSeconds = null)
 {
     /// <summary>
     /// Conservative delay for tuning: the MV step happened between the last unchanged sample and the first

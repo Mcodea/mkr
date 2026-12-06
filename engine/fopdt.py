@@ -9,7 +9,7 @@ from scipy.optimize import least_squares
 from csv_format import DEFAULT as DEFAULT_FORMAT, from_payload
 from csv_quality import read_table
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 
 
 @dataclass
@@ -381,7 +381,15 @@ def identify(payload):
         warnings.append("short_horizon")
     training_diagnostics = diagnostics(training, gain, basis(training.times, tau, delay))
     errors = conditional_errors(training, gain, tau, delay, training_diagnostics, warnings)
+    import delay_profile                                                    # F36b/F36c : incertitude du retard par vraisemblance de profil (import tardif : delay_profile importe fopdt et sopdt)
+    interval = delay_interval(delay, training)
+    try:
+        profile = delay_profile.interval("FOPDT", training, gain, tau, None, delay)
+    except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+        profile = None
     return dict(algorithmVersion=VERSION, gain=gain, tauSeconds=tau, delaySeconds=delay,
-                delayIntervalSeconds=delay_interval(delay, training), tauLowerSeconds=tau_low, tauUpperSeconds=tau_high, delayUpperSeconds=delay_high,
+                delayIntervalSeconds=interval, delayProfileIntervalSeconds=None if profile is None else [profile["low"], profile["high"]],
+                delayUncertaintyHalfWidthSeconds=delay_profile.half_width(profile, interval),
+                tauLowerSeconds=tau_low, tauUpperSeconds=tau_high, delayUpperSeconds=delay_high,
                 warnings=warnings, standardErrors=errors, training=training_diagnostics,
                 validation=diagnostics(validation, gain, basis(validation.times, tau, delay)))

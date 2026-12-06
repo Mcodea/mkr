@@ -79,7 +79,15 @@ def identify(payload):
         errors = numerical_errors(training, ("gain", "tauSeconds", "secondTauSeconds", "delaySeconds"), fitted,
                                   lambda v: basis(training.times, v[1], v[2], v[3]))
         errors = fopdt.inflate_errors(errors, train_fit["residualLagOne"])
-    return dict(algorithmVersion="1.1.0", gain=gain, tauSeconds=slow, secondTauSeconds=fast, standardErrors=errors,
-                delaySeconds=delay, delayIntervalSeconds=delay_interval(delay, training), tauLowerSeconds=low, tauUpperSeconds=horizon,
+    import delay_profile                                                    # F36b/F36c : incertitude du retard par vraisemblance de profil
+    interval = delay_interval(delay, training)
+    try:
+        profile = delay_profile.interval("SOPDT", training, gain, slow, fast, delay)
+    except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+        profile = None
+    return dict(algorithmVersion="1.2.0", gain=gain, tauSeconds=slow, secondTauSeconds=fast, standardErrors=errors,
+                delayProfileIntervalSeconds=None if profile is None else [profile["low"], profile["high"]],
+                delayUncertaintyHalfWidthSeconds=delay_profile.half_width(profile, interval),
+                delaySeconds=delay, delayIntervalSeconds=interval, tauLowerSeconds=low, tauUpperSeconds=horizon,
                 delayUpperSeconds=horizon / 2, warnings=warnings, training=train_fit,
                 validation=diagnostics(validation, gain, basis(validation.times, slow, fast, delay)))

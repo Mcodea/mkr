@@ -6,7 +6,7 @@ réponse ; la limite haute émerge de la faisabilité d'un réglage robuste (sta
 import recommend
 from validation_gate import significantly_better
 
-VERSION = "1.2.1"          # 1.2.1 (F19, erratum) : l'IPDT sans erreurs-types n'est jamais réglé avec la variation estimée ; 1.2.0 (F12 adoptée) : `estimate_compatible` (variation estimée aussi pour les familles compatibles) ;  1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
+VERSION = "1.3.0"          # 1.3.0 (F36b/F36c) : incertitude du retard par vraisemblance de profil transmise au réglage (FOPDT/SOPDT) ; refus `delay_uncertainty_unavailable` si elle n'a pu être calculée ; 1.2.1 (F19, erratum) : l'IPDT sans erreurs-types n'est jamais réglé avec la variation estimée ; 1.2.0 (F12 adoptée) : `estimate_compatible` (variation estimée aussi pour les familles compatibles) ;  1.1.0 (F9b) : variation entre essais indépendants ; 1.0.0 : variation = erreur de validation seule
 MODEL_ERROR_REASONS = {"validation_rmse", "validation_residuals"}
 MAXIMUM_VARIATION = 0.5          # domaine du réglage guidé (`recommend`: 0 < variation <= 50 %)
 MINIMUM_VARIATION = 0.001        # plancher numérique (le réglage exige une variation > 0)
@@ -56,6 +56,8 @@ def guided_payload(family, report, sample, variation, objective="balanced", prop
                    delaySeconds=float(report["delayIntervalSeconds"][1]), secondTauSeconds=float(report["secondTauSeconds"]) if family == "SOPDT" else None,
                    sampleSeconds=sample, standardErrors=floats, objective=objective, derivativeFilterRatio=None,
                    processVariationPercent=None if variation is None else 100.0 * variation, optimise=False)
+    if family in ("FOPDT", "SOPDT") and report.get("delayUncertaintyHalfWidthSeconds") is not None:
+        payload["delayUncertaintyHalfWidthSeconds"] = float(report["delayUncertaintyHalfWidthSeconds"])         # F36b/F36c : l'intervalle publié [retard, retard + début] ne couvre pas l'incertitude du retard ajusté
     if family == "Integrateur" and report.get("structure"):
         payload["structure"] = report["structure"]                          # F20 (D1) : jugement sur l'ensemble de modèles de l'intégrateur
     return payload
@@ -64,6 +66,9 @@ def guided_payload(family, report, sample, variation, objective="balanced", prop
 def assess(family, report, rejection, sample, objective="balanced", swapped=None, estimate_compatible=False):
     """État d'une famille : `compatible` (aucun motif de rejet), `insufficient_data` (avertissement d'estimation bloquant : pas d'erreur de modèle, un manque de données),
     `fit_for_control` (erreur de modèle mesurée, mais un réglage robuste existe pour la variation estimée), `unfit` (erreur trop grande ou aucun réglage robuste)."""
+    if family in ("FOPDT", "SOPDT") and "delayUncertaintyHalfWidthSeconds" in report and report["delayUncertaintyHalfWidthSeconds"] is None:
+        # F36b/F36c : l'incertitude du retard (vraisemblance de profil) n'a pu être calculée : absence de preuve, jamais un réglage présenté comme robuste. (Les études enregistrées avant F36 n'ont pas la clé : comportement antérieur.)
+        return dict(state="insufficient_data", relativeError=relative_error(report), estimatedVariation=None, reason="delay_uncertainty_unavailable")
     if family == "IntegrateurInertie" and not report.get("standardErrors"):
         # F19 (erratum) : la politique W8-IPDT (adoptée, 0/409 inaptes) refuse tout réglage de l'IPDT SANS incertitude quantifiée des paramètres ; la variation estimée (E3/F9b) mesure l'erreur de
         # validation, pas l'incertitude d'un retard et d'une constante mal identifiés : substituée aux erreurs-types absentes, elle a produit 21/21 réglages inaptes (F19). Jamais substituée ici.

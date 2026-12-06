@@ -25,7 +25,7 @@ from pi_tuning_integrator import loop_margins
 from sampled_loop import worst_peak_sensitivity
 from stability_margins import analyze
 
-VERSION = "1.3.0"   # 1.3.0 (F20, D1) : réglage de l'intégrateur jugé aussi sur l'ensemble de modèles (région de profil IPDT) lorsque `structure` est fourni ; 1.2.1 : signe du gain dans la vérification de la boucle échantillonnée (F-REC-1) ; 1.2.0 : voir docs
+VERSION = "1.4.0"   # 1.4.0 (F36b/F36c) : demi-largeur de retard `delayUncertaintyHalfWidthSeconds` issue de la vraisemblance de profil (clé optionnelle, FOPDT/SOPDT) ; 1.3.0 (F20, D1) : réglage de l'intégrateur jugé aussi sur l'ensemble de modèles (région de profil IPDT) lorsque `structure` est fourni ; 1.2.1 : signe du gain dans la vérification de la boucle échantillonnée (F-REC-1) ; 1.2.0 : voir docs
 # Design objectives = maximum sensitivity peak Ms accepted on every corner (Astrom & Hagglund 2006: 1.2 - 2.0 usual range).
 OBJECTIVES = {"robust": 1.4, "balanced": 1.7, "performance": 2.0}
 # Derivative filter Tf = Td / N: N between 2 and 20 is the usual range (Astrom & Hagglund 2006); 10 is the default when the user gives none.
@@ -59,23 +59,23 @@ def _simc(gain, tau1, delay, tauc, tau2=None, filter_ratio=DEFAULT_FILTER_RATIO)
     return dict(structure="PID", kp=kc * ti_ideal / ti, tiSeconds=ti_ideal, tdSeconds=td, filterSeconds=td / filter_ratio)
 
 
-def _half_widths(gain, tau1, delay, errors, variation, tau2=None):
+def _half_widths(gain, tau1, delay, errors, variation, tau2=None, delay_floor=0.0):
     """Half-width of the uncertainty box per parameter: the larger of +/- COVERAGE standard errors and the declared process variation.
     The fourth half-width (second time constant, study F13) exists only when the standard error of the second pole is provided with a second-order model."""
     sg, st, sd = (errors["gain"], errors["tauSeconds"], errors["delaySeconds"]) if errors is not None else (0.0, 0.0, 0.0)
     fraction = 0.0 if variation is None else variation / 100.0
-    widths = (max(COVERAGE * sg, fraction * abs(gain)), max(COVERAGE * st, fraction * tau1), max(COVERAGE * sd, fraction * delay))
+    widths = (max(COVERAGE * sg, fraction * abs(gain)), max(COVERAGE * st, fraction * tau1), max(COVERAGE * sd, fraction * delay, delay_floor))      # delay_floor : demi-largeur de retard du profil de vraisemblance (F36b/F36c)
     if tau2 is not None and errors is not None and "secondTauSeconds" in errors:
         return widths + (max(COVERAGE * errors["secondTauSeconds"], fraction * tau2),)
     return widths
 
 
-def _corners(gain, tau1, delay, tau2, errors, variation=None):
+def _corners(gain, tau1, delay, tau2, errors, variation=None, delay_floor=0.0):
     """Nominal plant plus the corners of the uncertainty box (gain, slow time constant, delay; and the second time constant when its standard error is provided: 16 corners, F13)."""
     plants = [("nominal", gain, tau1, delay, tau2)]
-    if errors is None and variation is None:
+    if errors is None and variation is None and not delay_floor:
         return plants, False
-    widths = _half_widths(gain, tau1, delay, errors, variation, tau2)
+    widths = _half_widths(gain, tau1, delay, errors, variation, tau2, delay_floor)
     hg, ht, hd = widths[:3]
     h2 = widths[3] if len(widths) == 4 else None
     if tau1 - ht <= 0 or abs(gain) - hg <= 0 or (h2 is not None and tau2 - h2 <= 0):
@@ -136,7 +136,7 @@ def _is_stable(rows):
 def calculate(payload):
     required = {"family", "gain", "tauSeconds", "delaySeconds", "secondTauSeconds", "sampleSeconds", "standardErrors", "objective", "derivativeFilterRatio",
                 "processVariationPercent", "optimise"}
-    optional = {"controllerPeriodSeconds", "structure"}          # execution period of the controller block, when the user knows it (LOT 0b, P0-3c) ; structure : ensemble de modèles de l'intégrateur (F20)
+    optional = {"controllerPeriodSeconds", "structure", "delayUncertaintyHalfWidthSeconds"}          # execution period of the controller block, when the user knows it (LOT 0b, P0-3c) ; structure : ensemble de modèles de l'intégrateur (F20)
     if not isinstance(payload, dict) or not required <= payload.keys() <= required | optional:
         raise ValueError("recommend_input")
     if isinstance(payload, dict) and payload.get("family") == "IntegrateurInertie":
@@ -145,6 +145,10 @@ def calculate(payload):
     controller_period = payload.get("controllerPeriodSeconds")
     if controller_period is not None and (not _number(controller_period) or controller_period <= 0):
         raise ValueError("recommend_input")
+    delay_floor = payload.get("delayUncertaintyHalfWidthSeconds")          # F36b/F36c : demi-largeur de retard issue de la vraisemblance de profil (FOPDT/SOPDT seulement)
+    if delay_floor is not None and (not _number(delay_floor) or delay_floor < 0 or payload.get("family") not in ("FOPDT", "SOPDT")):
+        raise ValueError("recommend_input")
+    delay_floor = float(delay_floor or 0.0)
     structure = payload.get("structure")
     if structure is not None and (payload.get("family") != "Integrateur" or not _valid_structure(structure)):
         raise ValueError("recommend_input")
@@ -206,7 +210,7 @@ def calculate(payload):
     sampling_delay = sample / 2        # effective delay includes half the sampling period (Skogestad 2003)
     effective = theta + sampling_delay
     try:
-        plants, quantified = _corners(gain, judged_tau, judged_delay, judged_second, errors, variation)
+        plants, quantified = _corners(gain, judged_tau, judged_delay, judged_second, errors, variation, delay_floor)
     except ValueError as error:
         return _refusal(family, objective, limit, ["parameter_uncertainty_excludes_the_model"] if str(error) == "recommend_uncertainty" else [str(error)],
                         ["Refaire l'identification avec un essai plus ample ou plus long pour réduire l'incertitude des paramètres."], notes)
