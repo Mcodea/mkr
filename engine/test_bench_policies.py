@@ -79,6 +79,35 @@ class BenchPolicies(unittest.TestCase):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
+    def test_f32_non_regression_benches_install_the_corrected_noise_profile_with_the_original_keys(self):
+        """F32 : rejeu à l'identique de F23/F25/F21 sous K1 (marriott_pope) ; mêmes indices que les originaux."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f19                                                          # noqa: E401
+            original_hooks = (run_f19.adopt, run_f19.job)
+            names = ("START", "COUNT", "FAMILIES", "SNRS", "LENGTHS")
+            original_constants = {n: getattr(run_f19, n) for n in names if hasattr(run_f19, n)}    # les bancs F23/F25/F32 fixent ces constantes de run_f19 à l'import : à restaurer
+            original_build = run_f19.bench.build                                    # run_f25 remplace ce constructeur (bruit AR(0,9)) à l'import : à restaurer
+            import run_f32a, run_f32b, run_f32c, run_f31_common                     # noqa: E401
+            self.assertEqual(run_f31_common.MODE, "marriott_pope")
+            self.assertIs(run_f19.adopt, run_f31_common.adopt_f31)
+            run_f19.adopt()
+            self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), ("marriott_pope", "bartlett", "1.2.0"))
+            self.assertEqual((run_f32c.f.START, run_f32c.f.COUNT), (84000, 200))
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            if "run_f19" in sys.modules and "original_hooks" in locals():
+                sys.modules["run_f19"].adopt, sys.modules["run_f19"].job = original_hooks
+            if "run_f19" in sys.modules and "original_build" in locals():
+                sys.modules["run_f19"].bench.build = original_build
+            if "run_f19" in sys.modules and "original_constants" in locals():
+                for n, v in original_constants.items():
+                    setattr(sys.modules["run_f19"], n, v)
+            for name in ("run_f32a", "run_f32b", "run_f32c", "run_f31_common", "run_f28_common", "run_f23", "run_f25"):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
     def test_half_rule_bench_is_independent_of_the_policies(self):
         """F15 : la règle de la moitié IPDT est déterministe, sans ajustement ni porte : elle n'importe aucun module qui porte une politique (argument de la non-affectation par l'erratum)."""
         source = (BENCH / "recourse" / "run_half_rule.py").read_text(encoding="utf-8")
