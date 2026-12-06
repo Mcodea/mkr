@@ -1,6 +1,6 @@
 {
  "campaign": "f34",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-securite-par-objectif-bruit-colore-F34.md",
  "code_commit": "93e2bd3907f64ddd89609f0353c9ed9c0955eb46",
  "engine_tree": "ed72c0f0ed2acb1b6892a2a29c2b2650e5ece0e0",
