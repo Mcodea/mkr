@@ -1,6 +1,6 @@
 {
  "campaign": "f36bb",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-correction-incertitude-F36b.md",
  "code_commit": "4e56d1218fe14434c5144ebddaf87f280d204327",
  "engine_tree": "cf127fead5fb8fec3e117685fac4f99172575561",

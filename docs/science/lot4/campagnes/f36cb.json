@@ -1,0 +1,37 @@
+{
+ "campaign": "f36cb",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-confirmation-F36b2-F36c.md",
+ "code_commit": "7fdd994c34a0797c01ec8e3d205fa0d26d34b26d",
+ "engine_tree": "cf127fead5fb8fec3e117685fac4f99172575561",
+ "runner": "tests/reference/validation_study/recourse/run_f36cb.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 11988,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calcul\u00e9s sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 24,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f36b.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
+}
