@@ -96,6 +96,60 @@ class NoiseAwareGate(unittest.TestCase):
                 self.assertAlmostEqual(out["lagOne"], manual, places=9)
 
 
+class NoiseAutocorrelationCorrection(unittest.TestCase):
+    """F31 (protocole `protocole-correction-biais-profil-bruit-F31.md`) : candidat K1 non adopté ; par défaut l'estimateur est inchangé."""
+
+    def setUp(self):
+        self.saved = vg.NOISE_AUTOCORRELATION
+
+    def tearDown(self):
+        vg.NOISE_AUTOCORRELATION = self.saved
+
+    def test_default_is_the_unchanged_estimator(self):
+        vg.NOISE_AUTOCORRELATION = "raw"
+        for raw in (-0.4, 0.0, 0.69, 0.95):
+            self.assertEqual(vg.corrected_autocorrelation(raw, 40), raw)
+
+    def test_marriott_pope_matches_the_manual_inversion_and_is_clamped(self):
+        vg.NOISE_AUTOCORRELATION = "marriott_pope"
+        # n_p = 20 : (0.69 + 0.05) / (1 - 0.15) = 0.870588...
+        self.assertAlmostEqual(vg.corrected_autocorrelation(0.69, 40), 0.74 / 0.85, places=12)
+        self.assertAlmostEqual(vg.corrected_autocorrelation(0.0, 40), 0.05 / 0.85, places=12)
+        self.assertEqual(vg.corrected_autocorrelation(0.99, 40), 0.999)
+        self.assertEqual(vg.corrected_autocorrelation(-5.0, 40), -0.999)
+        self.assertEqual(vg.corrected_autocorrelation(0.3, 6), 0.3)         # paliers trop courts : estimateur inchangé
+
+    def test_the_correction_removes_the_small_sample_bias_in_simulation(self):
+        rng = np.random.default_rng(7)
+
+        def estimate(rho):
+            lag = square = 0.0
+            for _ in range(2):
+                x = np.empty(20); x[0] = rng.normal()
+                for i in range(1, 20):
+                    x[i] = rho * x[i - 1] + math.sqrt(1 - rho * rho) * rng.normal()
+                x -= x.mean()
+                lag += float(np.sum(x[:-1] * x[1:])); square += float(np.sum(x * x))
+            return lag / square
+
+        for rho, tolerance in ((0.0, 0.03), (0.5, 0.05), (0.9, 0.09)):
+            raw = np.array([estimate(rho) for _ in range(1500)])
+            vg.NOISE_AUTOCORRELATION = "marriott_pope"
+            corrected = np.array([vg.corrected_autocorrelation(v, 40) for v in raw])
+            vg.NOISE_AUTOCORRELATION = "raw"
+            self.assertLess(abs(corrected.mean() - rho), abs(raw.mean() - rho))
+            self.assertLess(abs(corrected.mean() - rho), tolerance)
+            if rho > 0.0:
+                self.assertLess(raw.mean(), rho - 0.1)          # le biais mesuré en F30 (médiane 0,69 pour 0,9) existe bien
+
+    def test_historical_policies_select_the_raw_estimator_and_restore(self):
+        import legacy_policies
+        vg.NOISE_AUTOCORRELATION = "marriott_pope"
+        with legacy_policies.historical():
+            self.assertEqual(vg.NOISE_AUTOCORRELATION, "raw")
+        self.assertEqual(vg.NOISE_AUTOCORRELATION, "marriott_pope")
+
+
 class DeclaredTolerance(unittest.TestCase):
     def report(self, rmse, lag, peak=10.0):
         return dict(validation=dict(rmse=rmse, residualLagOne=lag, samples=300, baseline=0.0, points=[dict(observed=peak), dict(observed=-peak / 2)]), warnings=[])

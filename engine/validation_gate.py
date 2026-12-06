@@ -40,10 +40,25 @@ def noise_profile(trials):
     square = training.baseline_square_sum + validation.baseline_square_sum
     if n < NOISE_MINIMUM_SAMPLES or square <= 0:
         return None
-    return dict(lagOne=float((training.baseline_lag_sum + validation.baseline_lag_sum) / square), samples=int(n))
+    raw = float((training.baseline_lag_sum + validation.baseline_lag_sum) / square)
+    return dict(lagOne=corrected_autocorrelation(raw, n), samples=int(n))
+
+
+def corrected_autocorrelation(raw, samples):
+    """F31 (candidat K1, protocole `protocole-correction-biais-profil-bruit-F31.md`, NON adopté) : correction du biais de l'autocorrélation de rang 1 mesurée par palier (moyenne retranchée).
+    Pour une série AR(1) de n points, E[r1] ~ rho - (1 + 3 rho)/n (Kendall 1954 ; Marriott & Pope 1954 ; Box, Jenkins, Reinsel §2.1.6) ; inversion : rho = (r1 + 1/n_p)/(1 - 3/n_p),
+    n_p = points moyens par palier (deux paliers d'avant l'échelon : samples / 2). "raw" (défaut) renvoie l'estimateur inchangé."""
+    if NOISE_AUTOCORRELATION != "marriott_pope":
+        return raw
+    plateau = samples / 2.0
+    if plateau <= 3.0:
+        return raw
+    return float(min(max((raw + 1.0 / plateau) / (1.0 - 3.0 / plateau), -0.999), 0.999))
 
 
 NOISE_MINIMUM_SAMPLES = 40
+# F31 (non adopté) : "raw" = estimateur historique ; "marriott_pope" = candidat K1 corrigé du biais de petit échantillon.
+NOISE_AUTOCORRELATION = "raw"
 # W9b (protocole `protocole-bruit-colore-W9b.md`, G1 adopté) : la porte compare la corrélation des résidus à celle du bruit mesuré sur les paliers (>= 40 points). False = critère historique (reproduction des études antérieures).
 NOISE_AWARE_RESIDUALS = True
 Z_ONE_SIDED_99 = 2.3263478740408408

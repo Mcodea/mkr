@@ -26,3 +26,6 @@ Intégration (`validation_gate` 1.3.0, option par défaut `marriott_pope`), hist
 
 ## Limites
 Synthétique ; AR(1) 0,9 gaussien ; un seul candidat ; plateaux de 20 points fixés par le banc ; l'effet d'un bruit non AR(1) ou non gaussien n'est pas testé ; ≠ qualification industrielle.
+
+## Addendum 1 (2026-12-06, avant l'exécution des campagnes)
+Essai de fumée du banc sur 2 cas : pour un `r̂` brut de 0,81, la correction donne 1,013, **bornée à 0,999** ; la variance de Bartlett `1/(1 − ρ²)` devient alors très grande et le test des résidus ne peut presque plus rejeter. Ce comportement est **inhérent au candidat tel que défini** et il est exactement ce que K-S1 à K-S3 doivent éprouver ; aucun autre borne (par exemple un plafond arbitraire de ρ) n'est ajoutée au candidat. L'analyseur publie en plus le **nombre de cas où le profil corrigé atteint la borne 0,999** (`noise_profile_lag_one.K1_at_clamp_0_999`) et les médianes du profil K0 / K1. Critères, effectifs, indices et règle d'adoption **inchangés**. Les critères de sécurité K-S1/K-S2 sont évalués sur les recommandations robustes P1 (comme F25/F28) ; K-C sur les recommandations P0 émises.

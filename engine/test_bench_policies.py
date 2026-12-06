@@ -11,7 +11,7 @@ BENCH = Path(__file__).resolve().parents[1] / "tests" / "reference" / "validatio
 
 class BenchPolicies(unittest.TestCase):
     def test_f11_benches_run_under_adopted_policies(self):
-        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE)
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
         sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
         try:
             import run_fitness7, run_fitness8                                      # noqa: E401  (l'import de run_factorial installe d'abord les politiques historiques)
@@ -20,13 +20,13 @@ class BenchPolicies(unittest.TestCase):
                 self.assertEqual((fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS), ("effective_dof", True))
             self.assertEqual((run_fitness7.START, run_fitness8.START), (30000, 31000))
         finally:
-            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE = saved
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
             for name in ("run_fitness7", "run_fitness8"):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
     def test_bench_tune_accepts_integrator_errors_without_time_constant(self):
-        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE)
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
         sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
         try:
             import run_declared, run_factorial, run_families                       # noqa: E401
@@ -36,14 +36,14 @@ class BenchPolicies(unittest.TestCase):
                 self.assertNotIn("recommend_error", str(reason))                    # aucun KeyError avalé en « erreur de réglage »
                 self.assertIsNotNone(controller)
         finally:
-            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE = saved
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
             for name in ("run_declared", "run_factorial", "run_families"):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
     def test_f28_benches_run_under_adopted_policies_including_the_bartlett_variance(self):
         """F28 : l'import de run_factorial installe RESIDUAL_VARIANCE = "fisher" ; les bancs F28 doivent le ramener à "bartlett" (et l'enregistrer)."""
-        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE)
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
         sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
         try:
             import run_f28a, run_f28_common                                         # noqa: E401
@@ -52,8 +52,30 @@ class BenchPolicies(unittest.TestCase):
             self.assertEqual((fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE), ("effective_dof", True, "bartlett"))
             self.assertEqual((run_f28a.f.START, run_f28a.f.COUNT), (84000, 200))
         finally:
-            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE = saved
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
             for name in ("run_f28a", "run_f28_common"):
+                sys.modules.pop(name, None)
+            del sys.path[:2]
+
+    def test_f31_benches_fix_and_record_the_noise_autocorrelation_option(self):
+        """F31 : F31a = estimateur historique « raw », F31b = « marriott_pope » ; les deux sous les politiques adoptées de F28 (Bartlett, porte 1.2.0) ; mêmes indices."""
+        saved = (fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION)
+        sys.path[:0] = [str(BENCH / "recourse"), str(BENCH)]
+        try:
+            import run_f19                                                          # noqa: E401
+            original_hooks = (run_f19.adopt, run_f19.job)                           # l'import des bancs F31 appelle install() qui les remplace : à restaurer (sinon fuite vers les autres tests)
+            import run_f31a, run_f31b, run_f31_common                               # noqa: E401
+            self.assertEqual((run_f31a.f.START, run_f31a.f.COUNT, run_f31b.f.START, run_f31b.f.COUNT), (92000, 100, 92000, 100))
+            for mode in ("raw", "marriott_pope"):
+                run_f31_common.install(mode)
+                validation_gate.NOISE_AUTOCORRELATION = "marriott_pope" if mode == "raw" else "raw"     # état arbitraire laissé par un import
+                run_f31_common.adopt_f31()
+                self.assertEqual((validation_gate.NOISE_AUTOCORRELATION, validation_gate.RESIDUAL_VARIANCE, validation_gate.VERSION), (mode, "bartlett", "1.2.0"))
+        finally:
+            fopdt.COLORED_NOISE_POLICY, validation_gate.NOISE_AWARE_RESIDUALS, validation_gate.RESIDUAL_VARIANCE, validation_gate.NOISE_AUTOCORRELATION = saved
+            if "run_f19" in sys.modules and "original_hooks" in locals():
+                sys.modules["run_f19"].adopt, sys.modules["run_f19"].job = original_hooks
+            for name in ("run_f31a", "run_f31b", "run_f31_common", "run_f28_common", "run_f26"):
                 sys.modules.pop(name, None)
             del sys.path[:2]
 
