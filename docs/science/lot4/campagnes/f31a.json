@@ -1,0 +1,38 @@
+{
+ "campaign": "f31a",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-correction-biais-profil-bruit-F31.md",
+ "code_commit": "012df93e47b075c080c9b20b9005fe3b29fc9d2d",
+ "engine_tree": "8e4d841661e573b8be3b1e4727c4c0e03db92a52",
+ "runner": "tests/reference/validation_study/recourse/run_f31a.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 2400,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 29,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f30.py {rows} {out}",
+  "note": "analyse par campagne (descriptive, sans critère) ; l'analyse pré-enregistrée appariée K0/K1 est analyze_f31.py sur les deux fichiers"
+ },
+ "row_required": [
+  "white",
+  "ar09",
+  "policies"
+ ]
+}

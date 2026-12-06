@@ -1,6 +1,6 @@
 {
  "campaign": "f30",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-motifs-abstention-residuels-F30.md",
  "code_commit": "b41a3a78520ec50a2a826a6d3a3c3826a16461d0",
  "engine_tree": "ec3ec36e2f72d426f8234c5a53e275e25446719f",
