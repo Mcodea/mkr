@@ -1,6 +1,6 @@
 {
  "campaign": "f36bc",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-confirmation-F36b2-F36c.md",
  "code_commit": "7fdd994c34a0797c01ec8e3d205fa0d26d34b26d",
  "engine_tree": "cf127fead5fb8fec3e117685fac4f99172575561",
