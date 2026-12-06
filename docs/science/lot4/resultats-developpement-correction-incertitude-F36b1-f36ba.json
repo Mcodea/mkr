@@ -1,0 +1,762 @@
+{
+ "cases": 5994,
+ "crashes": 0,
+ "duplicates": 0,
+ "analysable": 3636,
+ "abstained": 1876,
+ "identification_errors": 482,
+ "policies": [
+  "{\"coloredNoise\": \"effective_dof\", \"noiseAutocorrelation\": \"marriott_pope\", \"noiseAwareResiduals\": true, \"residualVariance\": \"bartlett\"}"
+ ],
+ "BASE": {
+  "robust": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "balanced": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "performance": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 7,
+    "n": 3634,
+    "rate": 0.001926252063841497,
+    "ci": [
+     0.0007747929532485834,
+     0.00396476315821103
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3627,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010165437503757413
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 7,
+   "abstain_reasons": {}
+  }
+ },
+ "A": {
+  "robust": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3634,
+    "rate": 0.000825536598789213,
+    "ci": [
+     0.00017027786026910471,
+     0.002410654515547702
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "balanced": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3634,
+    "rate": 0.000825536598789213,
+    "ci": [
+     0.00017027786026910471,
+     0.002410654515547702
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "performance": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3627,
+    "rate": 0.0008271298593879239,
+    "ci": [
+     0.00017060655398366692,
+     0.0024153033063325892
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  }
+ },
+ "B": {
+  "robust": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "balanced": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3634,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010145866245559589
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "performance": {
+   "recommended": 3634,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 3,
+    "n": 3634,
+    "rate": 0.000825536598789213,
+    "ci": [
+     0.00017027786026910471,
+     0.002410654515547702
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 0,
+    "n": 3627,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010165437503757413
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 3,
+   "abstain_reasons": {}
+  }
+ },
+ "C": {
+  "robust": {
+   "recommended": 2913,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2913,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012655491700272689
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 721,
+    "n": 3634,
+    "rate": 0.1984039625756742,
+    "ci": [
+     0.18554687352294452,
+     0.21174799805879516
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  },
+  "balanced": {
+   "recommended": 2913,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2913,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012655491700272689
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 721,
+    "n": 3634,
+    "rate": 0.1984039625756742,
+    "ci": [
+     0.18554687352294452,
+     0.21174799805879516
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  },
+  "performance": {
+   "recommended": 2913,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2913,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012655491700272689
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 721,
+    "n": 3627,
+    "rate": 0.19878687620623103,
+    "ci": [
+     0.1859077780561698,
+     0.21215324237218255
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  }
+ },
+ "AB": {
+  "robust": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3634,
+    "rate": 0.000825536598789213,
+    "ci": [
+     0.00017027786026910471,
+     0.002410654515547702
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "balanced": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3634,
+    "rate": 0.000825536598789213,
+    "ci": [
+     0.00017027786026910471,
+     0.002410654515547702
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  },
+  "performance": {
+   "recommended": 3631,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 3631,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0010154244692258646
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 3,
+    "n": 3627,
+    "rate": 0.0008271298593879239,
+    "ci": [
+     0.00017060655398366692,
+     0.0024153033063325892
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {}
+  }
+ },
+ "AC": {
+  "robust": {
+   "recommended": 2912,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2912,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012659834927434912
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 722,
+    "n": 3634,
+    "rate": 0.19867914144193727,
+    "ci": [
+     0.1858150725290599,
+     0.21202970901323173
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  },
+  "balanced": {
+   "recommended": 2913,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2913,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012655491700272689
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 721,
+    "n": 3634,
+    "rate": 0.1984039625756742,
+    "ci": [
+     0.18554687352294452,
+     0.21174799805879516
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci": null
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  },
+  "performance": {
+   "recommended": 2913,
+   "S_unstable": 0,
+   "R_inept": {
+    "k": 0,
+    "n": 2913,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0012655491700272689
+    ]
+   },
+   "major_loss_or_unstable": 0,
+   "R_verdict": true,
+   "P_lost_of_base_safe": {
+    "k": 721,
+    "n": 3627,
+    "rate": 0.19878687620623103,
+    "ci": [
+     0.1859077780561698,
+     0.21215324237218255
+    ]
+   },
+   "P_alternative_recommended": 0,
+   "P_alternative_inept": 0,
+   "P_alternative_unstable": 0,
+   "D3_base_inept_not_recommended": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.40961639722500337
+    ]
+   },
+   "D3_base_inept_still_inept": 0,
+   "abstain_reasons": {
+    "uncertainty_not_estimable": 715
+   }
+  }
+ },
+ "D1_delay_coverage": {
+  "FOPDT/P2": {
+   "n": 1119,
+   "onset_covers": 7,
+   "profile_n": 1119,
+   "profile_covers": 58,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.006255585344057194,
+   "profile_rate": 0.05183199285075961
+  },
+  "FOPDT/P3": {
+   "n": 573,
+   "onset_covers": 0,
+   "profile_n": 573,
+   "profile_covers": 0,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.0,
+   "profile_rate": 0.0
+  },
+  "FOPDT/P6": {
+   "n": 841,
+   "onset_covers": 0,
+   "profile_n": 841,
+   "profile_covers": 0,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.0,
+   "profile_rate": 0.0
+  },
+  "SOPDT/P2": {
+   "n": 272,
+   "onset_covers": 125,
+   "profile_n": 272,
+   "profile_covers": 241,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.45955882352941174,
+   "profile_rate": 0.8860294117647058
+  },
+  "SOPDT/P3": {
+   "n": 718,
+   "onset_covers": 0,
+   "profile_n": 718,
+   "profile_covers": 0,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.0,
+   "profile_rate": 0.0
+  },
+  "SOPDT/P6": {
+   "n": 113,
+   "onset_covers": 0,
+   "profile_n": 113,
+   "profile_covers": 1,
+   "profile_unbounded_high": 0,
+   "onset_rate": 0.0,
+   "profile_rate": 0.008849557522123894
+  }
+ },
+ "D2_boundary_vs_underestimated_delay": {
+  "table": {
+   "boundary=True,target=True": 0,
+   "boundary=True,target=False": 716,
+   "boundary=False,target=True": 1,
+   "boundary=False,target=False": 386
+  },
+  "fisher_p": 0.35086128739800543
+ },
+ "D2_boundary_vs_inept": {
+  "table": {
+   "boundary=True,target=True": 0,
+   "boundary=True,target=False": 716,
+   "boundary=False,target=True": 0,
+   "boundary=False,target=False": 387
+  },
+  "fisher_p": 1.0
+ },
+ "D2_cells(boundary,underestimated,inept)": {
+  "(False, False, False)": 386,
+  "(False, True, False)": 1,
+  "(True, False, False)": 716
+ }
+}
