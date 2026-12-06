@@ -53,7 +53,7 @@ Réglages inaptes parmi les 16 cas rejoués (24 + 2 non rejoués = 26 réglages)
 
 ## 4. Limites de l'estimation d'incertitude actuelle (constats, non corrections)
 1. Aucune erreur-type de retard pour SOPDT (`standardErrors=None`) : la demi-largeur de la boîte vaut fraction × retard estimé, **relatif** : un retard sous-estimé produit une boîte étroite qui l'est autant.
-2. Seule la borne haute de l'intervalle de retard est utilisée (`guided_payload`), pas l'incertitude.
+2. `delayIntervalSeconds` de FOPDT/SOPDT vaut `[retard, retard + onset_interval]` (`fopdt.py:161-162`) : c'est l'**incertitude exogène de l'instant de début détecté** (résolution temporelle), **non un intervalle statistique du retard ajusté** ; seule sa borne haute entre dans la boîte (`guided_payload`). L'incertitude du retard due à l'identification (compromis retard/second pôle, bruit coloré) n'est donc représentée nulle part pour ces familles (constat de code, vérifié ligne à ligne ; à calibrer en F36b-D1).
 3. Variation estimée = max(erreur de validation relative, variation inter-essais) : mesure l'écart de prédiction, non l'erreur de procédé dans la bande de coupure (rapport de couverture jusqu'à 18,7 observé).
 4. Boîte en paramètres (gain, τ, retard) : n'inclut pas la forme de l'erreur d'un zéro RHP ou d'un second pôle.
 5. Évaluation aux sommets : équivalente à l'intérieur ici (≤ 0,20 de Ms) ; réserve limitée à cet échantillon.
