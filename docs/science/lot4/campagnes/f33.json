@@ -1,0 +1,37 @@
+{
+ "campaign": "f33",
+ "active": true,
+ "protocol": "docs/science/lot4/protocole-rejeu-compromis-par-objectif-sous-1.3.0-F33.md",
+ "code_commit": "fdc7458b08bbaa461ce18ef15e14bf6e9d1af957",
+ "engine_tree": "54c6fb170af1cdf423b8fdd151ae93e887c374da",
+ "runner": "tests/reference/validation_study/recourse/run_f33.py",
+ "key_fields": [
+  "family",
+  "length",
+  "snr",
+  "index"
+ ],
+ "expected_cases": 3200,
+ "shards": 16,
+ "slice_seconds": 3000,
+ "seed": {
+  "file": "docs/science/lot4/campagnes/f23-graine-vide.jsonl",
+  "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lines": 0,
+  "provenance": "aucune graine locale : tous les cas sont calculés sur GitHub Actions"
+ },
+ "seedcheck": {
+  "seed": 24,
+  "count": 0,
+  "float_tolerance": 1e-06
+ },
+ "analysis": {
+  "cwd": "tests/reference/validation_study/recourse",
+  "command": "python analyze_f24.py {rows} {out}"
+ },
+ "row_required": [
+  "P0",
+  "P1",
+  "policies"
+ ]
+}
