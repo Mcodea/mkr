@@ -1,0 +1,24 @@
+{
+ "campaign": "n36b",
+ "checked": 0,
+ "mismatches": 0,
+ "tolerance": 1e-06,
+ "problems": [],
+ "detail": [],
+ "provenance": {
+  "campaign": "n36b",
+  "code_commit": "f112bd356350fce97c38843422b0f1af53e3ad26",
+  "engine_tree": "513e727024208f894bb88873011b096c0e6f8985",
+  "runner": "tests/reference/validation_study/recourse/run_f32b.py",
+  "runner_sha256": "eab2b7747fd7be47c7e88f948b906152789be94d539aad3cebf460ccb85ba4f6",
+  "dependencies": {
+   "numpy": "2.3.5",
+   "scipy": "1.17.0",
+   "openpyxl": "3.1.5",
+   "et-xmlfile": "2.0.0",
+   "tzdata": "2025.2"
+  },
+  "python": "3.12"
+ },
+ "ok": true
+}

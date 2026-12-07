@@ -1,6 +1,6 @@
 {
  "campaign": "n36e",
- "active": true,
+ "active": false,
  "protocol": "docs/science/lot4/protocole-non-regression-K-B-N36.md",
  "code_commit": "f112bd356350fce97c38843422b0f1af53e3ad26",
  "engine_tree": "513e727024208f894bb88873011b096c0e6f8985",

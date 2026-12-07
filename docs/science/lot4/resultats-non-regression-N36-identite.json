@@ -1,0 +1,117 @@
+{
+ "n36a": {
+  "origine": "f32a",
+  "cas_modifies_par_famille": {
+   "FOPDT": 456,
+   "SOPDT": 420
+  },
+  "cas_par_famille": {
+   "none": 2356,
+   "FOPDT": 2506,
+   "SOPDT": 1132
+  },
+  "champs_modifies": {
+   ".P1.controller.kp": 876,
+   ".P1.iae": 875,
+   ".P1.ms": 875,
+   ".P1.responseSeconds": 875,
+   ".P1.controller.tiSeconds": 16,
+   ".P1.controller.filterSeconds": 5,
+   ".P1.controller.tdSeconds": 5,
+   ".P0.controller.kp": 1
+  },
+  "changements_issue": 1,
+  "exemples": [
+   [
+    [
+     "P6",
+     3,
+     20,
+     85001
+    ],
+    "SOPDT",
+    "-",
+    "recommended",
+    "recommended",
+    2.219645798260085,
+    1.665704142250296
+   ]
+  ]
+ },
+ "n36b": {
+  "origine": "f32b",
+  "cas_modifies_par_famille": {
+   "IntegrateurInertie": 17
+  },
+  "cas_par_famille": {
+   "none": 2281,
+   "Integrateur": 2043,
+   "IntegrateurInertie": 476
+  },
+  "champs_modifies": {
+   ".P1.estimatedVariation": 16,
+   ".P0.controller.kp": 2,
+   ".P0.controller.tiSeconds": 2,
+   ".P0.iae": 2,
+   ".P1.controller.kp": 2,
+   ".P1.controller.tiSeconds": 2,
+   ".P1.iae": 2,
+   ".P1.responseSeconds": 2
+  },
+  "changements_issue": 0,
+  "exemples": []
+ },
+ "n36c": {
+  "origine": "f32c",
+  "cas_modifies_par_famille": {
+   "IntegrateurInertie": 2
+  },
+  "cas_par_famille": {
+   "Integrateur": 2627,
+   "none": 432,
+   "IntegrateurInertie": 141
+  },
+  "champs_modifies": {
+   ".P1.estimatedVariation": 2,
+   ".P0.controller.kp": 1,
+   ".P0.controller.tdSeconds": 1,
+   ".P0.controller.tiSeconds": 1,
+   ".P0.iae": 1,
+   ".P1.controller.kp": 1,
+   ".P1.controller.tdSeconds": 1,
+   ".P1.controller.tiSeconds": 1
+  },
+  "changements_issue": 0,
+  "exemples": []
+ },
+ "n36d": {
+  "origine": "f33",
+  "cas_modifies_par_famille": {},
+  "cas_par_famille": {
+   "none": 436,
+   "Integrateur": 2624,
+   "IntegrateurInertie": 140
+  },
+  "champs_modifies": {},
+  "changements_issue": 0,
+  "exemples": []
+ },
+ "n36e": {
+  "origine": "f34",
+  "cas_modifies_par_famille": {
+   "IntegrateurInertie": 10
+  },
+  "cas_par_famille": {
+   "none": 2340,
+   "Integrateur": 2014,
+   "IntegrateurInertie": 446
+  },
+  "champs_modifies": {
+   ".P1.byObjective.balanced.estimatedVariation": 10,
+   ".P1.byObjective.performance.estimatedVariation": 10,
+   ".P1.byObjective.robust.estimatedVariation": 10
+  },
+  "changements_issue": 0,
+  "exemples": []
+ }
+}
