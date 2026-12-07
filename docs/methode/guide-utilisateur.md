@@ -40,6 +40,7 @@ Dans *Identification*, choisissez l'enregistrement et ses colonnes, renseignez l
 2. **Comparer les modèles** : MKR examine les familles de modèles que l'orientation juge pertinentes (premier et deuxième ordre ; intégrateur pur ou avec inertie quand la réponse est une rampe), les compare sur l'essai de validation indépendant et garde la plus simple compatible, sauf si une famille d'ordre supérieur prédit nettement mieux. Chaque famille est annoncée « compatible », « incompatibilité démontrée » ou « données insuffisantes pour conclure » : ces trois états ne sont jamais confondus.
 3. **Décision** : si le modèle est refusé, l'étude est conservée mais aucun réglage ne peut en être déduit. La raison est affichée (erreur de validation, corrélation des résidus, essai trop court, paramètre en borne).
 4. **Lire le retard comme un intervalle** : θ est compris entre la valeur estimée et la valeur estimée augmentée de l'intervalle d'échantillonnage.
+5. **Études anciennes** : une étude FOPDT ou SOPDT enregistrée avant l'estimation de l'incertitude du retard (ou dont cette incertitude n'a pas pu être estimée) reste consultable, mais MKR n'en déduit plus de réglage : refaites l'estimation à partir des essais. Le message indique la situation, sa conséquence (aucun réglage présenté comme robuste) et l'action à mener.
 
 ## 5. Régler et simuler
 
