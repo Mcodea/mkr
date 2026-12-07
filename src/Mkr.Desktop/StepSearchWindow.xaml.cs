@@ -62,7 +62,7 @@ public partial class StepSearchWindow : Window
         "fit_step" => Loc.T("cs.sortie_de_commande_non_constante"),
         "fit_baseline" => Loc.T("cs.mesure_non_stable_avant_lechelon"),
         "fit_response" => Loc.T("cs.reponse_de_la_mesure_trop"),
-        _ => reason
+        _ => UserCodes.Describe(reason)
     };
 
     private void PairChanged(object sender, SelectionChangedEventArgs args) =>

@@ -61,7 +61,7 @@ public sealed record BlockConversion(string Block, string Structure, string Qual
         "sampled_behaviour_unqualified" => "limiteurs, anti-enroulement, suivi et discrétisation ne sont pas reproduits : comportement échantillonné à qualifier sur banc.",
         "time_rounded_to_milliseconds" => "un temps a été arrondi à la milliseconde (résolution du type TIME).",
         "hardware_compatibility_not_verified" => Loc.T("core.hardware_compatibility_not_verified"),
-        _ => code
+        _ => UserCodes.Describe(code)
     };
 }
 
@@ -127,7 +127,7 @@ public sealed record BlockSettings(string Block, string Structure, string Qualif
         "dead_zone_set_to_zero" => "zone morte de la version 3 réglée à 0 : elle ne fait pas partie du réglage de MKR.",
         "sampled_behaviour_unqualified" => "comportement échantillonné à qualifier sur banc.",
         "hardware_compatibility_not_verified" => Loc.T("core.hardware_compatibility_not_verified"),
-        _ => code
+        _ => UserCodes.Describe(code)
     };
 }
 

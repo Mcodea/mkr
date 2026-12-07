@@ -23,7 +23,7 @@ public sealed record LoopMargins(string AlgorithmVersion, double? GainCrossoverR
             "high_sensitivity" => Loc.T("margins.w.sens"),
             "multiple_gain_crossovers" => Loc.T("margins.w.multi"),
             "no_gain_crossover" => Loc.T("margins.w.none"),
-            _ => code
+            _ => UserCodes.Describe(code)
         }).ToArray();
         return notes.Length == 0 ? text : text + " · " + string.Join(", ", notes);
     }

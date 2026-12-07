@@ -81,7 +81,7 @@ public partial class SimulationView : UserControl, IStepView
             var before = transfer.Points[first - 1];
             var after = transfer.Points[first];
             string method = simc ? "SIMC" : Loc.T("cs.lambda_dahlin");
-            string warnings = string.Join(", ", transfer.Warnings);
+            string warnings = string.Join(" ", UserCodes.DescribeAll(transfer.Warnings));
             Message.Text = Loc.T("cs.essai_hors_ligne_a_s", method, after.Seconds, manual, _model.MvUnit, before.Mv, after.Mv, _model.MvUnit, transfer.TransferBumpMv, _model.MvUnit, after.Pv, _model.PvUnit, transfer.SaturationSeconds, transfer.RateLimitedSeconds, warnings);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }

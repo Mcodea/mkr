@@ -18,13 +18,13 @@ public partial class AuditWindow : Window
     }
 
     /// <summary>One displayed row. ToString carries every field so that assistive technology (and UI tests) can read a whole row.</summary>
-    private sealed record Row(long Sequence, string At, string Actor, string Action, string Subject, string Detail)
+    private sealed record Row(long Sequence, string At, string Actor, string Action, string Subject, string Detail, string Technical)
     {
         public bool Matches(string needle) =>
-            Actor.Contains(needle, StringComparison.OrdinalIgnoreCase) || Action.Contains(needle, StringComparison.OrdinalIgnoreCase) ||
+            Actor.Contains(needle, StringComparison.OrdinalIgnoreCase) || Action.Contains(needle, StringComparison.OrdinalIgnoreCase) || Technical.Contains(needle, StringComparison.OrdinalIgnoreCase) ||
             Subject.Contains(needle, StringComparison.OrdinalIgnoreCase) || Detail.Contains(needle, StringComparison.OrdinalIgnoreCase);
 
-        public override string ToString() => $"{Sequence} {At} {Actor} {Action} {Subject} {Detail}";
+        public override string ToString() => $"{Sequence} {At} {Actor} {Action} {Subject} {Detail}";   // readable label; the technical identifier is the tooltip and stays in the stored and exported entry
     }
 
     private List<Row> _rows = [];
@@ -33,7 +33,7 @@ public partial class AuditWindow : Window
     {
         _rows = _workspace.AuditEntries()
             .Select(e => new Row(e.Sequence, e.At.UtcDateTime.ToString(Loc.T("cs.yyyy_mm_dd_hh_mm"), System.Globalization.CultureInfo.InvariantCulture) + "Z",
-                e.Actor, e.Action, e.Subject, e.Detail))
+                e.Actor, AuditText.Label(e.Action), e.Subject, e.Detail, e.Action))
             .ToList();
         ApplyFilter();
     }

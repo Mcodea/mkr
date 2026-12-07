@@ -35,7 +35,7 @@
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="{local:Loc ui.action}" Binding="{Binding Action}" Width="190">
                     <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="6,6"/><Setter Property="FontFamily" Value="Consolas"/></Style>
+                        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="6,6"/><Setter Property="ToolTip" Value="{Binding Technical}"/></Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="{local:Loc ui.objet}" Binding="{Binding Subject}" Width="110">

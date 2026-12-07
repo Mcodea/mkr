@@ -78,12 +78,12 @@ public partial class WindowView : Window
     }
 
     /// <summary>The step content fills the viewport but never gets smaller than the minimum that keeps a chart readable: below it, the page scrolls.</summary>
-    private void PageScrollSized(object sender, SizeChangedEventArgs args)
-    {
-        var verticalBar = args.NewSize.Height < PageBody.MinHeight ? SystemParameters.VerticalScrollBarWidth : 0;
-        PageBody.Height = Math.Max(PageBody.MinHeight, args.NewSize.Height - (args.NewSize.Width < PageBody.MinWidth ? SystemParameters.HorizontalScrollBarHeight : 0));
-        PageBody.Width = Math.Max(PageBody.MinWidth, args.NewSize.Width - verticalBar);
-    }
+    /// <summary>
+    /// The page body follows the scroll viewer's VIEWPORT (bound in XAML), never its outer size: sized to the outer size, the body exceeded the viewport as soon as one
+    /// scroll bar existed, which made both bars appear and pushed the last line of the page (« Image exportée. ») out of view (CI capture, Identification 1366×768).
+    /// Below the minimum size the page scrolls; above it, no bar appears.
+    /// </summary>
+    private void PageScrollSized(object sender, SizeChangedEventArgs args) { }
 
     /// <summary>Narrow windows put the stage chevrons on their own line under the title instead of clipping their labels; compact ones drop the title and give the whole line to the chevrons.</summary>
     private void LayoutTitle(double width)
@@ -204,7 +204,7 @@ public partial class WindowView : Window
             NextButton.Visibility = Visibility.Visible;
             NextButton.Content = Loc.T("nav.next", ShortTitles[target]) + "  \u203A";
             NextButton.IsEnabled = step.State != StepState.Blocked;
-            NextButton.ToolTip = step.State == StepState.Blocked ? Loc.T("cs.etape_indisponible", step.Detail) : $"{step.Title}. {step.Detail}";
+            NextButton.ToolTip = step.State == StepState.Blocked ? Loc.T("cs.etape_indisponible", step.Detail) : $"{step.Title} ({StateName(step)}). {step.Detail}";
             return;
         }
         var next = StudyJourney.NextStep(_steps);
@@ -283,7 +283,7 @@ public partial class WindowView : Window
     }
 
     private static string StateGlyph(StepState state) => state switch { StepState.Done => "", StepState.Ready => "", _ => "" };
-    private static string StateName(StepState state) => state switch { StepState.Done => Loc.T("cs.terminee"), StepState.Ready => "disponible", _ => Loc.T("cs.fermee") };
+    private static string StateName(JourneyStep step) => StepStatusText.Name(step.ExplicitStatus);
 
     private void LoadStudy(bool keepIdentification = false)
     {
@@ -355,11 +355,16 @@ public partial class WindowView : Window
             content.Children.Add(new TextBlock { Text = NavGlyphs[index], FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Width = 20 });
             content.Children.Add(new TextBlock { Text = ShortTitles[index], VerticalAlignment = VerticalAlignment.Center });
             if (step.State != StepState.Ready)
-                content.Children.Add(new TextBlock { Text = step.State == StepState.Done ? "\uE73E" : "\uE72E", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Opacity = 0.75 });
+            {
+                // Grayscale anti-aliasing: under reduced opacity the default sub-pixel (ClearType) rendering coloured the thin tick pink in the light theme (CI capture, Validation).
+                var mark = new TextBlock { Text = step.State == StepState.Done ? "\uE73E" : "\uE72E", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Opacity = 0.75 };
+                TextOptions.SetTextRenderingMode(mark, TextRenderingMode.Grayscale);
+                content.Children.Add(mark);
+            }
             var tab = new RadioButton { Style = (Style)FindResource("MkrNavItem"), GroupName = "Steps", IsChecked = index == _tab, Content = content };
-            System.Windows.Automation.AutomationProperties.SetName(tab, Loc.T("cs.etape", step.Number, step.Title, StateName(step.State)));
+            System.Windows.Automation.AutomationProperties.SetName(tab, Loc.T("cs.etape", step.Number, step.Title, StateName(step)));
             System.Windows.Automation.AutomationProperties.SetAutomationId(tab, "Step" + step.Number);
-            tab.ToolTip = step.Detail;
+            tab.ToolTip = StateName(step) + " — " + step.Detail;
             tab.Checked += (_, _) => { _tab = index; BuildRibbon(); };
             _tabs.Add(tab);
             TabStrip.Children.Add(tab);

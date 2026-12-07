@@ -369,7 +369,7 @@ public partial class GuidedTuningView : UserControl, IStepView
         "parameter_uncertainty_excludes_the_model" => Loc.T("cs.l_incertitude_des_parametres_est"),
         "no_tuning_meets_the_objective_on_the_uncertainty_set" => Loc.T("cs.aucun_reglage_ne_respecte_l"),
         "uncertainty_not_quantified" => Loc.T("cs.incertitude_non_quantifiee_refus"),
-        _ => code
+        _ => UserCodes.Describe(code)
     };
 
     private static string Warning(string code) => code switch
@@ -387,7 +387,7 @@ public partial class GuidedTuningView : UserControl, IStepView
         "integrator_structure_not_assessed" => Loc.T("cs.structure_integrateur_non_evaluee"),
         "optimisation_not_available_with_structure_uncertainty" => Loc.T("cs.optimisation_indisponible_structure"),
         var failed when failed.StartsWith("variation_estimation_failed:", StringComparison.Ordinal) => Loc.T("cs.variation_non_estimee", failed["variation_estimation_failed:".Length..]),
-        _ => code
+        _ => UserCodes.Describe(code)
     };
 
     private void Copy(object sender, RoutedEventArgs args)

@@ -58,17 +58,17 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Border x:Name="CurveBar" Background="{DynamicResource MkrSurfaceAlt}" BorderBrush="{DynamicResource MkrBorder}" BorderThickness="1" Padding="6,2" Margin="0,0,0,4" Visibility="Collapsed">
-                    <StackPanel Orientation="Horizontal">
+                    <WrapPanel Orientation="Horizontal">
                         <Button Style="{StaticResource MkrToolButton}" Click="ZoomIn" ToolTip="{local:Loc ui.zoom_avant_ou_molette}" AutomationProperties.Name="{local:Loc ui.zoom_avant}"><TextBlock Text="&#xE8A3;" FontFamily="Segoe MDL2 Assets" FontSize="15"/></Button>
                         <Button Style="{StaticResource MkrToolButton}" Click="ZoomOut" ToolTip="{local:Loc ui.zoom_arriere}" AutomationProperties.Name="{local:Loc ui.zoom_arriere}"><TextBlock Text="&#xE71F;" FontFamily="Segoe MDL2 Assets" FontSize="15"/></Button>
                         <Button Style="{StaticResource MkrToolButton}" Click="ResetView" ToolTip="{local:Loc ui.revenir_a_toute_la_reponse}" AutomationProperties.Name="{local:Loc ui.ajuster_a_toute_la_reponse}"><TextBlock Text="&#xE9A6;" FontFamily="Segoe MDL2 Assets" FontSize="15"/></Button>
                         <Button Style="{StaticResource MkrToolButton}" Click="ExportImage" ToolTip="{local:Loc ui.exporter_les_graphiques_en_image}" AutomationProperties.Name="{local:Loc ui.exporter_limage}"><TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="15"/></Button>
                         <Button Style="{StaticResource MkrToolButton}" Click="ExportData" ToolTip="{local:Loc ui.exporter_les_courbes_en_csv}" AutomationProperties.Name="{local:Loc ui.exporter_les_donnees}"><TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15"/></Button>
-                        <Border Width="1" Background="{DynamicResource MkrBorder}" Margin="8,3"/>
+                        <Border Width="1" Height="22" VerticalAlignment="Center" Background="{DynamicResource MkrBorder}" Margin="8,3"/>
                         <TextBlock Text="{local:Loc ui.courbes}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <RadioButton x:Name="ShowSetpoint" Content="{local:Loc ui.echelon_de_consigne}" GroupName="Curve" IsChecked="True" Checked="CurveChanged" Margin="0,0,14,0" VerticalAlignment="Center"/>
                         <RadioButton x:Name="ShowLoad" Content="{local:Loc ui.perturbation_de_charge}" GroupName="Curve" Checked="CurveChanged" VerticalAlignment="Center"/>
-                    </StackPanel>
+                    </WrapPanel>
                 </Border>
                 <local:SignalChart x:Name="Chart" Grid.Row="1" Visibility="Collapsed" MinHeight="260" ReferenceStyle="True" ShowValueBoxes="False"
                                    AutomationProperties.Name="{local:Loc ui.reponses_simulees_des_reglages_compares}"/>

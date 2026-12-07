@@ -307,6 +307,8 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
-        <TextBlock x:Name="Message" Grid.Row="2" Margin="2,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <ScrollViewer Grid.Row="2" MaxHeight="96" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="2,4,0,0">
+            <TextBlock x:Name="Message" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </ScrollViewer>
     </Grid>
 </UserControl>

@@ -700,6 +700,63 @@ Check("advisor: every combination yields a conclusion WITH an explanation and an
     });
 }
 
+
+// Messages visibles : aucun code technique nu, statuts explicites, libellés du journal (mandat de finalisation, lot UI-1).
+{
+    Check("messages : un code connu donne une phrase, jamais le code nu, en français et en anglais", () =>
+        new[] { "delay_uncertainty_unavailable", "ipdt_requires_parameter_uncertainty", "model_error_too_large", "no_robust_tuning", "optimized_pi_unavailable_on_the_sampled_loop", "structure_unavailable" }
+            .All(code => new[] { Loc.French, Loc.English }.All(language =>
+            {
+                var text = Loc.Lookup(language, UserCodes.Key(code));
+                return text != UserCodes.Key(code) && !text.Contains(code) && text.Length > 40 && !text.Contains('_');
+            })));
+    Check("messages : un code inconnu donne une phrase explicite qui garde la référence", () =>
+    {
+        var text = UserCodes.Describe("code_invente_absent");
+        return text.Contains("code_invente_absent") && text.Length > 60 && text != "code_invente_absent";
+    });
+    Check("messages : l'argument d'un code (« :a,b ») ne change pas son texte", () =>
+        UserCodes.Describe("no_robust_tuning:x,y") == UserCodes.Describe("no_robust_tuning") && UserCodes.Base("no_robust_tuning:x,y") == "no_robust_tuning");
+    Check("aptitude : cause lisible d'un refus (pas de code nu), aucune cause pour un état indécidable (l'action l'explique)", () =>
+    {
+        var unfit = new FamilyFitness("unfit", 0.1, 0.2, "no_robust_tuning:no_tuning_meets_the_objective_on_the_uncertainty_set");
+        var undecidable = new FamilyFitness("insufficient_data", null, null, "delay_uncertainty_unavailable");
+        var action = FamilyComparisonText.Actions(undecidable);
+        return FamilyComparisonText.Cause(unfit).Contains("Aucun réglage") && !FamilyComparisonText.Cause(unfit).Contains("no_robust_tuning")
+            && FamilyComparisonText.Cause(undecidable) == "" && action.Contains("retard") && !action.Contains("delay_uncertainty");
+    });
+    Check("parcours : sans projet, toutes les étapes sont Bloquées", () =>
+        StudyJourney.Evaluate(null).All(step => step.ExplicitStatus == StepStatus.Blocked));
+    Check("parcours : données seules → Terminé (import), À vérifier (analyse), Non commencé (identification)", () =>
+    {
+        var steps = StudyJourney.Evaluate(new ProjectFacts(false, 1, 0, 0));
+        return steps[0].ExplicitStatus == StepStatus.ToComplete && steps[1].ExplicitStatus == StepStatus.Done && steps[2].ExplicitStatus == StepStatus.ToCheck
+            && steps[3].ExplicitStatus == StepStatus.NotStarted && steps[4].ExplicitStatus == StepStatus.Blocked && steps.Skip(5).All(step => step.ExplicitStatus == StepStatus.Blocked);
+    });
+    Check("parcours : identification sans modèle accepté → validation « À vérifier », étapes aval Bloquées", () =>
+    {
+        var steps = StudyJourney.Evaluate(new ProjectFacts(true, 1, 1, 0));
+        return steps[3].ExplicitStatus == StepStatus.Done && steps[4].ExplicitStatus == StepStatus.ToCheck && steps.Skip(5).All(step => step.ExplicitStatus == StepStatus.Blocked);
+    });
+    Check("parcours : modèle accepté → « Validé pour le domaine étudié », étapes aval Non commencées (jamais « En cours » sans preuve)", () =>
+    {
+        var steps = StudyJourney.Evaluate(new ProjectFacts(true, 1, 1, 1));
+        return steps[4].ExplicitStatus == StepStatus.Validated && steps.Skip(5).All(step => step.ExplicitStatus == StepStatus.NotStarted)
+            && steps.All(step => step.ExplicitStatus is not (StepStatus.InProgress or StepStatus.NotApplicable));
+    });
+    Check("parcours : tous les modèles acceptés sont obsolètes → « Résultat obsolète », jamais « Validé », aval Bloqué", () =>
+    {
+        var steps = StudyJourney.Evaluate(new ProjectFacts(true, 1, 1, 2, 2));
+        return steps[3].ExplicitStatus == StepStatus.Obsolete && steps[4].ExplicitStatus == StepStatus.Obsolete && steps.Skip(5).All(step => step.ExplicitStatus == StepStatus.Blocked)
+            && steps.All(step => step.ExplicitStatus != StepStatus.Validated);
+    });
+    Check("statuts : chaque statut a un texte français et anglais distincts du code", () =>
+        Enum.GetValues<StepStatus>().All(status => StepStatusText.Name(status) != "" && !StepStatusText.Name(status).StartsWith("status.")));
+    Check("journal : libellé lisible d'une action connue, repli explicite pour une action inconnue (l'identifiant technique reste dans l'entrée)", () =>
+        AuditText.Label("pi.simulation.saved") != "pi.simulation.saved" && !AuditText.Label("pi.simulation.saved").Contains('.')
+        && AuditText.Label("action.future").Contains("action.future") && AuditText.Label("action.future").Length > "action.future".Length);
+}
+
 Console.WriteLine(failures == 0 ? "Orchestration (dépendances) : tous les contrôles passent." : $"{failures} contrôle(s) en échec.");
 return failures == 0 ? 0 : 1;
 

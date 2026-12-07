@@ -78,7 +78,7 @@ public partial class IntegratorWindow : Window
         "low_phase_margin" => Loc.T("cs.marge_de_phase_inferieure_a"),
         "low_gain_margin" => Loc.T("cs.marge_de_gain_inferieure_a"),
         "high_sensitivity" => Loc.T("cs.sensibilite_maximale_superieure_a_2"),
-        _ => code
+        _ => UserCodes.Describe(code)
     };
 
     private async void ShowBlock(object sender, RoutedEventArgs args)

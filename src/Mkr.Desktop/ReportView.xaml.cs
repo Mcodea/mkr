@@ -140,9 +140,9 @@ public partial class ReportView : UserControl, IStepView
         else IndicatorNote.Text = Loc.T("cs.indicateurs_indisponibles_aucune_simulation_enregistree");
 
         var limits = new List<string>();
-        limits.AddRange(_model.Result.Warnings.Select(code => Loc.T("cs.modele") + code));
-        if (_tuning is not null) limits.AddRange(_tuning.Result.Warnings.Select(code => Loc.T("cs.reglage") + code));
-        if (_simulation is not null) limits.AddRange(_simulation.Result.Warnings.Select(code => Loc.T("cs.simulation") + code));
+        limits.AddRange(_model.Result.Warnings.Select(code => Loc.T("cs.modele") + UserCodes.Describe(code)));
+        if (_tuning is not null) limits.AddRange(_tuning.Result.Warnings.Select(code => Loc.T("cs.reglage") + UserCodes.Describe(code)));
+        if (_simulation is not null) limits.AddRange(_simulation.Result.Warnings.Select(code => Loc.T("cs.simulation") + UserCodes.Describe(code)));
         limits.Add(Loc.T("cs.simulation_sur_modele_nominal_sans"));
         Limits.Text = string.Join("\n", limits.Select(line => "· " + line));
 

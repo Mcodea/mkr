@@ -43,7 +43,7 @@ public static class FamilyComparisonText
         {
             var f = fitness[c.Name];
             var variation = f.EstimatedVariation is { } v ? " · " + Loc.T("core.cmp_variation_estimee", (100 * v).ToString("G3", CultureInfo.CurrentCulture)) : "";
-            lines.Add($"{Loc.T("core.cmp_aptitude")} · {OrientationText.FamilyName(c.Name)} : {Loc.T("core.cmp_aptitude_" + f.State)}{variation}{Actions(f)}");
+            lines.Add($"{Loc.T("core.cmp_aptitude")} · {OrientationText.FamilyName(c.Name)} : {Loc.T("core.cmp_aptitude_" + f.State)}{variation}{Cause(f)}{Actions(f)}");
         }
         lines.Add(comparison.FitConclusion switch
         {
@@ -52,6 +52,18 @@ public static class FamilyComparisonText
             _ => Loc.T("core.cmp_aptitude_aucune")
         });
         return lines;
+    }
+
+    /// <summary>Plain-language cause the engine named for a family that is not fit (never the bare code). The undecidable states are explained by <see cref="Actions"/>.</summary>
+    public static string Cause(FamilyFitness fitness)
+    {
+        if (fitness.State != "unfit" || fitness.Reason is not { Length: > 0 } reason || reason.StartsWith("blocking_estimation_warning:", StringComparison.Ordinal)) return "";
+        if (reason.StartsWith("no_robust_tuning:", StringComparison.Ordinal))
+        {
+            var inner = reason["no_robust_tuning:".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(UserCodes.Describe).Distinct();
+            return " — " + UserCodes.Describe("no_robust_tuning") + (inner.Any() ? " (" + string.Join(" ", inner) + ")" : "");
+        }
+        return UserCodes.HasText(reason) ? " — " + UserCodes.Describe(reason) : "";
     }
 
     /// <summary>Concrete complementary action(s) for a family whose fitness could not be established (never a raised threshold): one per blocking cause the engine named.</summary>

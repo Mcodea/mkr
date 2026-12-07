@@ -461,7 +461,7 @@ public partial class IdentificationView : UserControl, IStepView
         "fast_pole_resolution" => Loc.T("cs.pole_rapide_mal_resolu"),
         "ill_conditioned" => Loc.T("cs.estimation_mal_conditionnee"),
         "integrator_validation_tail" => Loc.T("cs.essai_de_validation_non_integrant"),
-        _ => reason
+        _ => UserCodes.Describe(reason)
     };
 
     private static IEnumerable<string> CandidateLines(ModelComparison comparison, string pvUnit)
@@ -531,7 +531,7 @@ public partial class IdentificationView : UserControl, IStepView
             "lag_resolution" => Loc.T("cs.constante_inertie_mal_resolue"),
             "close_poles" => Loc.T("cs.les_deux_constantes_sont_proches"),
             "ill_conditioned" => Loc.T("cs.sensibilites_locales_trop_proches_pour"),
-            _ => code
+            _ => UserCodes.Describe(code)
         });
         var uncertainty = result.StandardErrors is { } errors
             ? Loc.T("cs.erreurs_types_locales_conditionnelles_k", errors.Gain, study.PvUnit, study.MvUnit, errors.TauSeconds, errors.DelaySeconds) +
