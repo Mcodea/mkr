@@ -205,9 +205,13 @@ try {
     Go-Tab $main 2
     Press $project "Journal d'audit…"
     $audit = Find $root $name "ORIAS — Journal d'audit"
-    foreach ($part in @('integrator.pi.calculated', 'block.values.shown', 'model.drift.checked', 'review.recorded')) {
+    # The journal shows readable labels (the technical identifier stays in the stored entry, the tooltip and the export): filter by identifier, expect the label.
+    $expected = [ordered]@{ 'integrator.pi.calculated' = 'Réglage PI du modèle intégrateur calculé'; 'block.values.shown' = 'Valeurs de bloc constructeur affichées'
+                            'model.drift.checked' = 'Dérive du modèle contrôlée'; 'review.recorded' = 'Revue enregistrée' }
+    foreach ($part in $expected.Keys) {
         $rows = Audit-Rows $audit $part
-        if (!$rows.Contains($part)) { throw "Action absente du journal : $part. $rows" }
+        if (!$rows.Contains($expected[$part])) { throw "Action absente du journal : $part ($($expected[$part])). $rows" }
+        if ($rows.Contains($part)) { throw "Identifiant technique visible dans le journal : $part. $rows" }
     }
     $rows = Audit-Rows $audit 'block.values.shown'
     if (!$rows.Contains('NON QUALIFIÉES')) { throw "Une valeur de bloc affichée doit être tracée comme non qualifiée. $rows" }

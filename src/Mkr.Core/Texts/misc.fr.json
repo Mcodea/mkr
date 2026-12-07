@@ -300,5 +300,13 @@
  "code.target_or_block_not_verified": "La cible ou le bloc n'est pas vérifié : il ne peut pas être sélectionné.",
  "code.strategy_not_verified": "La stratégie n'est pas vérifiée pour ce bloc.",
  "code.functions_not_verified": "Certaines fonctions nécessaires ne sont pas vérifiées pour ce bloc.",
- "code.second_mv_change_ends_the_trial": "Un second changement de la commande termine l'essai à cet endroit."
+ "code.second_mv_change_ends_the_trial": "Un second changement de la commande termine l'essai à cet endroit.",
+ "audit.acquisition_saved": "Acquisition enregistrée",
+ "audit.acquisition_segment_saved": "Segment d'acquisition enregistré",
+ "audit.block_values_shown": "Valeurs de bloc constructeur affichées (non qualifiées)",
+ "audit.integrator_pi_calculated": "Réglage PI du modèle intégrateur calculé",
+ "audit.model_drift_checked": "Dérive du modèle contrôlée",
+ "audit.sopdt_pid_calculated": "Réglage PID du modèle du second ordre calculé",
+ "audit.tuning_guided": "Réglage guidé calculé",
+ "audit.tuning_guided_arx": "Réglage guidé calculé depuis un modèle ARX"
 }

@@ -300,5 +300,13 @@
  "code.target_or_block_not_verified": "The target or block is not verified: it cannot be selected.",
  "code.strategy_not_verified": "The strategy is not verified for this block.",
  "code.functions_not_verified": "Some required functions are not verified for this block.",
- "code.second_mv_change_ends_the_trial": "A second command change ends the trial at that point."
+ "code.second_mv_change_ends_the_trial": "A second command change ends the trial at that point.",
+ "audit.acquisition_saved": "Acquisition saved",
+ "audit.acquisition_segment_saved": "Acquisition segment saved",
+ "audit.block_values_shown": "Manufacturer block values shown (not qualified)",
+ "audit.integrator_pi_calculated": "Integrator-model PI tuning calculated",
+ "audit.model_drift_checked": "Model drift checked",
+ "audit.sopdt_pid_calculated": "Second-order model PID tuning calculated",
+ "audit.tuning_guided": "Guided tuning calculated",
+ "audit.tuning_guided_arx": "Guided tuning calculated from an ARX model"
 }
