@@ -658,6 +658,8 @@ try
         "%", "bar", 0.01, 0.01, strict, default);
     Require(acceptedSecond.IsAcceptedForTuning, "The second-order model of the same trials is accepted.");
     Require((await gate.CalculateSopdtPidAsync(acceptedSecond, 2, default)).Series.Kc != 0, "An accepted model can be tuned.");
+    // Mandat de finalisation §4 : une étude sans incertitude du retard (enregistrée avant K-B) n'est plus réglée avec l'ancienne boîte de retard ; consultable, à ré-estimer.
+    await ThrowsAsync<ModelNotAcceptedException>(() => gate.RecommendTuningAsync(acceptedSecond with { Result = acceptedSecond.Result with { DelayUncertaintyHalfWidthSeconds = null } }, "balanced", null, default));
     await ThrowsAsync<ModelNotAcceptedException>(() => gate.CalculateSopdtPidAsync(acceptedSecond with
     {
         Assessment = acceptedSecond.Assessment! with { Accepted = false, Reasons = ["validation_rmse"] }

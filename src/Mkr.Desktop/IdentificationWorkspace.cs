@@ -280,6 +280,10 @@ internal sealed class IdentificationWorkspace(Project project, IImportStore impo
         model.RequireAcceptedForTuning();
         if (model.Assessment is { Fitness: { State: "unfit" } unfit })
             throw new ModelNotAcceptedException(unfit.Reason == "gain_sign_inconsistent_between_trials" ? Loc.T("cs.gain_change_de_signe") : Loc.T("cs.variation_estimee_trop_grande"));              // F12: no robust tuning exists for the variation estimated from the independent trials
+        // Mandat de finalisation §4 : une étude FOPDT/SOPDT sans incertitude du retard (enregistrée avant K-B, ou non estimable) ne reçoit plus la boîte
+        // de retard antérieure — la chaîne antérieure a produit des réglages instables en bruit coloré (F36b-2). Consultable, mais à ré-estimer.
+        if (model.Family is ModelFamily.FOPDT or ModelFamily.SOPDT && model.Result.DelayUncertaintyHalfWidthSeconds is null)
+            throw new ModelNotAcceptedException(Loc.T("cs.etude_sans_incertitude_retard"));
         if (model.Assessment is { Fitness: { AppliesVariation: true } fit })
             processVariationPercent = fit.EffectiveVariationPercent(processVariationPercent);          // automatic (F9b/F12), never lowered by an expert's value
         var notEstablished = model.Assessment is { Fitness.EstimationFailed: true } failed ? failed.Fitness!.Reason : null;
