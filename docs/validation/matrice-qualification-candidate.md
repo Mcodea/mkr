@@ -51,13 +51,14 @@ Références : Skogestad (2003, doi:10.1016/S0959-1524(02)00062-8) ; Grimholt & 
 8. Communication automate : **lecture seule** ; jamais d'écriture ; la saisie des paramètres dans l'automate est humaine.
 9. Plateforme : Windows x64 ; paquet autonome sans installateur ni signature ; recette limitée (voir `recette-windows.md`).
 10. Appels directs à l'IPC par un client tiers : le moteur fait confiance à `modelValidation` fourni par l'appelant (client trusté = l'interface ORIAS).
+11. Journal d'événements d'essai (ADR 0014 : saturations, pertes de communication, interruptions) : **enregistré et vérifiable dans la base**, mais **non affiché dans l'interface** ; seul le journal d'audit des actions l'est. Fonction gelée (hors périmètre de finalisation), à planifier.
 
 ## 5. Critères de sortie de la version candidate (mandat §9)
 | Critère | État |
 |---|---|
-| Build Windows réussi | À confirmer sur le run de ce577d7 (le run de fabc841 a échoué sur un test aligné depuis) |
+| Build Windows réussi | Succès : runs 47901971396 (ce577d7) et 48080121144 (7247546) |
 | Tests scientifiques/fonctionnels dans le périmètre | Python 34 OK, Orchestration OK ; CI Windows en cours |
-| Vérification visuelle réelle des six écrans | **En attente** des captures du run suivant |
+| Vérification visuelle réelle des six écrans | Captures du run ce577d7 lues (clair/sombre, 1024/1366/1920) : lot UI-1 confirmé ; relecture exhaustive des six écrans dans les deux thèmes à consigner |
 | Aucune anomalie critique non maîtrisée | Aucune connue ouverte ; restrictions §4 |
 | Paquet Windows installable | Distribution autonome (zip) ; **pas d'installateur signé** |
 | Documentation utilisateur cohérente | Guide mis à jour (objectif de réglage) ; relecture finale à faire |
