@@ -1,0 +1,64 @@
+name: Installateur Windows ORIAS (non signé)
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'installer/**'
+      - 'scripts/package-windows.ps1'
+      - 'tests/windows/installer.ps1'
+      - '.github/workflows/installateur.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: installateur-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  msi:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Construire le paquet autonome
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -OutputDirectory portable-ORIAS
+      - name: Installer WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Construire les installateurs MSI (version courante et version suivante, pour tester la mise à niveau)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Path msi | Out-Null
+          $build = [int]$env:GITHUB_RUN_NUMBER
+          foreach ($version in @("0.9.$build", "0.9.$($build + 1)")) {
+              wix build installer/ORIAS.wxs -arch x64 -sice ICE38 -sice ICE64 -sice ICE91 -d Version=$version -d SourceDir="$PWD/portable-ORIAS" -o "msi/ORIAS-$version-x64-NON-SIGNE.msi"
+          }
+          Get-ChildItem msi | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content msi/SHA256SUMS.txt -Encoding ascii
+          Get-Content msi/SHA256SUMS.txt
+      - name: Recette d'installation, de mise à niveau et de désinstallation
+        shell: pwsh
+        run: |
+          $build = [int]$env:GITHUB_RUN_NUMBER
+          ./tests/windows/installer.ps1 -MsiOld "$PWD/msi/ORIAS-0.9.$build-x64-NON-SIGNE.msi" -MsiNew "$PWD/msi/ORIAS-0.9.$($build + 1)-x64-NON-SIGNE.msi" -LogDirectory "$PWD/msi-logs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ORIAS-installateur-MSI-NON-SIGNE
+          path: |
+            msi/
+            msi-logs/
+          retention-days: 30
+          if-no-files-found: warn

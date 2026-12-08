@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORIAS : installateur Windows x64 NON SIGNÉ pour recette interne. Installation par utilisateur (aucun droit administrateur) dans %LOCALAPPDATA%\Programs\ORIAS.
+     Les projets et données de l'utilisateur sont dans %LOCALAPPDATA%\MKR : jamais touchés par l'installation, la mise à niveau ni la désinstallation.
+     Variables : Version (x.y.z, fournie par la construction), SourceDir (paquet autonome produit par scripts/package-windows.ps1). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="ORIAS" Manufacturer="ORIAS" Version="$(Version)" UpgradeCode="6f1a8c3e-5b2d-4e7a-9c41-0d2f7b9a3e16"
+           Scope="perUser" Language="1036" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="ORIAS — De la mesure à la maîtrise du procédé. Version candidate, installateur non signé." />
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente d'ORIAS est déjà installée. Désinstallez-la d'abord si vous voulez revenir en arrière." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="OriasIcon" SourceFile="$(SourceDir)\..\src\Mkr.Desktop\Assets\orias.ico" />
+    <Property Id="ARPPRODUCTICON" Value="OriasIcon" />
+    <Property Id="ARPCOMMENTS" Value="Version candidate pour recette interne — non signée, non qualifiée industriellement." />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ORIAS" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <ComponentGroup Id="PackageFiles">
+      <Files Include="$(SourceDir)\**" Directory="INSTALLFOLDER" />
+    </ComponentGroup>
+
+    <!-- Raccourci du menu Démarrer : composant par utilisateur à clé de registre (règle ICE38). -->
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="b3d4a9c0-7e12-4f58-a6b1-2c9e8d4f1a07">
+      <Shortcut Id="OriasShortcut" Name="ORIAS" Description="De la mesure à la maîtrise du procédé."
+                Target="[INSTALLFOLDER]Mkr.Desktop.exe" WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" Key="Software\ORIAS" Name="shortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="ORIAS" Level="1">
+      <ComponentGroupRef Id="PackageFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>
