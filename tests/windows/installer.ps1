@@ -68,7 +68,7 @@ foreach ($part in @('python\python.exe', 'engine\mkr_engine.py', 'build-info.jso
 if (!(Test-Path $shortcut)) { throw "Installation propre : raccourci du menu Démarrer absent ($shortcut)." }
 $oldVersion = Installed-Version
 if (!$oldVersion) { throw 'Installation propre : entrée « Programmes et fonctionnalités » absente.' }
-Write-Output "Installation propre : version $oldVersion, fichiers et raccourci présents, aucun droit administrateur requis."
+Write-Output "Installation propre : version $oldVersion, fichiers et raccourci présents (le runner CI est administrateur : l absence de droits administrateur n est pas démontrée)."
 Start-Installed 'Installation propre'
 
 # 2. Reinstalling the same version is accepted.
