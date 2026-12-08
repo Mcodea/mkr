@@ -6,6 +6,9 @@ param(
     [Parameter(Mandatory = $true)][string]$LogDirectory
 )
 $ErrorActionPreference = 'Stop'
+# msiexec refuses paths mixing / and \ (code 1619): normalise.
+$MsiOld = (Resolve-Path $MsiOld).Path
+$MsiNew = (Resolve-Path $MsiNew).Path
 New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\ORIAS'
 $dataDir = Join-Path $env:LOCALAPPDATA 'MKR'
