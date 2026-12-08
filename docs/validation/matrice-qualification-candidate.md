@@ -65,3 +65,12 @@ Références : Skogestad (2003, doi:10.1016/S0959-1524(02)00062-8) ; Grimholt & 
 | Liste exhaustive des restrictions | §4 |
 | Protocole de qualification physique | Rédigé, **non exécuté** |
 | Qualification industrielle complète | **Non revendiquée** |
+
+## 6. Temps de calcul absolus (mandat §6) — mesure du 2026-12-08, conteneur Linux 4 cœurs, essai synthétique 2 × 160 points
+| Opération | Médiane | Max (5 graines) |
+|---|---|---|
+| `fopdt.identify` (avec profil de retard, K-B) | 0,55 s | 1,76 s |
+| `sopdt.identify` (avec profil de retard) | 0,78 s | 1,13 s |
+| `recommend.calculate` (3 objectifs, FOPDT) | 0,29–0,35 s | — |
+
+Le surcoût relatif de K-B (≈ ×2 sur l'identification) est **sans effet sensible pour l'utilisateur** (identification < 2 s, réglage < 0,4 s sur ces essais) : aucune optimisation n'est engagée (aucun changement de résultat à qualifier). Mesure indicative sur un poste ; les essais réels plus longs ou plus bruités n'ont pas été chronométrés.
