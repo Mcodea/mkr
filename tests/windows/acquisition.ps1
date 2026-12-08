@@ -214,19 +214,19 @@ try {
     Fill $window 'SegmentSize' '10'
     Fill $window 'Overlap' '2'
     $plan = Wait-Text $window 'PlanSummary' '*segment(s)*'
-    if (!$plan.Contains('37 mesures')) { throw "Plan d'enregistrement continu inattendu : $plan" }
+    if (!$plan.Contains('37 mesures')) { throw "Plan d’enregistrement continu inattendu : $plan" }
     Add-Type -Namespace MkrUiTest -Name NativeDialog -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern System.IntPtr GetDlgItem(System.IntPtr dialog, int id);
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern bool PostMessage(System.IntPtr target, uint msg, System.IntPtr wParam, System.IntPtr lParam);
 '@
-    Press $window "Démarrer l'enregistrement continu"
+    Press $window "Démarrer l’enregistrement continu"
     $dialog = Find $root $name 'ORIAS — Enregistrement continu terminé'
     if ($dialog.Current.ProcessId -ne $process.Id) { throw 'Dialogue hors du processus MKR.' }
     $summaryText = (@($dialog.FindAll($scope, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' ')
     if (!$summaryText.Contains('Durée prévue atteinte.') -or !$summaryText.Contains('segment(s) enregistré(s)') -or !$summaryText.Contains('37 mesures')) {
-        throw "Résumé de l'enregistrement continu inattendu : $summaryText"
+        throw "Résumé de l’enregistrement continu inattendu : $summaryText"
     }
     # A native message box: try the Win32 button first, then UI Automation; on failure list what the dialog contains.
     $dismissed = $false
@@ -237,7 +237,7 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
         if ($ok -ne [IntPtr]::Zero -and [MkrUiTest.NativeDialog]::PostMessage($ok, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)) { $dismissed = $true; break }
         $buttons = $dialog.FindAll($scope, [System.Windows.Automation.PropertyCondition]::new($type, [System.Windows.Automation.ControlType]::Button))
         foreach ($button in $buttons) {
-            if ($button.Current.Name -in @("OK", "Ok", "D'accord")) {
+            if ($button.Current.Name -in @("OK", "Ok", "D’accord")) {
                 $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $dismissed = $true; break
             }
         }
@@ -259,9 +259,9 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     $labels = @(); $item = $null
     while ($item = $items.FindItemByProperty($item, $null, $null)) { $labels += $item.Current.Name }
     $segments = @($labels | Where-Object { $_ -match 'FileName = historique-[0-9a-f]{8}-[0-9]{3}\.csv' })
-    if ($segments.Count -ne 5) { throw "Segments d'historique attendus dans le projet : $($labels -join ' | ')" }
+    if ($segments.Count -ne 5) { throw "Segments d’historique attendus dans le projet : $($labels -join ' | ')" }
     Write-Output "Enregistrement continu vérifié : $($segments.Count) segments archivés."
-    Write-Output "Acquisition S7 et Modbus vérifiée : lecture d'essai, progression, enregistrement et refus d'adresse."
+    Write-Output "Acquisition S7 et Modbus vérifiée : lecture d’essai, progression, enregistrement et refus d’adresse."
 } finally {
     if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id }
     if (-not $servers.HasExited) { Stop-Process -Id $servers.Id -Force }
