@@ -1,6 +1,8 @@
 """MKR local process entry point."""
+import hashlib
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -42,6 +44,21 @@ def unique_object(pairs):
             raise ValueError("Duplicate JSON key")
         result[key] = value
     return result
+
+
+def model_digest(payload):
+    """Condensat du modèle réglé (famille, gain, tau, retard, second tau ; flottants en IEEE-754 big-endian hexadécimal, absent = '-').
+    Lie la preuve de validation au modèle effectivement réglé : un drapeau « accepté » copié d'une autre étude ou périmé est refusé.
+    Ce n'est PAS une authentification : le moteur est un processus enfant local (tubes stdin/stdout), tout client qui peut le lancer
+    peut aussi calculer ce condensat (voir docs/validation/matrice-qualification-candidate.md, restriction IPC)."""
+    def enc(value):
+        if value is None:
+            return "-"
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return "?"
+        return struct.pack(">d", float(value)).hex()
+    parts = [str(payload.get("family"))] + [enc(payload.get(k)) for k in ("gain", "tauSeconds", "delaySeconds", "secondTauSeconds")]
+    return hashlib.sha256(";".join(parts).encode()).hexdigest()
 
 
 def respond(raw):
@@ -99,7 +116,8 @@ def respond(raw):
         # A tuning is never computed for a model whose independent validation is not declared accepted (LOT 0b, P0-4). The engine has no state:
         # the proof travels in the request (modelValidation.accepted is exactly True, no declared drift) and is refused otherwise.
         validation = payload.get("modelValidation", "missing") if isinstance(payload, dict) else "missing"
-        if not (isinstance(validation, dict) and validation.get("accepted") is True and validation.get("drift") in (None, False)):
+        if not (isinstance(validation, dict) and validation.get("accepted") is True and validation.get("drift") in (None, False)
+                and validation.get("modelDigest") == model_digest(payload)):
             code = "recommend_model_not_validated"
         else:
             try:

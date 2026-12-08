@@ -652,6 +652,9 @@ try
     var reopenedRefusal = new SqliteProjectStore(legacyPath).ListStudies(project.Id).Single(item => item.Id == refused.Id).Assessment;
     Require(reopenedRefusal is { Accepted: false } r && r.Criteria == strict && r.AlgorithmVersion == refused.Assessment!.AlgorithmVersion &&
         r.Reasons.SequenceEqual(refused.Assessment.Reasons), "The refusal survives SQLite reopening.");
+    // The validation proof is bound to the tuned model: C# and engine digests must agree bit for bit (vectors from engine/test_recommend_requires_validated_model.py).
+    Require(Mkr.Infrastructure.PythonDiagnostics.ModelDigest("FOPDT", 1.0, 10.0, 2.0, null) == "d1f30447d3908ed7765fc54805a9138e2bf4d2e2bb879a6469aec26e12126398", "digest FOPDT");
+    Require(Mkr.Infrastructure.PythonDiagnostics.ModelDigest("SOPDT", -0.37, 120.5, 0.1, 33.0) == "7abc9273c45b2b31cb9dd0c630e0445129187e46b4a44a7cd7124927ded349dc", "digest SOPDT");
     await ThrowsAsync<ModelNotAcceptedException>(() => gate.CalculatePiAsync(refused, 2, default));
     await ThrowsAsync<ModelNotAcceptedException>(() => gate.CalculatePiAsync(refused with { Assessment = null }, 2, default));
     var acceptedSecond = await gate.CalculateAsync(ModelFamily.SOPDT, trainingSecond.Summary, columns, validationSecond.Summary, columns,

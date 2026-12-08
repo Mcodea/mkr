@@ -567,7 +567,7 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             ["tauSeconds"] = family == ModelFamily.Integrateur ? (double?)null : model.TauSeconds,
             ["delaySeconds"] = model.TuningDelaySeconds, ["secondTauSeconds"] = family == ModelFamily.SOPDT ? model.SecondTauSeconds : null,
             ["sampleSeconds"] = sample, ["standardErrors"] = errors, ["objective"] = objective, ["derivativeFilterRatio"] = (double?)null, ["processVariationPercent"] = processVariationPercent, ["optimise"] = true,
-            ["modelValidation"] = new { accepted = modelAccepted, drift = false }      // the engine refuses to tune a model without this proof (LOT 0b, P0-4)
+            ["modelValidation"] = new { accepted = modelAccepted, drift = false, modelDigest = ModelDigest(family == ModelFamily.Integrateur ? "Integrateur" : family.ToString(), model.Gain, family == ModelFamily.Integrateur ? null : model.TauSeconds, model.TuningDelaySeconds, family == ModelFamily.SOPDT ? model.SecondTauSeconds : null) }      // the engine refuses to tune a model without this proof (LOT 0b, P0-4)
         };
         // Study F36b/F36c: the delay box also covers the delay uncertainty of the fit (profile likelihood), which the published [delay, delay + onset] interval does not; only FOPDT/SOPDT accept the key.
         if ((family is ModelFamily.FOPDT or ModelFamily.SOPDT) && model.DelayUncertaintyHalfWidthSeconds is { } delayHalfWidth)
@@ -635,9 +635,17 @@ public sealed class PythonDiagnostics(string interpreter, string script) : IEngi
             family = "FOPDT", gain = first.Gain, tauSeconds = (double?)first.TauSeconds, delaySeconds = selected.Nk * sample, secondTauSeconds = (double?)null,
             sampleSeconds = sample, standardErrors = (object?)new { gain = gainError, tauSeconds = tauError, delaySeconds = sample / 2 },
             objective, derivativeFilterRatio = (double?)null, processVariationPercent, optimise = true,
-            modelValidation = new { accepted = study.IsAccepted, drift = false }
+            modelValidation = new { accepted = study.IsAccepted, drift = false, modelDigest = ModelDigest("FOPDT", first.Gain, first.TauSeconds, selected.Nk * sample, null) }
         };
         return await RecommendCoreAsync(payload, objective, limit, first.Gain, token).ConfigureAwait(false);
+    }
+
+    /// <summary>Digest binding the validation proof to the tuned model (mirror of mkr_engine.model_digest): not an authentication, a guard against stale or copied flags.</summary>
+    public static string ModelDigest(string family, double? gain, double? tau, double? delay, double? secondTau)
+    {
+        static string Enc(double? v) => v is null ? "-" : Convert.ToHexString(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(BitConverter.DoubleToInt64Bits(v.Value)))).ToLowerInvariant();
+        var text = string.Join(';', family, Enc(gain), Enc(tau), Enc(delay), Enc(secondTau));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
     }
 
     public Task<IntegratorPi> CalculateIntegratorPiAsync(double slope, double delaySeconds, double responseSeconds, CancellationToken token) =>

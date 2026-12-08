@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mkr_engine import respond
+from mkr_engine import model_digest, respond
 
 DATA = Path(__file__).resolve().parent.parent / "tests" / "reference" / "scenario_pression_pompe" / "data"
 TRUE = json.loads((DATA / "ol_nominal.manifest.json").read_text(encoding="utf-8"))["trueParameters"]
@@ -97,7 +97,7 @@ class ScenarioPipeline(unittest.TestCase):
         return call("recommend_tuning", dict(
             family="FOPDT", gain=m["gain"], tauSeconds=m["tauSeconds"], delaySeconds=m["delayIntervalSeconds"][1], secondTauSeconds=None, sampleSeconds=0.1,
             standardErrors=m["standardErrors"], objective="balanced", derivativeFilterRatio=None, processVariationPercent=None, optimise=False,
-            modelValidation=dict(accepted=True, drift=False)))
+            modelValidation=dict(accepted=True, drift=False, modelDigest=model_digest(dict(family='FOPDT', gain=m['gain'], tauSeconds=m['tauSeconds'], delaySeconds=m['delayIntervalSeconds'][1], secondTauSeconds=None)))))
 
     def test_tuning_matches_the_hand_computed_simc_rule_and_is_robust_on_the_true_process(self):
         m, plan = self.model, self.tuning()
