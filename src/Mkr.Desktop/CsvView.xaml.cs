@@ -169,6 +169,12 @@ public partial class CsvView : UserControl, IStepView
         catch (Exception error) { ShowError(error); }
     }
 
+    private void OpenTrialJournal(object sender, RoutedEventArgs args)
+    {
+        try { new TrialJournalWindow(_workspace) { Owner = Window.GetWindow(this) }.ShowDialog(); }
+        catch (Exception error) { ShowError(error); }
+    }
+
     private void OpenIdentification(object sender, RoutedEventArgs args)
     {
         IdentificationRequested?.Invoke(this, EventArgs.Empty);
