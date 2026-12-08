@@ -19,7 +19,7 @@
 | 12 | Cohérence résultats ↔ graphiques ↔ messages ↔ paramètres exportés ↔ rapports | Smoke (contrats), `verify_study_pdf.py`, `test_user_codes.py` (aucun code technique nu), `test_i18n.py` (parité fr/en) | Cohérence graphique jugée sur **captures lues**, jamais par XAML | Partiel |
 
 ## Vérifications non exécutées (déclarées)
-- Installation sur un poste Windows vierge **hors runner CI** (profil utilisateur standard, antivirus, absence de droits administrateur) ; mise à jour d'une installation existante ; désinstallation.
+- Installation sur un poste Windows vierge **hors runner CI** (profil utilisateur standard, antivirus, absence de droits administrateur) ; le cycle installation/mise à niveau/désinstallation n'est vérifié que sur le runner.
 - Mise à l'échelle d'affichage 125 % / 150 %, écrans HiDPI, deux écrans ; lecteur d'écran.
 - Import Excel par l'interface ; fichiers très volumineux ; encodages inhabituels.
 - Perte brutale du processus Python au milieu d'un calcul long ; disque plein ; base SQLite verrouillée par un tiers.
@@ -29,7 +29,7 @@
 - Dépendances Python épinglées (`engine/requirements.txt` : numpy, scipy, openpyxl, et-xmlfile, tzdata) ; audit « No broken requirements found » à chaque run ; dépendances .NET restaurées et auditées (étape « Restaurer et auditer les dépendances »).
 - Migrations SQLite : montée de version testée en Smoke (réouverture d'un projet ancien) ; pas de rétrogradation.
 - Licences des composants embarqués : `docs/science/licences/` (à relire avant diffusion : composants tiers du paquet, polices, Python embarqué).
-- **Aucune signature de code, aucun installateur MSI/MSIX** à ce jour : le paquet est une distribution autonome à copier ; un installateur signé est une condition de déploiement industriel, à décider par le client.
+- **Aucune signature de code** : MSI et paquet portable sont non signés ; un installateur signé est une condition de déploiement industriel, à décider par le client. MSIX non réalisé.
 
 ## Lecture
 Cette recette est **logicielle** (simulée sur runner) : elle ne qualifie ni le procédé ni l'automate. Les lacunes ci-dessus sont des restrictions d'usage de la version candidate.
