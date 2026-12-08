@@ -529,5 +529,6 @@
  "ui.session": "Session d'essai",
  "ui.evenement": "Événement",
  "ui.heure_source": "Heure (UTC)",
- "ui.aucune_session": "Aucune session d'essai enregistrée pour ce projet."
+ "ui.aucune_session": "Aucune session d'essai enregistrée pour ce projet.",
+ "ui.journal_des_essais_bouton": "Journal des essais…"
 }

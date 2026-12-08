@@ -486,7 +486,7 @@ try {
     Step '09-journal-essais' {
         # Empty state of the trial event journal on this fixture (no acquisition session): layout and message are read on the capture.
         Go-Tab $main 2
-        Press-Retry $project "Journal des événements d'essai…"
+        Press-Retry $project "Journal des essais…"
         $trial = Find $root $name "ORIAS — Journal des événements d'essai"
         Start-Sleep -Milliseconds 800
         Capture $trial '09-journal-essais'

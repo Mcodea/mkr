@@ -198,7 +198,7 @@
                             ToolTip="{local:Loc ui.consulter_les_fiches_constructeur_et}"/>
                     <Button Content="{local:Loc ui.journal_d_audit}" Click="OpenAudit" Margin="0,0,8,0"
                             ToolTip="{local:Loc ui.actions_sensibles_du_projet_chainees}"/>
-                    <Button Content="{local:Loc ui.journal_des_essais_menu}" Click="OpenTrialJournal" Margin="0,0,8,0"
+                    <Button Content="{local:Loc ui.journal_des_essais_bouton}" Click="OpenTrialJournal" Margin="0,0,8,0"
                             ToolTip="{local:Loc ui.journal_des_essais_aide}"/>
                     <Button Content="{local:Loc ui.identification}" Click="OpenIdentification"
                         Style="{StaticResource MkrPrimaryButton}"

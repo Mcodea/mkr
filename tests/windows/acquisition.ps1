@@ -181,7 +181,7 @@ try {
     $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 
     # Trial event journal (ADR 0014): the facts of the trials above (start, end, refused connection) are recorded and shown with readable labels, chain intact.
-    Press $project "Journal des événements d'essai…"
+    Press $project "Journal des essais…"
     $trial = Find $root $name "ORIAS — Journal des événements d'essai"
     $grid = Find $trial $id 'Entries'
     Start-Sleep -Milliseconds 700

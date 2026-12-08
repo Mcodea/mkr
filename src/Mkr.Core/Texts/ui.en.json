@@ -529,5 +529,6 @@
  "ui.session": "Trial session",
  "ui.evenement": "Event",
  "ui.heure_source": "Time (UTC)",
- "ui.aucune_session": "No trial session recorded for this project."
+ "ui.aucune_session": "No trial session recorded for this project.",
+ "ui.journal_des_essais_bouton": "Trial journal…"
 }
