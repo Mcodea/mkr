@@ -617,7 +617,7 @@
  "cs.reponse_de_la_mesure_trop": "Measurement response too small compared with its tolerance.",
  "cs.reponse_du_modele_a_un": "Model response to a step, without controller",
  "cs.reponse_du_procede_et_modele": "Process response and identified model",
- "cs.reponse_la_plus_rapide_admise": "Fastest response allowed by the usual design range: less margin, to be reserved for a well-established model.",
+ "cs.reponse_la_plus_rapide_admise": "Fastest response allowed (Ms ≤ 2.0), with no reserve margin: about 0.1 % of simulated Performance tunings slightly exceed 2.0 on the real process (non-minimum-phase model, high noise), with no instability observed. Reserved for processes that tolerate this excess; start with Robust or Balanced and confirm with a supervised trial.",
  "cs.reponse_non_stabilisee": "response not settled",
  "cs.reponse_observee_et_modele_essai": "Observed response and model – validation test",
  "cs.reponse_observee_et_modele_essai_2": "Observed response and model – estimation test",

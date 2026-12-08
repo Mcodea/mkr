@@ -617,7 +617,7 @@
  "cs.reponse_de_la_mesure_trop": "Réponse de la mesure trop faible devant sa tolérance.",
  "cs.reponse_du_modele_a_un": "Réponse du modèle à un échelon, sans régulateur",
  "cs.reponse_du_procede_et_modele": "Réponse du procédé et modèle identifié",
- "cs.reponse_la_plus_rapide_admise": "Réponse la plus rapide admise par la plage usuelle de conception : moins de marge, à réserver à un modèle bien établi.",
+ "cs.reponse_la_plus_rapide_admise": "Réponse la plus rapide admise (Ms ≤ 2,0), sans marge de réserve : environ 0,1 % des réglages Performance simulés dépassent légèrement 2,0 sur le procédé réel (modèle à zéro instable, bruit élevé), sans instabilité observée. Réservé aux procédés qui tolèrent ce dépassement ; commencez par Robuste ou Équilibré et confirmez par un essai sous surveillance.",
  "cs.reponse_non_stabilisee": "réponse non stabilisée",
  "cs.reponse_observee_et_modele_essai": "Réponse observée et modèle – essai de validation",
  "cs.reponse_observee_et_modele_essai_2": "Réponse observée et modèle – essai d'estimation",
