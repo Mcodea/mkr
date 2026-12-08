@@ -792,5 +792,10 @@
  "cs.robustesse_jugee_ensemble_de_modeles": "Robustness is judged on the set of models compatible with the trial (pure integrator and integrator with a time constant, 99 % profile region), study F20: on a short trial a pure integrator is not distinguishable from an integrator with lag; the tuning is therefore slower than with the identified model alone.",
  "cs.structure_integrateur_non_evaluee": "The integrator structure (a time constant not excluded by the trial) was not assessed for this study (recorded before identification version 1.4, or not computable): the tuning is judged on the pure-integrator model only and remains INDICATIVE. Re-run the identification to assess it.",
  "cs.optimisation_indisponible_structure": "The optimized PI/PID is not offered: its optimization only covers the integrator's parameter box, narrower than the model set on which the tuning is judged.",
- "cs.etude_sans_incertitude_retard": "This FOPDT/SOPDT study has no delay uncertainty estimated by profile likelihood (study recorded before this method, or uncertainty not estimable). Without it, MKR does not present any tuning as robust: repeat the estimation from the trials to obtain a qualifiable tuning. The study remains viewable."
+ "cs.etude_sans_incertitude_retard": "This FOPDT/SOPDT study has no delay uncertainty estimated by profile likelihood (study recorded before this method, or uncertainty not estimable). Without it, MKR does not present any tuning as robust: repeat the estimation from the trials to obtain a qualifiable tuning. The study remains viewable.",
+ "cs.session_chaine_intacte": "Chain intact: {0} event(s), head hash {1}.",
+ "cs.session_chaine_rompue": "Chain BROKEN at event {0} ({1} event(s)): {2}",
+ "cs.session_n": "Session {0} — {1} ({2} event(s))",
+ "cs.journal_essai_indisponible": "Trial journal unavailable for this storage.",
+ "cs.journal_essai_erreur": "The trial fact could not be recorded; the acquisition is stopped: {0}"
 }

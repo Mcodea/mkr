@@ -38,6 +38,12 @@ internal sealed class CsvWorkspace(Project project, IImportStore store, ICsvEngi
         return verification;
     }
 
+    public bool HasTrialJournal => store is ITrialEventLog;
+    /// <summary>Opens a new session of the trial event journal for an acquisition; null if the storage has none (the acquisition then records nothing, which the window states).</summary>
+    public TrialJournalSession? StartTrialSession() => store is ITrialEventLog log ? new TrialJournalSession(log, project.Id, Guid.NewGuid()) : null;
+    public IReadOnlyList<(Guid Session, IReadOnlyList<TrialEvent> Events)> TrialSessions() =>
+        store is ITrialEventLog log ? log.Sessions(project.Id).Select(id => (id, log.ListEvents(id))).ToList() : [];
+    public TrialEventVerification? VerifyTrialSession(Guid session) => store is ITrialEventLog log ? log.VerifyEvents(session) : null;
     public AuditVerification? VerifyAudit() => store is IAuditLog log ? log.Verify(project.Id) : null;
     public LoopBrief ReadLoopBrief() => store.ReadLoopBrief(project.Id);
     public void SaveLoopBrief(LoopBrief brief)

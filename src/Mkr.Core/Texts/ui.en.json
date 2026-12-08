@@ -522,5 +522,12 @@
  "ui.orienter_avant_identification": "Orient before identification",
  "ui.orientation_aide": "Orientation of the estimation trial: acquisition mode (open or closed loop), process dynamics and plausible families. Click 'Orient'; nothing is imposed.",
  "ui.parametres_avances_experts": "Advanced parameters (experts)",
- "ui.variation_avancee_aide": "Optional, reserved for justified physical information. With no value, ORIAS estimates the process variation itself from the tests."
+ "ui.variation_avancee_aide": "Optional, reserved for justified physical information. With no value, ORIAS estimates the process variation itself from the tests.",
+ "ui.journal_des_essais": "ORIAS — Trial event journal",
+ "ui.journal_des_essais_menu": "Trial event journal…",
+ "ui.journal_des_essais_aide": "Facts observed during acquisitions (saturations, interruptions, communication losses…), recorded append-only with a hash chain. This is not the audit journal of user actions.",
+ "ui.session": "Trial session",
+ "ui.evenement": "Event",
+ "ui.heure_source": "Time (UTC)",
+ "ui.aucune_session": "No trial session recorded for this project."
 }

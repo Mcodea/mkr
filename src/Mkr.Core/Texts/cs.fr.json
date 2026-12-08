@@ -792,5 +792,10 @@
  "cs.robustesse_jugee_ensemble_de_modeles": "La robustesse est jugée sur l'ensemble des modèles compatibles avec l'essai (intégrateur pur et intégrateur avec constante de temps, région de profil à 99 %), étude F20 : sur un essai court un intégrateur pur n'est pas distinguable d'un intégrateur avec inertie ; le réglage est donc plus lent qu'avec le seul modèle identifié.",
  "cs.structure_integrateur_non_evaluee": "La structure de l'intégrateur (constante de temps non exclue par l'essai) n'a pas été évaluée pour cette étude (étude enregistrée avant la version 1.4 de l'identification ou calcul impossible) : le réglage n'est jugé que sur le modèle intégrateur pur et reste INDICATIF. Relancer l'identification pour l'évaluer.",
  "cs.optimisation_indisponible_structure": "Le PI/PID optimisé n'est pas proposé : son optimisation ne porte que sur la boîte de paramètres de l'intégrateur, plus étroite que l'ensemble de modèles sur lequel le réglage est jugé.",
- "cs.etude_sans_incertitude_retard": "Cette étude FOPDT/SOPDT ne comporte pas l'incertitude du retard estimée par vraisemblance de profil (étude enregistrée avant cette méthode, ou incertitude non estimable). Sans elle, MKR ne présente aucun réglage comme robuste : refaites l'estimation à partir des essais pour obtenir un réglage qualifiable. L'étude reste consultable."
+ "cs.etude_sans_incertitude_retard": "Cette étude FOPDT/SOPDT ne comporte pas l'incertitude du retard estimée par vraisemblance de profil (étude enregistrée avant cette méthode, ou incertitude non estimable). Sans elle, MKR ne présente aucun réglage comme robuste : refaites l'estimation à partir des essais pour obtenir un réglage qualifiable. L'étude reste consultable.",
+ "cs.session_chaine_intacte": "Chaîne intacte : {0} événement(s), empreinte de tête {1}.",
+ "cs.session_chaine_rompue": "Chaîne ROMPUE à l'événement {0} ({1} événement(s)) : {2}",
+ "cs.session_n": "Session {0} — {1} ({2} événement(s))",
+ "cs.journal_essai_indisponible": "Journal des essais indisponible pour ce stockage.",
+ "cs.journal_essai_erreur": "Le fait d'essai n'a pas pu être enregistré ; l'acquisition est arrêtée : {0}"
 }

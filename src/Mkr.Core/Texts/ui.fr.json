@@ -522,5 +522,12 @@
  "ui.orienter_avant_identification": "Orienter avant l'identification",
  "ui.orientation_aide": "Orientation de l'essai d'estimation : mode d'acquisition (boucle ouverte ou fermée), dynamique du procédé et familles plausibles. Cliquez sur « Orienter » ; rien n'est imposé.",
  "ui.parametres_avances_experts": "Paramètres avancés (experts)",
- "ui.variation_avancee_aide": "Facultatif, réservé à une information physique justifiée. Sans valeur, ORIAS estime lui-même la variation du procédé à partir des essais."
+ "ui.variation_avancee_aide": "Facultatif, réservé à une information physique justifiée. Sans valeur, ORIAS estime lui-même la variation du procédé à partir des essais.",
+ "ui.journal_des_essais": "ORIAS — Journal des événements d'essai",
+ "ui.journal_des_essais_menu": "Journal des événements d'essai…",
+ "ui.journal_des_essais_aide": "Faits constatés pendant les acquisitions (saturations, interruptions, pertes de communication…), enregistrés en ajout seul avec une chaîne d'empreintes. Ce n'est pas le journal d'audit des actions de l'utilisateur.",
+ "ui.session": "Session d'essai",
+ "ui.evenement": "Événement",
+ "ui.heure_source": "Heure (UTC)",
+ "ui.aucune_session": "Aucune session d'essai enregistrée pour ce projet."
 }

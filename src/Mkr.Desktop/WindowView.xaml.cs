@@ -149,6 +149,12 @@ public partial class WindowView : Window
     private void MenuQuit(object sender, RoutedEventArgs args) => Close();
     private void MenuDescription(object sender, RoutedEventArgs args) { if (StudyView.Visibility == Visibility.Visible) GoToDescription(); }
     private void MenuAudit(object sender, RoutedEventArgs args) { if (StudyView.Visibility == Visibility.Visible) OpenAudit(); }
+    private void MenuTrialJournal(object sender, RoutedEventArgs args)
+    {
+        if (StudyView.Visibility != Visibility.Visible || _csv is null) return;
+        try { new TrialJournalWindow(_csv) { Owner = this }.ShowDialog(); }
+        catch (Exception error) { Trace.TraceError("trialjournal.open {0}", error.GetType().Name); }
+    }
     private void MenuReview(object sender, RoutedEventArgs args) { if (StudyView.Visibility == Visibility.Visible) OpenReview(); }
 
     /// <summary>Quick access to the main stages, like a desktop toolbar; disabled until a project is open.</summary>

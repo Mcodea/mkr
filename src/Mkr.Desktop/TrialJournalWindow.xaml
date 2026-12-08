@@ -1,0 +1,46 @@
+<Window x:Class="Mkr.Desktop.TrialJournalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Mkr.Desktop"
+        Title="{local:Loc ui.journal_des_essais}" Width="1100" Height="680" MinWidth="720" MinHeight="460" WindowStartupLocation="CenterOwner">
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource MkrAccentPale}" BorderBrush="{DynamicResource MkrBorder}" BorderThickness="1"
+                CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+            <TextBlock TextWrapping="Wrap" Text="{local:Loc ui.journal_des_essais_aide}"/>
+        </Border>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <Label Content="{local:Loc ui.session}" Target="{Binding ElementName=Sessions}" DockPanel.Dock="Left"/>
+            <ComboBox x:Name="Sessions" SelectionChanged="SessionChanged" AutomationProperties.Name="{local:Loc ui.session}"/>
+        </DockPanel>
+        <DataGrid x:Name="Entries" Grid.Row="2" RowHeight="NaN" AutomationProperties.Name="{local:Loc ui.journal_des_essais}"
+                  IsReadOnly="True" AutoGenerateColumns="False" HorizontalScrollBarVisibility="Auto" ClipboardCopyMode="IncludeHeader">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="N°" Binding="{Binding Sequence}" Width="56"/>
+                <DataGridTextColumn Header="{local:Loc ui.heure_source}" Binding="{Binding At}" Width="160"/>
+                <DataGridTextColumn Header="{local:Loc ui.evenement}" Binding="{Binding Label}" Width="260">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="6,6"/><Setter Property="ToolTip" Value="{Binding Technical}"/></Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="{local:Loc ui.detail}" Binding="{Binding Detail}" Width="*" MinWidth="260">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="6,6"/></Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <WrapPanel>
+                <Button Content="{local:Loc ui.verifier_l_integrite}" Click="Verify" Style="{StaticResource MkrPrimaryButton}"/>
+                <Button Content="{local:Loc ui.fermer}" IsCancel="True" Margin="8,0,0,0"/>
+            </WrapPanel>
+            <TextBlock x:Name="VerifyStatus" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+    </Grid>
+</Window>

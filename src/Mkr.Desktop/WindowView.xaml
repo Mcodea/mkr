@@ -146,6 +146,7 @@
             <MenuItem Header="{local:Loc ui.projet}">
                 <MenuItem Header="{local:Loc ui.description_de_la_boucle}" Click="MenuDescription"/>
                 <MenuItem Header="{local:Loc ui.journal_d_audit_2}" Click="MenuAudit"/>
+                <MenuItem Header="{local:Loc ui.journal_des_essais_menu}" Click="MenuTrialJournal"/>
                 <MenuItem Header="{local:Loc ui.revue_de_l_etude_2}" Click="MenuReview"/>
             </MenuItem>
             <MenuItem Header="{local:Loc ui.outils}">

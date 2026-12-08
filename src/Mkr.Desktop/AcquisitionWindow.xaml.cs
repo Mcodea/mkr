@@ -363,6 +363,8 @@ public partial class AcquisitionWindow : Window
         AcquisitionResult? result = null;
         try
         {
+            // ADR 0014: the process facts of this trial (saturation, interruption, communication loss…) go to the project's trial journal.
+            var journal = _workspace.StartTrialSession();
             result = await new PlcAcquisition().CaptureAsync(target, plan, sample =>
             {
                 lock (_gate)
@@ -370,9 +372,21 @@ public partial class AcquisitionWindow : Window
                     _samples.Add(sample);
                     _latest = sample;
                 }
-            }, progress, reading.Token);
+            }, progress, reading.Token, trialEvent: journal is null ? null : journal.Record);
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { return; }
+        catch (Exception error) when (error is System.IO.IOException or System.IO.InvalidDataException or InvalidOperationException or System.Data.Common.DbException)
+        {
+            // A fact that cannot be recorded is never swallowed: the acquisition stops and says so (samples already received stay available).
+            Status.Text = Loc.T("cs.journal_essai_erreur", error.Message);
+            Stop.IsEnabled = false;
+            _reading = null;
+            int partial;
+            lock (_gate) partial = _samples.Count;
+            Save.IsEnabled = partial > 0;
+            Settings.IsEnabled = Probe.IsEnabled = Start.IsEnabled = partial == 0;
+            return;
+        }
         finally
         {
             _reading = null;
