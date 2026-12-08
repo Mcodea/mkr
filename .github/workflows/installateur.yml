@@ -44,7 +44,7 @@ jobs:
           New-Item -ItemType Directory -Path msi | Out-Null
           $build = [int]$env:GITHUB_RUN_NUMBER
           foreach ($version in @("0.9.$build", "0.9.$($build + 1)")) {
-              wix build installer/ORIAS.wxs -arch x64 -sval -d Version=$version -d SourceDir="$PWD/portable-ORIAS" -o "msi/ORIAS-$version-x64-NON-SIGNE.msi"
+              wix build installer/ORIAS.wxs -arch x64 -d Version=$version -d SourceDir="$PWD/portable-ORIAS" -o "msi/ORIAS-$version-x64-NON-SIGNE.msi"
           }
           Get-ChildItem msi | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content msi/SHA256SUMS.txt -Encoding ascii
           Get-Content msi/SHA256SUMS.txt

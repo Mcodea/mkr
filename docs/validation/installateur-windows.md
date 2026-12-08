@@ -21,6 +21,6 @@ Les journaux `msiexec /l*v` et les MSI sont conservés comme artefact `ORIAS-ins
 - **Aucune signature de code** : Windows SmartScreen/antivirus signaleront un éditeur inconnu. Ni signature ni certificat factices. Une signature (certificat de signature de code, horodatage) sera à appliquer sur le MSI **et** les exécutables avant tout déploiement client.
 - Le runner CI possède déjà .NET et Python : l'indépendance vis-à-vis du `PATH` est contrôlée, mais **l'absence totale de ces outils sur la machine n'est pas démontrée**. Poste vierge réel, profil sans droits, antivirus d'entreprise, HiDPI : non testés.
 - Dossier d'installation : des fichiers générés à l'exécution (ex. `__pycache__`) peuvent subsister après la désinstallation ; le nombre est consigné par la recette (non bloquant).
-- La validation ICE de l'installateur est désactivée (`-sval`) : règles par machine inadaptées à une installation par utilisateur ; l'installation réelle est contrôlée par la recette.
+- Aucune validation ICE explicite n'est lancée (`wix msi validate` non exécuté) : l'installation réelle est contrôlée par la recette.
 - La version MSI (`0.9.<n° d'exécution CI>`) est un numéro de build de recette, pas un numéro de version produit.
 - Installation par machine (tous utilisateurs), déploiement par GPO/Intune, MSIX, mise à jour automatique : **non réalisés**.
