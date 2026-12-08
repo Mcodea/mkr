@@ -21,10 +21,13 @@ function Run-Msi($arguments, $logName) {
     return $p.ExitCode
 }
 function Installed-Version() {
-    $key = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
-        Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'ORIAS' } | Select-Object -First 1
-    if ($null -eq $key) { return $null }
-    return (Get-ItemProperty $key.PSPath).DisplayVersion
+    # The "Installed apps" entry lives under HKCU for a per-user package; HKLM (both views) is also searched and reported, never assumed.
+    foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                        'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
+        $entry = Get-ChildItem $root -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'ORIAS' } | Select-Object -First 1
+        if ($null -ne $entry) { Write-Output "(entrée de désinstallation : $root)" | Out-Host; return (Get-ItemProperty $entry.PSPath).DisplayVersion }
+    }
+    return $null
 }
 function Start-Installed($label) {
     # The installed application must start with its own runtimes: PATH is reduced to the Windows system folders (no Python, no dotnet found through PATH).
