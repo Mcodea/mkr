@@ -483,6 +483,15 @@ try {
         Capture $audit '08-journal-audit'
         Close-Window $audit
     }
+    Step '09-journal-essais' {
+        # Empty state of the trial event journal on this fixture (no acquisition session): layout and message are read on the capture.
+        Go-Tab $main 2
+        Press-Retry $project "Journal des événements d'essai…"
+        $trial = Find $root $name "ORIAS — Journal des événements d'essai"
+        Start-Sleep -Milliseconds 800
+        Capture $trial '09-journal-essais'
+        Close-Window $trial
+    }
     Step '10-espace-etude' {
         # a dialog left open by an earlier step (the review window) must not hide the main window
         Close-Others $root $main
