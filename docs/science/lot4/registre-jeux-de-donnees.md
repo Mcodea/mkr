@@ -34,3 +34,6 @@ Un troisième jeu (CSTR, PRBS multi-niveaux, 10.5281/zenodo.22753301) excite **q
 
 ## Addendum 2026-12-08 (2) — F38 : enregistrements TCLab publiés (Kantor, Notre Dame)
 `step-test-data.csv` : refus `fit_time` (horodatage 0,0 dupliqué, une seule ligne de base, un seul échelon). `tclab-data.csv` : refus `fit_step` (entrée constante). Réels mais non conformes à la chaîne ; licence des données non établie, rien de versionné. Détail : `resultats-donnees-reelles-F38.md`. Le cas d'acceptation réelle reste ouvert (qualification physique).
+
+## Addendum 2026-12-08 (3) — F39 : TCLab réel à plusieurs échelons (Zenodo 24168803, CC BY 4.0)
+Enregistrements bruts d'un kit TCLab (ambiante et firmware documentés). `expA` (échelons 35/55/15 %) et `expC` (multi-niveaux) : **0 acceptation sur 20 paires**. `expA` : palier initial sur une seule marche de quantification → bruit mesuré nul, critère RMSE ≈ 1,4·10⁻¹¹ impossible (limite identifiée d'ORIAS, correction non introduite) ; `expC` : essais plus courts que la constante de temps. Détail : `resultats-donnees-reelles-F39.md`. Cas d'acceptation réelle toujours manquant.
