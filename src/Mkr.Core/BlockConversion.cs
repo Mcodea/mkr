@@ -56,10 +56,10 @@ public sealed record BlockConversion(string Block, string Structure, string Qual
 
     private static string Warning(string code) => code switch
     {
-        "integral_uses_current_deviation" => "le bloc intègre l'écart du cycle courant ; MKR simule avec un cycle de retard : écart d'ordre dt/ti.",
-        "label_inconsistency_rev_dir" => "la documentation libelle rev_dir différemment en deux endroits (comportements concordants) : vérifier le sens sur banc.",
-        "sampled_behaviour_unqualified" => "limiteurs, anti-enroulement, suivi et discrétisation ne sont pas reproduits : comportement échantillonné à qualifier sur banc.",
-        "time_rounded_to_milliseconds" => "un temps a été arrondi à la milliseconde (résolution du type TIME).",
+        "integral_uses_current_deviation" => Loc.T("blk.g1.integral_uses_current_deviation"),
+        "label_inconsistency_rev_dir" => Loc.T("blk.g1.label_inconsistency_rev_dir"),
+        "sampled_behaviour_unqualified" => Loc.T("blk.g1.sampled_behaviour_unqualified"),
+        "time_rounded_to_milliseconds" => Loc.T("blk.g1.time_rounded_to_milliseconds"),
         "hardware_compatibility_not_verified" => Loc.T("core.hardware_compatibility_not_verified"),
         _ => UserCodes.Describe(code)
     };
@@ -69,13 +69,13 @@ public sealed record BlockConversionResult(bool Converted, string? Reason, Block
 {
     public string RefusalText => Reason switch
     {
-        "conversion_parallel_undocumented" => "Structure parallèle : la documentation n'est pas cohérente (p. 176 et p. 183), aucune conversion n'est offerte.",
-        "conversion_kd_below_one" => "La constante du filtre de dérivée dépasse td : le bloc remplacerait kd par 1. Choisissez un filtre inférieur ou égal à td.",
-        "conversion_filter_required" => "Une action dérivée exige une constante de filtre : le bloc filtre toujours sa dérivée (Tf = td/kd).",
-        "conversion_time_resolution" => "Un temps est inférieur à 1 ms, résolution du type TIME.",
-        "conversion_time_range" => "Un temps dépasse la plage du type TIME (32 bits en millisecondes, environ 49 jours).",
-        "conversion_parameters" => "Paramètres de réglage invalides (kp non nul, ti > 0, td ≥ 0).",
-        "no_verified_adapter" => "Aucune conversion documentée pour ce bloc.",
+        "conversion_parallel_undocumented" => Loc.T("blk.g2.conversion_parallel_undocumented"),
+        "conversion_kd_below_one" => Loc.T("blk.g2.conversion_kd_below_one"),
+        "conversion_filter_required" => Loc.T("blk.g2.conversion_filter_required"),
+        "conversion_time_resolution" => Loc.T("blk.g2.conversion_time_resolution"),
+        "conversion_time_range" => Loc.T("blk.g2.conversion_time_range"),
+        "conversion_parameters" => Loc.T("blk.g2.conversion_parameters"),
+        "no_verified_adapter" => Loc.T("blk.g2.no_verified_adapter"),
         _ => "Conversion refusée : " + Reason
     };
 }
@@ -117,15 +117,15 @@ public sealed record BlockSettings(string Block, string Structure, string Qualif
 
     private static string Warning(string code) => code switch
     {
-        "integral_uses_current_deviation" => "le bloc intègre l'écart du cycle courant ; MKR simule avec un cycle de retard.",
-        "task_period_multiple" => "la période réelle d'échantillonnage est le multiple de la période de tâche le plus proche de TS.",
-        "integer_arithmetic_unqualified" => "l'arithmétique entière et les arrondis du bloc ne sont pas reproduits.",
-        "document_inconsistencies" => "le document contient des incohérences (voir la fiche pidint-conversion) : vérifier sur banc.",
-        "register_rounding" => "un registre entier a été arrondi : la valeur appliquée diffère de plus de 0,1 %.",
-        "limits_and_antiwindup_unqualified" => "limiteurs et anti-windup réels non reproduits : à qualifier sur banc.",
-        "output_in_percent" => "la sortie du bloc est en pourcentage : vérifier le facteur d'échelle saisi.",
-        "dead_zone_set_to_zero" => "zone morte de la version 3 réglée à 0 : elle ne fait pas partie du réglage de MKR.",
-        "sampled_behaviour_unqualified" => "comportement échantillonné à qualifier sur banc.",
+        "integral_uses_current_deviation" => Loc.T("blk.g3.integral_uses_current_deviation"),
+        "task_period_multiple" => Loc.T("blk.g3.task_period_multiple"),
+        "integer_arithmetic_unqualified" => Loc.T("blk.g3.integer_arithmetic_unqualified"),
+        "document_inconsistencies" => Loc.T("blk.g3.document_inconsistencies"),
+        "register_rounding" => Loc.T("blk.g3.register_rounding"),
+        "limits_and_antiwindup_unqualified" => Loc.T("blk.g3.limits_and_antiwindup_unqualified"),
+        "output_in_percent" => Loc.T("blk.g3.output_in_percent"),
+        "dead_zone_set_to_zero" => Loc.T("blk.g3.dead_zone_set_to_zero"),
+        "sampled_behaviour_unqualified" => Loc.T("blk.g3.sampled_behaviour_unqualified"),
         "hardware_compatibility_not_verified" => Loc.T("core.hardware_compatibility_not_verified"),
         _ => UserCodes.Describe(code)
     };
@@ -135,13 +135,13 @@ public sealed record BlockSettingsResult(bool Converted, string? Reason, BlockSe
 {
     public string RefusalText => Reason switch
     {
-        "conversion_derivative_undocumented" => "L'action dérivée de PID_INT n'a aucune équation dans la documentation : seul un PI peut être converti.",
-        "conversion_range" => "Une valeur sort de la plage documentée des registres du bloc (KP ±10000, TI 1 à 20000, TS 1 à 32000).",
-        "conversion_version" => "Version de PID_Compact non prise en charge (V2.0 à V2.4 et V3.0).",
-        "conversion_hardware_incompatible" => "Cette version de PID_Compact n'est pas listée par le manuel pour cette CPU et ce micrologiciel.",
-        "conversion_filter_required" => "Une action dérivée exige un filtre strictement positif : sans filtre la dérivée n'agit qu'un cycle.",
-        "conversion_parameters" => "Paramètres invalides ou incomplets : renseignez toutes les valeurs demandées.",
-        "no_verified_adapter" => "Aucune conversion documentée pour ce bloc.",
+        "conversion_derivative_undocumented" => Loc.T("blk.g4.conversion_derivative_undocumented"),
+        "conversion_range" => Loc.T("blk.g4.conversion_range"),
+        "conversion_version" => Loc.T("blk.g4.conversion_version"),
+        "conversion_hardware_incompatible" => Loc.T("blk.g4.conversion_hardware_incompatible"),
+        "conversion_filter_required" => Loc.T("blk.g4.conversion_filter_required"),
+        "conversion_parameters" => Loc.T("blk.g4.conversion_parameters"),
+        "no_verified_adapter" => Loc.T("blk.g4.no_verified_adapter"),
         _ => "Conversion refusée : " + Reason
     };
 }
