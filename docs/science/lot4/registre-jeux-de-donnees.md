@@ -43,3 +43,6 @@ Enregistrements bruts d'un kit TCLab (ambiante et firmware documentés). `expA` 
 
 ## Addendum 2026-12-09 (2) — F41 : `exchanger.dat` (DaISy fourni, provenance non vérifiée)
 Excitation pseudo-aléatoire (3 685 changements de MV sur 4 000 lignes) : refus `fit_step`, 0 acceptation. Détail : `resultats-donnees-reelles-F41.md`.
+
+## Addendum 2026-12-09 (3) — F42 : ARX en production sur exchanger, heating_system, cstr
+12 décisions (4 couples × limites 5/10/20 %) : **0 accepté** ; résidus non blancs (lag-1 0,37–0,996) et corrélés à l'entrée. Erreurs de simulation parfois faibles (≈ 3–4 % de l'étendue) mais porte de validation non satisfaite. Détail : `resultats-donnees-reelles-F42.md`.
