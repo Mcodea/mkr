@@ -37,3 +37,6 @@ Un troisième jeu (CSTR, PRBS multi-niveaux, 10.5281/zenodo.22753301) excite **q
 
 ## Addendum 2026-12-08 (3) — F39 : TCLab réel à plusieurs échelons (Zenodo 24168803, CC BY 4.0)
 Enregistrements bruts d'un kit TCLab (ambiante et firmware documentés). `expA` (échelons 35/55/15 %) et `expC` (multi-niveaux) : **0 acceptation sur 20 paires**. `expA` : palier initial sur une seule marche de quantification → bruit mesuré nul, critère RMSE ≈ 1,4·10⁻¹¹ impossible (limite identifiée d'ORIAS, correction non introduite) ; `expC` : essais plus courts que la constante de temps. Détail : `resultats-donnees-reelles-F39.md`. Cas d'acceptation réelle toujours manquant.
+
+## Addendum 2026-12-09 — F40 : fichiers DaISy fournis par l'utilisateur (provenance non vérifiée)
+`heating_system` (5 échelons mais paliers non établis → 5 rejets `fit_response`), `cstr` (excitation par blocs aléatoires, sorties lisses : simulation présumée → `fit_step`), `distill2` (aucune entrée identifiable : exclu). **0 acceptation.** Détail : `resultats-donnees-reelles-F40.md`. Cas d'acceptation réelle toujours manquant ; piste distincte : identification sur séquence complète (ARX) à pré-enregistrer à part.
