@@ -40,3 +40,6 @@ Enregistrements bruts d'un kit TCLab (ambiante et firmware documentés). `expA` 
 
 ## Addendum 2026-12-09 — F40 : fichiers DaISy fournis par l'utilisateur (provenance non vérifiée)
 `heating_system` (5 échelons mais paliers non établis → 5 rejets `fit_response`), `cstr` (excitation par blocs aléatoires, sorties lisses : simulation présumée → `fit_step`), `distill2` (aucune entrée identifiable : exclu). **0 acceptation.** Détail : `resultats-donnees-reelles-F40.md`. Cas d'acceptation réelle toujours manquant ; piste distincte : identification sur séquence complète (ARX) à pré-enregistrer à part.
+
+## Addendum 2026-12-09 (2) — F41 : `exchanger.dat` (DaISy fourni, provenance non vérifiée)
+Excitation pseudo-aléatoire (3 685 changements de MV sur 4 000 lignes) : refus `fit_step`, 0 acceptation. Détail : `resultats-donnees-reelles-F41.md`.

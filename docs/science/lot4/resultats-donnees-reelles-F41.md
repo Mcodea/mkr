@@ -1,0 +1,3 @@
+# Résultats F41 — `exchanger.dat` (protocole `protocole-donnees-reelles-F41.md`, 2026-12-09)
+
+**Refus `fit_step`, 0 acceptation.** SHA-256 `cfb5a447fb573f87de33760e156cbf5da1f9802ae8a03a1b3c39ce8eb656fa6c`. La chaîne n'a pas pu proposer de tolérance PV : la MV change **3 685 fois** sur 4 000 lignes (excitation pseudo-aléatoire), il n'existe ni ligne de base stable ni échelon isolé. Conforme à l'inspection préalable, aucun critère touché. Le fichier convient à l'identification sur séquence complète (ARX/erreur de sortie), pas à la chaîne par échelons : même piste que F40. Provenance non vérifiée ; rien de brut versionné ; sortie : `donnees-recourse/f41.jsonl.gz`.
