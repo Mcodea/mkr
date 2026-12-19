@@ -348,6 +348,14 @@ public static extern bool PostMessage(System.IntPtr target, uint msg, System.Int
     Start-Sleep -Milliseconds 400
     $report = (Find $sim $id 'Report').Current.Name
     if (!$report.Contains('Variation de consigne 1 bar') -or !$report.Contains('durée 10 s')) { throw "Scénario enregistré ambigu. $report" }
+    # The stored study has tau = 4 s, delay = 2.5 s, target = 2 s. Both PI settings coincide.
+    $note = (Find $sim $id 'IndicatorNote').Current.Name
+    if (!$note.Contains('Lambda et SIMC donnent le même PI') -or !$note.Contains('Kp = ') -or !$note.Contains('Ti = ')) {
+        throw "Superposition des réponses PI inexpliquée. $note"
+    }
+    if ($report -match '\bIMC\b' -or !$report.Contains('Lambda : Fenêtre de réponse') -or !$report.Contains('SIMC : Fenêtre de réponse')) {
+        throw "Méthodes incohérentes dans le détail de simulation. $report"
+    }
     Press $sim 'Exporter les séries enregistrées…'
     $dialog = Find $root $name 'Exporter les séries enregistrées'
     if ($dialog.Current.ProcessId -ne $process.Id) { throw 'Dialogue export hors du processus MKR.' }

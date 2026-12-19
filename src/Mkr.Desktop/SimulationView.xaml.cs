@@ -254,8 +254,8 @@ public partial class SimulationView : UserControl, IStepView
             $"Variation de consigne {input.Setpoint:G6} {_model.PvUnit} · pas {input.SampleSeconds:G6} s\n" +
             $"Méthode {result.AlgorithmVersion} · moteur {simulation.EngineVersion}\n" +
             $"Lambda : {Metrics(result.Imc)}\nSIMC : {Metrics(result.Simc)}\n" +
-            $"IMC : {ResponseWindow(result.Imc.SetpointResponse)}" +
-            $"SIMC : {ResponseWindow(result.Simc.SetpointResponse)}" +
+            ResponseWindow("Lambda", result.Imc.SetpointResponse) +
+            ResponseWindow("SIMC", result.Simc.SetpointResponse) +
             $"{string.Join(" ", warnings)}";
         BuildIndicators(result);
         Legend.Text = Loc.T("cs.mesure_et_consigne_bleu_lambda", _model.PvUnit, _model.MvUnit);
@@ -273,9 +273,9 @@ public partial class SimulationView : UserControl, IStepView
               $" · temps de réponse ±5 % {(response.SettlingSeconds is { } time ? $"{time:G5} s" : "—")}"
             : "");
 
-    private static string ResponseWindow(SetpointResponse? response) => response is null
+    private static string ResponseWindow(string method, SetpointResponse? response) => response is null
         ? ""
-        : Loc.T("cs.fenetre_de_reponse_a_la", response.WindowEndSeconds);
+        : method + " : " + Loc.T("cs.fenetre_de_reponse_a_la", response.WindowEndSeconds);
 
     private System.Windows.Controls.TextBlock IndicatorCell(string text, int row, int column, bool header = false)
     {
@@ -314,8 +314,15 @@ public partial class SimulationView : UserControl, IStepView
         }
         Row(1, Loc.T("cs.lambda_dahlin"), result.Imc);
         Row(2, "SIMC", result.Simc);
-        IndicatorNote.Visibility = unavailable ? Visibility.Visible : Visibility.Collapsed;
-        IndicatorNote.Text = unavailable ? Loc.T("cs.indicateur_non_disponible_la_reponse") : "";
+        // Compare the stored PI coefficients, never the rounded indicators or the current target.
+        var pi = _tuning.Result;
+        var notes = new List<string>();
+        if (pi.Imc.Kp == pi.Simc.Kp && pi.Imc.TiSeconds == pi.Simc.TiSeconds)
+            notes.Add(Loc.T("cs.pi_same_settings", pi.Imc.Kp, _model.MvUnit, _model.PvUnit, pi.Imc.TiSeconds));
+        if (unavailable)
+            notes.Add(Loc.T("cs.indicateur_non_disponible_la_reponse"));
+        IndicatorNote.Text = string.Join(Environment.NewLine, notes);
+        IndicatorNote.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void DrawPlot()
